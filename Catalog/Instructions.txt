@@ -1,4 +1,4 @@
-My Orchard 0.1.0 — Local catalog
+My Orchard 0.2.0 — Local catalog
 
 Editing the catalog
 Catalog tables are UTF-8 plain text files with tab-separated columns.
@@ -101,7 +101,9 @@ sorted alphabetically. Editing the tables does not require recompilation.
 
 Primerjava.tsv provides a static comparison of Slovenian editions.
 Source IDs beginning with IMG_ identify individual names from the photo
-register in variety-photos.tsv.
+register in variety-photos.tsv. Species photographs are listed separately
+in species-photos.tsv and embedded at build time. They illustrate the
+species when no matching cultivar photo is available.
 
 Scope and limitations
 • The catalog includes names from cultivar lists and explicitly listed

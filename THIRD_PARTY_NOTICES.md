@@ -2,6 +2,10 @@
 
 The [MIT grant](LICENSE) covers original My Orchard code. A checkout and a compiled application contain material with other rights. This inventory records the available evidence. It does not certify permission to redistribute the complete repository or a binary.
 
+## Species photographs
+
+The [species photo register](Catalog/species-photos.tsv) lists the available contributor and source information for the files in `Catalog/species-photos/`. Except for Jostaberry, Loganberry, Tayberry and White currant, each photograph was marked [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) on iNaturalist or Wikimedia Commons. The project owner supplied these four photographs and confirmed their CC0 1.0 status. The original photographers and source URLs were not provided, so the dedications have not been independently verified. The Observation column links to iNaturalist records where applicable. These photographs illustrate the species when a cultivar photograph is unavailable. Boysenberry, Japanese quince and Nanking cherry are shown in flower.
+
 ## Cultivar photographs
 
 Use [variety-photos.tsv](Catalog/variety-photos.tsv) as the **per-image attribution register**. Match the filename under `Catalog/variety-photos/` to **File**. Retain the accession or title, **Author**, **Source**, **License**, **LicenseURL**, and identification notes. Some photographs are linked to several cultivar records. The counts below group by distinct filename.

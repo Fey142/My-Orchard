@@ -20,6 +20,13 @@ try {
     $flags += '/r:System.Net.Http.dll'
     $sources += 'VarietyDetails.cs','/resource:..\Catalog\descriptions.tsv,descriptions.tsv'
     $sources += 'VarietyPhoto.cs','/resource:..\Catalog\variety-photos.tsv,variety-photos.tsv'
+    $sources += '/resource:..\Catalog\species-photos.tsv,species-photos.tsv'
+    foreach ($photo in (Import-Csv '..\Catalog\species-photos.tsv' -Delimiter "`t" -Encoding UTF8)) {
+        if ($photo.License -ne 'CC0 1.0' -or $photo.File -notmatch '^[a-z0-9-]+\.(jpg|png)$') {
+            throw "Expected a CC0 species photograph for $($photo.Species)."
+        }
+        $sources += "/resource:..\Catalog\species-photos\$($photo.File),Species.$($photo.File)"
+    }
     if (Test-Path OrchardLocation.local.cs) { $sources += 'OrchardLocation.local.cs' }
     else { $sources += 'OrchardLocation.example.cs' }
     # Keep the compiler command line short even for thousands of cultivars.

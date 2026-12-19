@@ -8,7 +8,9 @@
 
 [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **[Download My Orchard 0.1.0 for Windows 11](https://github.com/Fey142/My-Orchard/releases/download/0.1.0/My-Orchard-0.1.0-Windows.zip)** · [Release notes](https://github.com/Fey142/My-Orchard/releases/tag/0.1.0)
+> **My Orchard 0.2.0** · [What changed](CHANGELOG.md) · [Latest Windows release](https://github.com/Fey142/My-Orchard/releases/latest)
+>
+> The source code is at 0.2.0. Until the 0.2.0 release is published, [build from source](#build-and-run-from-source) to try the new species photographs.
 >
 > Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are optional and supplied separately.
 
@@ -58,7 +60,7 @@ Both **Variety** and **Rootstock** accept custom entries. Rootstock suggestions 
 - The [Slovenian Fruit Selection records](Catalog/Sadni-izbor.md) cover editions titled 1928, 2010, 2014, 2018, 2022, and 2026.
 - Martin Humek’s *Praktični sadjar* (1923) is a separate [historical reference](Catalog/Humek1923.tsv). Historical descriptions reflect their period.
 - [Additional sources](Catalog/sources.tsv) extend the catalog beyond the Slovenian selections. [Variety details](Catalog/descriptions.tsv) retain source references so readers can compare editions.
-- The [cultivar photo register](Catalog/variety-photos.tsv) records the identity, author, source, and license for each linked photograph. When no cultivar photograph is available, the tree header uses an orchard illustration.
+- The [cultivar photo register](Catalog/variety-photos.tsv) records the identity, author, source, and license for each linked photograph. If a cultivar has no photograph, the header shows a [CC0 species photograph](Catalog/species-photos.tsv) when available, or the orchard illustration. Hover over the image to see its source.
 
 ## Orchard planning and visualization
 
@@ -91,7 +93,7 @@ The map uses a custom illustration made for this demo. The coordinates are ficti
 
 ### Windows 11 portable app
 
-1. Download [My-Orchard-0.1.0-Windows.zip](https://github.com/Fey142/My-Orchard/releases/download/0.1.0/My-Orchard-0.1.0-Windows.zip).
+1. Open the [latest release](https://github.com/Fey142/My-Orchard/releases/latest) and download the Windows ZIP under **Assets**.
 2. In File Explorer, right-click the ZIP and choose **Extract All**. Use a folder where you can save files.
 3. Open the extracted **My Orchard** folder and double-click **My Orchard.exe**.
 

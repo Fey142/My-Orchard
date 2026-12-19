@@ -260,14 +260,57 @@ namespace Orchard
                         ui.Display();
                         Check(ui.headerImage is BitmapFrame && ui.headerImage!=white &&
                             SameFile(@"..\Catalog\variety-photos\boskoop.jpg","Variety.boskoop.jpg"),"changed variety updates Boskoop photo");
-                        sample.Species="Pear";
+                        foreach(var line in File.ReadLines(@"..\Catalog\species-photos.tsv").Skip(1)) {
+                            var fields=line.Split('\t');
+                            sample.Species=fields[0];
+                            sample.Variety="";
+                            ui.Display();
+                            var speciesImage=ui.headerImage;
+                            var row=catalog.SpeciesPhotoFor(sample.Species);
+                            Check(speciesImage is BitmapFrame && row.SequenceEqual(fields) && row[4]=="CC0 1.0"
+                                && SameFile(@"..\Catalog\species-photos\"+row[2],"Species."+row[2])
+                                && ui.UI<Border>("Banner").ToolTip.ToString().Contains(row[6]),
+                                "species header and CC0 source for "+fields[0]);
+                            if(speciesImage.Width<speciesImage.Height) {
+                                var banner=ui.UI<Border>("Banner");
+                                banner.Height=205;
+                                banner.Measure(new Size(810,205));
+                                banner.Arrange(new Rect(0,0,810,205));
+                                ui.PaintHeader();
+                                var drawing=(DrawingGroup)((DrawingBrush)banner.Background).Drawing;
+                                var rect=drawing.Children.OfType<ImageDrawing>().Single().Rect;
+                                Check(rect.Top<0 && rect.Bottom>banner.ActualHeight && rect.Width>=banner.ActualHeight &&
+                                    Math.Abs(rect.Width/rect.Height-speciesImage.Width/speciesImage.Height)<0.00001,
+                                    "portrait species photo fills header without distortion for "+fields[0]);
+                            }
+                            sample.Variety="Unlisted test cultivar 917";
+                            ui.Display();
+                            Check(ui.headerImage==speciesImage && catalog.PhotoFor(sample)==null,
+                                "unmatched cultivar keeps species photo for "+fields[0]);
+                        }
+                        sample.Species="Persimmon"; sample.Variety="Hachiya";
                         ui.Display();
-                        Check(ui.headerImage==ui.orchardHeader,"wrong species uses orchard illustration");
+                        Check(catalog.PhotoFor(sample)[1]=="Hachiya" && ui.headerImage is BitmapFrame &&
+                            !ui.UI<Border>("Banner").ToolTip.ToString().StartsWith("Species photo"),
+                            "Hachiya cultivar photograph takes priority over persimmon species");
+                        Check(catalog.SpeciesPhotoFor("Japonska nešplja")[2]=="loquat.jpg" &&
+                            catalog.SpeciesPhotoFor("Nešplja")[2]=="medlar.jpg" &&
+                            catalog.SpeciesPhotoFor("Ploščata breskev")[2]=="flat-peach.jpg",
+                            "unambiguous species aliases, including flat peach without a fruit icon");
+                        sample.Species="Unlisted test fruit";
+                        ui.Display();
+                        Check(ui.headerImage==ui.orchardHeader && ui.UI<Border>("Banner").ToolTip==null,
+                            "unlisted species clears previous header and credit");
+                        sample.Species="Pear"; sample.Variety="Boskopski kosmač";
+                        ui.Display();
+                        Check(catalog.PhotoFor(sample)==null && ui.UI<Border>("Banner").ToolTip.ToString().Contains("Pyrus communis"),
+                            "wrong cultivar uses the correct species");
                         sample.Species="Apple";
                         foreach(string variety in new[]{"Petrovača","Boskop","Elstar","Unknown test cultivar 917"}) {
                             sample.Variety=variety;
                             ui.Display();
-                            Check((ui.headerImage==ui.orchardHeader)==(variety=="Unknown test cultivar 917"),"header choice "+variety);
+                            Check(ui.headerImage is BitmapFrame && ui.UI<Border>("Banner").ToolTip.ToString().StartsWith("Species photo")==
+                                (variety=="Unknown test cultivar 917"),"header choice "+variety);
                             var host=ui.UI<Border>("Banner");
                             foreach(var size in new[]{new Size(715,218),new Size(1590,315)}) {
                                 host.Height=size.Height;

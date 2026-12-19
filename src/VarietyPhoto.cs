@@ -15,6 +15,17 @@ namespace Orchard
             .GroupBy(r=>r[0]+"/V/"+r[1],StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g=>g.Key,g=>g.First(),StringComparer.OrdinalIgnoreCase);
 
+        // Species images are illustrative and must never resolve as cultivar matches.
+        readonly Dictionary<string,string[]> speciesPhotos=Rows("species-photos.tsv",9,true)
+            .ToDictionary(r=>r[0],StringComparer.OrdinalIgnoreCase);
+
+        public string[] SpeciesPhotoFor(string fruit)
+        {
+            string name;
+            string[] row;
+            return species.TryGetValue(Fold(fruit),out name) && speciesPhotos.TryGetValue(name,out row)?row:null;
+        }
+
         public string[] PhotoFor(Tree tree)
         {
             if(tree==null) return null;
@@ -28,28 +39,40 @@ namespace Orchard
     {
         readonly Dictionary<string,BitmapFrame> headerPhotos=new Dictionary<string,BitmapFrame>();
         ImageSource headerImage;
+        bool portraitSpecies;
 
         void SelectHeader(Tree tree)
         {
             var row=catalog.PhotoFor(tree);
+            bool speciesImage=row==null && tree!=null;
+            if(speciesImage) row=catalog.SpeciesPhotoFor(tree.Species);
             var host=UI<Border>("Banner");
             host.ToolTip=null;
             headerImage=orchardHeader;
+            portraitSpecies=false;
             if(row!=null) {
+                string resource=(speciesImage?"Species.":"Variety.")+row[2];
                 BitmapFrame photo;
-                if(!headerPhotos.TryGetValue(row[2],out photo)) {
-                    using(var stream=typeof(App).Assembly.GetManifestResourceStream("Variety."+row[2])) {
+                if(!headerPhotos.TryGetValue(resource,out photo)) {
+                    using(var stream=typeof(App).Assembly.GetManifestResourceStream(resource)) {
                         if(stream!=null) {
                             photo=BitmapFrame.Create(stream,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
                             photo.Freeze();
                             if(headerPhotos.Count>=12) headerPhotos.Clear();
-                            headerPhotos.Add(row[2],photo);
+                            headerPhotos.Add(resource,photo);
                         }
                     }
                 }
                 if(photo!=null) {
                     headerImage=photo;
-                    host.ToolTip=row[1]+" · "+row[3]+"\n"+row[4]+
+                    if(speciesImage) {
+                        portraitSpecies=photo.Width<photo.Height;
+                        host.ToolTip="Species photo · "+row[1]+"\n"+
+                            (row[6].StartsWith("https://") ?
+                                (row[6].StartsWith("https://commons.wikimedia.org/")?"Wikimedia Commons":"iNaturalist")+
+                                " · "+row[3]+" · "+row[4]+"\n"+row[6] :
+                                row[6]+" · "+row[4]+" (as supplied)")+"\n"+row[5];
+                    } else host.ToolTip=row[1]+" · "+row[3]+"\n"+row[4]+
                         (row[7].Contains("commons.wikimedia.org")?" · Wikimedia Commons":"")+"\n"+
                         (row[5].StartsWith("Open Government")?"Contains public sector information licensed under the ":"")+
                         row[5]+"\n"+row[6]+"\n"+row[7];
@@ -65,9 +88,12 @@ namespace Orchard
             double w=host.ActualWidth,h=host.ActualHeight;
             if(w<=0 || h<=0) return;
             // Keep the source at its natural aspect ratio, anchored to the right edge.
-            double width=h*headerImage.Width/headerImage.Height;
+            // Fill the right side for upright species photos. The banner clips the excess vertically.
+            double aspect=headerImage.Width/headerImage.Height;
+            double width=portraitSpecies?h*1.12:h*aspect;
+            double height=portraitSpecies?width/aspect:h;
             var bounds=new Rect(0,0,w,h);
-            var imageRect=new Rect(w-width,0,width,h);
+            var imageRect=new Rect(w-width,(h-height)/2,width,height);
             var drawing=new DrawingGroup{ClipGeometry=new RectangleGeometry(bounds)};
             using(var dc=drawing.Open()) {
                 var cream=Art.Ink("FAF7E9");

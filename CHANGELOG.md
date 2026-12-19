@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (Unreleased)
+
+- Added offline header photographs for all 74 fruit species. A matching cultivar photograph still takes priority.
+- Preserved the aspect ratio of portrait photographs and added source and license details on hover.
+- Added a [species photo register](Catalog/species-photos.tsv) and automated checks for image selection and offline loading.
+
 ## [0.1.0](https://github.com/Fey142/My-Orchard/releases/tag/0.1.0)
 
 First public release for Windows 11. The portable ZIP includes the application, local catalog, user guide and credits.
