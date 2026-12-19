@@ -150,6 +150,23 @@ namespace Orchard
             if(species.TryGetValue(q,out match)) return spec==match;
             return choices.First(x=>x.Name==spec).Rank(q)<99;
         }
+        // Confirmed spelling in Humek and the 1928 selection. Keep the printed names in citations.
+        void LinkBoskopSpellings()
+        {
+            const string group="Apple/V/";
+            Suggestion item;
+            if(!index.TryGetValue(group+Fold("Boskopski kosmač"),out item) ||
+               item==null || item.Name!="Boskopski kosmač") return;
+            const string variant="Boskoopski kosmač";
+            string aliasKey=group+Fold(variant);
+            Suggestion other;
+            if(index.TryGetValue(aliasKey,out other) && other!=item) return;
+            item.Add(variant);
+            index[aliasKey]=item;
+            historical[group+variant]=item;
+            historical[group+item.Name]=item;
+        }
+
         void LoadHistorical(bool embedded)
         {
             const string file="Humek1923.tsv";
@@ -207,6 +224,7 @@ namespace Orchard
                 index[key]=index.TryGetValue(key,out prior) && prior!=item ? null:item;
             }
             foreach(var pair in unique) index[pair.Key]=pair.Value;
+            LinkBoskopSpellings();
             LoadHistorical(embedded);
             // Attach earlier editions without re-indexing any pre-existing tree or alias.
             foreach(var r in Rows("selection.tsv",10,embedded)) {

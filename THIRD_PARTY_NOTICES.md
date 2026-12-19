@@ -60,7 +60,7 @@ Use [variety-photos.tsv](Catalog/variety-photos.tsv) as the **per-image attribut
 | Image-derived suggestions | Source IDs beginning with IMG_ identify individual image records. Check the accession or original filename against the [register](Catalog/variety-photos.tsv). |
 | Other data | Review species names, aliases, summaries, comparison tables and identification citations independently. [Wikidata structured data](https://www.wikidata.org/wiki/Wikidata:Licensing) is CC0. Referenced photographs and external sources have separate terms. |
 
-The [book manifest](references/books.csv) identifies seven optional PDFs. The repository and build exclude the PDFs and OCR text. Do not redistribute books or private imagery without permission.
+The [book manifest](references/books.csv) identifies seven optional PDFs. The repository includes compressed copies as separate files. The executable contains no books. The project MIT license does not cover the PDFs. The project owner reports that redistribution of all seven books is permitted. No independent license verification is recorded here. Do not redistribute books or private imagery without permission.
 
 ## Software and services
 

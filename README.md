@@ -8,11 +8,11 @@
 
 [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **My Orchard 0.2.0** · [What changed](CHANGELOG.md) · [Latest Windows release](https://github.com/Fey142/My-Orchard/releases/latest)
+> **My Orchard 0.2.1** · [What changed](CHANGELOG.md) · [Latest Windows release](https://github.com/Fey142/My-Orchard/releases/latest)
 >
-> The source code is at 0.2.0. Until the 0.2.0 release is published, [build from source](#build-and-run-from-source) to try the new species photographs.
+> The source code is at 0.2.1. Until the 0.2.1 release is published, [build from source](#build-and-run-from-source) to try the updated pawpaw catalog.
 >
-> Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are optional and supplied separately.
+> Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
 [![My Orchard showing a Beličnik apple tree, its M9 rootstock, cultivar reference and picking notes](docs/screenshots/tree-details.png)](docs/screenshots/tree-details.png)
 
@@ -59,6 +59,7 @@ Both **Variety** and **Rootstock** accept custom entries. Rootstock suggestions 
 
 - The [Slovenian Fruit Selection records](Catalog/Sadni-izbor.md) cover editions titled 1928, 2010, 2014, 2018, 2022, and 2026.
 - Martin Humek’s *Praktični sadjar* (1923) is a separate [historical reference](Catalog/Humek1923.tsv). Historical descriptions reflect their period.
+- **Pawpaw (Asimina triloba)** includes 29 cultivars selected from Slovenian and Central European nurseries and university references. The list is unranked. Search for Prima 1216, Sunflower or NC-1 to get started.
 - [Additional sources](Catalog/sources.tsv) extend the catalog beyond the Slovenian selections. [Variety details](Catalog/descriptions.tsv) retain source references so readers can compare editions.
 - The [cultivar photo register](Catalog/variety-photos.tsv) records the identity, author, source, and license for each linked photograph. If a cultivar has no photograph, the header shows a [CC0 species photograph](Catalog/species-photos.tsv) when available, or the orchard illustration. Hover over the image to see its source.
 
@@ -101,7 +102,7 @@ The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on 64-bit Windows 11.
 
 ### Reference books
 
-To install the complete optional library, obtain authorized copies of the seven PDFs listed in [books.csv](references/books.csv). The manifest gives the exact filenames, byte sizes, and SHA-256 hashes. These files are optional. The program opens individual books from the references folder without rebuilding. Catalog suggestions, descriptions, photos and other features work without the books.
+The repository includes seven compressed PDFs in [references](references/). Keep this folder beside **My Orchard.exe** to open the books offline. If your portable ZIP lacks the books, copy the folder from the source checkout. See [books.csv](references/books.csv) for the compressed edition of each file. The manifest gives the exact filenames, byte sizes, and SHA-256 hashes. These files are optional. The program opens individual books from the references folder without rebuilding. Catalog suggestions, descriptions, photos and other features work without the books.
 
 Consult the [edition guide](Catalog/Sadni-izbor.md), [source register](Catalog/sources.tsv), and [Praktični sadjar at dLib](https://dlib.si/details/URN%3ANBN%3ASI%3ADOC-USN4KIMJ) for bibliographic information. A different scan of the same book may have a different hash or pagination.
 
@@ -202,7 +203,7 @@ Use a private, writable directory outside any automatically shared folder.
 | `Data/Photos/` | Managed copies of personal photos |
 | `references/orchard-orthophoto.tif` | Optional private map |
 | `src/OrchardLocation.local.cs` | Private build-time map center |
-| `references/*.pdf` | Optional locally supplied reference books |
+| `references/*.pdf` | Seven compressed offline reference books |
 
 **Restore backup** replaces the current orchard and first saves a safety copy in `Data`. The ZIP covers tree records and personal photos. Keep separate copies of the books, map, and local configuration.
 

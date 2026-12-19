@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.2.0 (Unreleased)
+## 0.2.1 (Unreleased)
+
+- Added 29 pawpaw cultivars from six sources. Search offline using Pawpaw, Asimina or Asimina triloba.
+- Merged duplicate Boskopski kosmač apple entries. The historical spelling Boskoopski kosmač remains searchable, and existing records retain their photos, descriptions and citations.
+- Included seven compressed PDFs for offline reading, covering six editions of Sadni izbor and Martin Humek’s Praktični sadjar (1923).
+- Updated Git tracking rules, PDF file sizes and SHA-256 checksums for the reference library.
+- Updated the application version, map client identifier, README, user guides and third-party notices for 0.2.1.
+- Expanded automated tests for pawpaw searches, cultivar aliases and compatibility with existing tree records.
+
+## 0.2.0
 
 - Added offline header photographs for all 74 fruit species. A matching cultivar photograph still takes priority.
 - Preserved the aspect ratio of portrait photographs and added source and license details on hover.

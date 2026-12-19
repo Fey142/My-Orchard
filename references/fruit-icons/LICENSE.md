@@ -2,7 +2,7 @@
 
 **SPDX-License-Identifier: CC0-1.0**
 
-Miha Katnik applies the [Creative Commons CC0 1.0 Universal Public Domain Dedication](../../CC0-1.0.txt) to all copyright and related rights he holds in the following works in My Orchard 0.2.0.
+Miha Katnik applies the [Creative Commons CC0 1.0 Universal Public Domain Dedication](../../CC0-1.0.txt) to all copyright and related rights he holds in the following works in My Orchard 0.2.1.
 
 - The 73 fruit icon PNG files in this directory.
 - The [preview sheet](../../Catalog/Slicice.png) in Catalog.

@@ -1,4 +1,4 @@
-My Orchard 0.2.0 — Local catalog
+My Orchard 0.2.1 — Local catalog
 
 Editing the catalog
 Catalog tables are UTF-8 plain text files with tab-separated columns.

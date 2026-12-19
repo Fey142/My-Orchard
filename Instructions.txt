@@ -1,4 +1,4 @@
-My Orchard 0.2.0 for Windows 11
+My Orchard 0.2.1 for Windows 11
 
 Getting started
 Double-click My Orchard.exe in the My Orchard folder. You can use the app
@@ -104,8 +104,8 @@ for everyday use.
 
 References and catalog
 • Choose References > Slovenian Fruit Selection > Open PDF to open a book
-  in your default PDF viewer. You can add the 1928, 2010, 2014, 2018, 2022,
-  and 2026 editions individually to the references folder next to the app.
+  in your default PDF viewer. Keep the 1928, 2010, 2014, 2018, 2022,
+  and 2026 editions in the references folder next to the app.
   Use the filenames listed in references\books.csv. The catalog works
   even if you have no books installed.
 • References > Historical reference > Open PDF opens Praktični sadjar

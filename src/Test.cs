@@ -159,6 +159,13 @@ namespace Orchard
                     ui.Refresh(null,true);
                     Check(catalog.Search("Češnja","V","urlat").First().Name=="Burlat","partial Burlat");
                     Check(catalog.Search("Sweet cherry","R","Colt").Single().Name=="Colt","cherry Colt");
+                    var pawpaws=catalog.Search("Asimina","V","");
+                    Check(pawpaws.Count==29 && pawpaws.All(x=>!x.Selection && x.Source.Length>0 &&
+                        catalog.Search("Pawpaw","V",x.Name).First().Name==x.Name),"29 distinct sourced pawpaw varieties offline");
+                    Check(catalog.Search("Asimina triloba","V","1216").Single().Name=="Prima 1216" &&
+                        catalog.Search("Asimina","V","NC1").First().Name=="NC-1" &&
+                        catalog.Search("Pawpaw","V","Sunflower").Single().Source.Contains("Bilje") &&
+                        !catalog.Search("Apple","V","Shenandoah").Any(x=>x.Name=="Shenandoah"),"pawpaw aliases, sources and species filter");
                     Check(catalog.Search("Apple","V","Gloster").First().Name=="Gloster","apple Gloster");
                     Check(catalog.Search("jablana","R","M 7").First().Name=="M7","apple M7");
                     Check(catalog.Search("Apple","V","cigancica").Single().Name=="Rdeči jesenski kalvil","unaccented synonym");
@@ -172,9 +179,19 @@ namespace Orchard
                     Check(catalog.Search("Namizno grozdje","V","matilda").Single().Source.Contains("SI 2022"),"table-only name");
                     Check(catalog.Search("Jablana","V","galA").First().Source.Contains("SI 2026") && catalog.Search("Apple","V","Gala").First().Source.Contains("SI 2022"),"both edition references");
                     Check(catalog.Search("Pear","V","Bartlett").Any(x=>x.Name=="Viljamovka"),"pear synonyms");
+                    var boskop=catalog.Search("Apple","V","Boskopski kosmač").Single();
+                    const string oldBoskop="Boskoopski kosmač";
+                    Check(boskop.Name=="Boskopski kosmač" && catalog.Search("Jablana","V","boskoopski kosmac").Single()==boskop &&
+                        new[]{"SI 1928","SI 2010","SI 2014","SI 2018","SI 2022","SI 2026","Historical reference"}.All(boskop.Source.Contains),
+                        "one Boskop suggestion with historical and modern citations");
+                    var legacyBoskop=new Tree{Species="Apple",Variety=oldBoskop};
+                    Check(catalog.PhotoFor(legacyBoskop)[2]=="boskoop.jpg" && catalog.Matches(legacyBoskop,boskop.Name) &&
+                        catalog.Describe("Apple",oldBoskop).Any() &&
+                        catalog.Describe("Apple",oldBoskop).SequenceEqual(catalog.Describe("Apple",boskop.Name)) &&
+                        legacyBoskop.Variety==oldBoskop,"legacy Boskop tree resolves photo, descriptions and search without rewriting");
                     var history=File.ReadAllLines(@"..\Catalog\Humek1923.tsv").Skip(1).Select(s=>s.Split('\t')).ToList();
                     Check(history.Count>0 && history.All(r=>catalog.Search(r[0],"V",r[1]).Any(x=>
-                        String.Equals(x.Name,r[1],StringComparison.OrdinalIgnoreCase) && x.Source.Contains("Historical reference") &&
+                        (String.Equals(x.Name,r[1],StringComparison.OrdinalIgnoreCase) || x.Aliases.Contains(r[1])) && x.Source.Contains("Historical reference") &&
                         x.Detail.Contains(r[7]+" · printed p. "+r[3]+" · PDF p. "+r[4]+" · "+r[5]))),"all historical citations searchable by species with print and scan pages");
                     Check(catalog.Search("jablana","V","dunajka").Any(x=>x.Name=="štajerski mašancgar" && x.Subtitle.StartsWith("Historical reference · p. 22")),"historical synonym dunajka");
                     Check(catalog.Search("Apple","V","zmika").Any(x=>x.Name=="Dolenjska trdika" && x.Detail.Contains("printed p. 39")) &&
@@ -188,7 +205,7 @@ namespace Orchard
                     var earlier=File.ReadAllLines(@"..\Catalog\selection.tsv").Skip(1).Select(s=>s.Split('\t')).ToList();
                     foreach(var r in earlier) {
                         if(!r[9].StartsWith("https://") || !catalog.Search(r[0],r[1],r[2]).Any(x=>
-                            String.Equals(x.Name,r[2],StringComparison.OrdinalIgnoreCase) && x.Source.Contains("SI "+r[5]) && x.Detail.Contains("printed p. "+r[6]+" · PDF p. "+r[7]+" · "+r[8])))
+                            (String.Equals(x.Name,r[2],StringComparison.OrdinalIgnoreCase) || x.Aliases.Contains(r[2])) && x.Source.Contains("SI "+r[5]) && x.Detail.Contains("printed p. "+r[6]+" · PDF p. "+r[7]+" · "+r[8])))
                             throw new Exception("Missing citation "+String.Join(" ",r));
                     }
                     Console.WriteLine("PASS  "+earlier.Count+" earlier edition names and page citations");
