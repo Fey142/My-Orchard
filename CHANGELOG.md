@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — preparation for 1.0.0
+## Unreleased — preparation for 0.1.0
 
 This is a working inventory for the proposed public release. No release date or Git tag is implied.
 

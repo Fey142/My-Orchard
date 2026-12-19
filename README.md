@@ -10,7 +10,7 @@
 
 > **Release status**
 >
-> My Orchard is being prepared for a public open-source release. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are optional and supplied separately.
+> The first planned release is **0.1.0**. Source code is available now. A Windows build will follow. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are optional and supplied separately.
 
 [![My Orchard showing a Beličnik apple tree, its M9 rootstock, cultivar reference and picking notes](docs/screenshots/tree-details.png)](docs/screenshots/tree-details.png)
 

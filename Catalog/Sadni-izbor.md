@@ -1,4 +1,4 @@
-# Sadni izbor v My Orchard 1.0.0
+# Sadni izbor v My Orchard 0.1.0
 
 ## Dodani dokumenti
 
