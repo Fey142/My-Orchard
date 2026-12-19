@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace Orchard
+{
+    internal sealed class VarietyNote
+    {
+        public int Edition;
+        public string Citation, Summary;
+    }
+
+    internal sealed partial class Catalog
+    {
+        readonly Dictionary<string,List<VarietyNote>> descriptions=
+            new Dictionary<string,List<VarietyNote>>(StringComparer.OrdinalIgnoreCase);
+
+        void LoadDescriptions(string folder)
+        {
+            const string file="descriptions.tsv";
+            bool embedded=UsingFallback || !File.Exists(Path.Combine(folder,file));
+            string[][] rows;
+            try { rows=Rows(file,7,embedded).ToArray(); }
+            catch(IOException) { rows=Rows(file,7,true).ToArray(); }
+            foreach(var r in rows) {
+                int year;
+                if(!Int32.TryParse(r[2],out year) || String.IsNullOrWhiteSpace(r[6])) continue;
+                string key=r[0]+"/V/"+r[1];
+                List<VarietyNote> notes;
+                if(!descriptions.TryGetValue(key,out notes)) descriptions[key]=notes=new List<VarietyNote>();
+                string title=year==1923?"Martin Humek · Praktični sadjar (1923)":Library.Title(year);
+                if(r[3]!=r[2]) title+=" (published "+r[3]+")";
+                string label=title+" · p. "+r[4]+(r[5]==""?"":" · "+r[5]);
+                if(!notes.Any(n=>n.Citation==label && n.Summary==r[6]))
+                    notes.Add(new VarietyNote{Edition=year,Citation=label,Summary=r[6]});
+            }
+        }
+
+        string VarietyKey(string fruit,string variety,Func<string,bool> hasRecord)
+        {
+            string spec;
+            List<Suggestion> options;
+            if(String.IsNullOrWhiteSpace(variety) || !species.TryGetValue(Fold(fruit),out spec) ||
+               !groups.TryGetValue(spec+"/V",out options)) return null;
+            string name=variety.Trim();
+            // Search ranking is deliberately not used to establish identity.
+            var comparer=StringComparer.OrdinalIgnoreCase;
+            if(!options.Any(x=>comparer.Equals(x.Name,name)) ||
+               !hasRecord(spec+"/V/"+name)) {
+                var targets=options.Where(x=>x.Aliases.Contains(name,comparer))
+                    .Select(x=>x.Name).Distinct(comparer).Take(2).ToList();
+                if(targets.Count!=1) return null;
+                name=targets[0];
+            }
+            return spec+"/V/"+name;
+        }
+
+        public IEnumerable<VarietyNote> Describe(string fruit,string variety)
+        {
+            string key=VarietyKey(fruit,variety,descriptions.ContainsKey);
+            List<VarietyNote> notes;
+            if(key!=null && descriptions.TryGetValue(key,out notes))
+                foreach(var note in notes.OrderByDescending(n=>n.Edition)) yield return note;
+        }
+    }
+
+    sealed partial class App
+    {
+        void UpdateDraftDetails()
+        {
+            ShowDetails("DraftVariety",Input("SpeciesInput").Text,Input("VarietyInput").Text);
+        }
+
+        void ShowDetails(string target,string species,string variety)
+        {
+            var panel=UI<StackPanel>(target);
+            panel.Children.Clear();
+            Show(target,!String.IsNullOrWhiteSpace(variety));
+            if(String.IsNullOrWhiteSpace(variety)) return;
+            panel.Children.Add(new TextBlock{Text="Variety details",Style=(Style)win.Resources["Label"]});
+            var notes=catalog.Describe(species,variety).ToList();
+            if(notes.Count==0) {
+                panel.Children.Add(new TextBlock{Text="No description available in the references",
+                    TextWrapping=TextWrapping.Wrap,Foreground=Art.Ink("637269")});
+                return;
+            }
+            var older=new StackPanel();
+            foreach(var summary in notes.GroupBy(n=>n.Summary)) {
+                var section=summary.First().Edition==notes[0].Edition?panel:older;
+                section.Children.Add(new TextBlock{Text=summary.Key,TextWrapping=TextWrapping.Wrap,
+                    LineHeight=20,Foreground=Art.Ink("344D40")});
+                foreach(var note in summary) {
+                    var source=new DockPanel{Margin=new Thickness(0,4,0,6)};
+                    var open=new Button{Content="Open PDF",ToolTip=note.Citation,FontSize=12,
+                        Padding=new Thickness(9,3,9,3),MinHeight=27,Margin=new Thickness(8,0,0,0)};
+                    open.Click+=(s,e)=>OpenPDF(note.Edition);
+                    DockPanel.SetDock(open,Dock.Right);
+                    source.Children.Add(open);
+                    source.Children.Add(new TextBlock{Text=note.Citation,FontSize=12,
+                        Foreground=Art.Ink("536B5C"),TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center});
+                    section.Children.Add(source);
+                }
+            }
+            if(older.Children.Count>0) panel.Children.Add(new Expander{Header="Earlier references",
+                Content=older,Foreground=Art.Ink("21563E"),Padding=new Thickness(0,7,0,0)});
+        }
+    }
+}

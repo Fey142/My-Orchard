@@ -1,0 +1,615 @@
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace Orchard
+{
+    sealed partial class App
+    {
+        // A blank, single-strip GeoTIFF for checkouts without a private map.
+        static string TestMap(string root) {
+            var path=Path.GetFullPath(@"..\references\orchard-orthophoto.tif");
+            if(File.Exists(path)) return path;
+            path=Path.Combine(root,"fixture.tif");
+            using(var w=new BinaryWriter(File.Create(path))) {
+                w.Write((ushort)0x4949); w.Write((ushort)42); w.Write(8);
+                const int count=11, matrix=8+2+count*12+4, keys=matrix+128, pixels=keys+24;
+                w.Write((ushort)count);
+                Action<int,int,int,int> tag=(id,type,n,value)=>{
+                    w.Write((ushort)id); w.Write((ushort)type); w.Write(n); w.Write(value);
+                };
+                tag(256,4,1,1024); tag(257,4,1,1024); tag(258,3,1,8);
+                tag(259,3,1,1); tag(262,3,1,1); tag(273,4,1,pixels);
+                tag(277,3,1,1); tag(278,4,1,1024); tag(279,4,1,1024*1024);
+                tag(34264,12,16,matrix); tag(34735,3,12,keys); w.Write(0);
+                foreach(double d in new double[]{.25,0,0,Math.Round(OrchardCenter.X)-128,
+                    0,-.25,0,Math.Round(OrchardCenter.Y*2)/2+128,0,0,1,0,0,0,0,1}) w.Write(d);
+                foreach(ushort k in new ushort[]{1,1,0,2,1025,0,1,1,3072,0,1,3794}) w.Write(k);
+                w.Write(new byte[1024*1024]);
+            }
+            return path;
+        }
+        static string ExpectedCoordinates(Point p) {
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture,"E {0:F2}   N {1:F2}",p.X,p.Y);
+        }
+        static bool SameFile(string path,string resource) {
+            using(var hash=System.Security.Cryptography.SHA256.Create())
+            using(var a=File.OpenRead(path))
+            using(var b=typeof(App).Assembly.GetManifestResourceStream(resource))
+                return b!=null && hash.ComputeHash(a).SequenceEqual(hash.ComputeHash(b));
+        }
+        static void PreviewSheet(System.Collections.Generic.List<Suggestion> types,Catalog catalog) {
+            var sheet=new System.Windows.Controls.Primitives.UniformGrid{Columns=8,Rows=10,Background=Brushes.White};
+            foreach(var kind in types) {
+                var cell=new StackPanel();
+                cell.Children.Add(new Image{Source=Art.Fruit(catalog.Icon(kind.Name)),Height=79});
+                cell.Children.Add(new TextBlock{Text=kind.Name,TextAlignment=TextAlignment.Center,FontSize=12});
+                sheet.Children.Add(cell);
+            }
+            sheet.Measure(new Size(1312,1040));sheet.Arrange(new Rect(0,0,1312,1040));sheet.UpdateLayout();
+            var image=new RenderTargetBitmap(1312,1040,96,96,PixelFormats.Pbgra32);
+            image.Render(sheet);
+            var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(image));
+            using(var f=File.Create(@"..\tmp\preview.png")) encoder.Save(f);
+        }
+        static void Check(bool ok,string description) {
+            if(!ok) throw new Exception("FAILED: "+description);
+            Console.WriteLine("PASS  "+description);
+        }
+        [STAThread] public static int Main(string[] args)
+        {
+            try {
+                var app=new Application();
+                string root=args[1];
+                Console.WriteLine("Process "+System.Diagnostics.Process.GetCurrentProcess().Id+" in "+root);
+                string source=Path.Combine(root,"sample.png");
+                string zip=Path.Combine(root,"backup.zip");
+                using(var data=new Store(Path.Combine(root,"Data"))) {
+                    var ui=new App(data);
+                    Check(ui.requests==null && !ui.online && !ui.settle.IsEnabled,"no map requests at application startup");
+                    var reference=new Point(15,46);
+                    Check((MapProjection.Ground(reference)-new Point(500000,95576.318)).Length<.002,"D96 central meridian");
+                    foreach(var geo in new[]{new Point(13.6,45.55),new Point(16.5,46.8),reference})
+                        Check((MapProjection.Geographic(MapProjection.Ground(geo))-geo).Length<1e-8,"map coordinate round trip");
+                    ui.mapPath=TestMap(root);
+                    ui.SelectMap(true);
+                    Check(ui.mapImage.Source!=null,"local GeoTIFF loaded");
+                    ui.mapView.Measure(new Size(800,500));
+                    ui.mapView.Arrange(new Rect(0,0,800,500));
+                    ui.mapView.UpdateLayout();
+                    var northWest=new Point(Math.Round(OrchardCenter.X)-128,Math.Round(OrchardCenter.Y*2)/2+128);
+                    var fit=ui.mapImage.RenderTransform.Value;
+                    var bounds=new Rect(0,0,ui.mapImage.Width,ui.mapImage.Height);
+                    bounds.Transform(fit);
+                    Check(bounds.Height>499 && bounds.Top>=-0.001 && bounds.Bottom<=500.001 &&
+                          bounds.Left>=0 && bounds.Right<=800,"orthophoto fully visible");
+                    ui.ReadCoordinates(new Point(400,250));
+                    Check(ui.Text("Coordinates").Text==ExpectedCoordinates(OrchardCenter),"orchard center");
+                    Check(ui.pixelToGround.Transform(new Point(0,0))==northWest,"northwest corner");
+                    Check(ui.pixelToGround.Transform(new Point(1024,1024))==(northWest+new Vector(256,-256)),"southeast corner");
+                    var anchor=new Point(300,175);
+                    var cursor=fit.Transform(anchor);
+                    ui.ZoomMap(cursor,120);
+                    var zoom=ui.mapImage.RenderTransform.Value;
+                    Check(zoom.M11>fit.M11 && (zoom.Transform(anchor)-cursor).Length<.001,"zoom at cursor");
+                    ui.PanMap(new Vector(50,60));
+                    ui.ReadCoordinates(cursor+new Vector(50,60));
+                    Check(ui.Text("Coordinates").Text==ExpectedCoordinates(northWest+new Vector(75,-43.75)),"coordinates after zoom and pan");
+                    ui.PanMap(new Vector(-50,-60));
+                    ui.ZoomMap(cursor,-120);
+                    Check(Math.Abs(ui.mapImage.RenderTransform.Value.M11-fit.M11)<.001,"zoom out");
+                    var drag=new Vector(71,-42);
+                    ui.PanMap(drag);
+                    Check((ui.mapImage.RenderTransform.Transform(anchor)-cursor-drag).Length<.001,"map drag");
+                    ui.Btn("FitMap").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Check(ui.mapImage.RenderTransform.Value==fit,"Fit to view resets map");
+                    ui.SelectMap(false);
+                    ui.mapPath=Path.Combine(root,"missing.tif");
+                    for(int i=0;i<2;i++) {
+                        if(i==1) File.WriteAllText(ui.mapPath,"invalid");
+                        ui.Btn("MapTab").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.automatic && ui.online && ui.requests!=null && ui.UI<DockPanel>("MapContent").Visibility==Visibility.Visible &&
+                              ui.visibleTiles.Count>0 && ui.win.FindName("LoadOnline")==null && ui.win.FindName("MapSetup")==null,
+                              "one click opens Satellite Auto directly without a setup screen");
+                        Check(new[]{"UseLocal","UseOnline","UseSatellite","UseAerial","UseAuto"}.All(name=>ui.win.FindName(name)==null)
+                            && ui.Input("GoLocation").Visibility==Visibility.Visible,"search available without any layer buttons");
+                        ui.ChooseMap(false);
+                        Check(ui.mapImage.Source==null && ui.UI<DockPanel>("MapContent").Visibility==Visibility.Collapsed &&
+                              ui.Text("MapUnavailable").Visibility==Visibility.Visible && ui.Text("MapUnavailable").Text=="Orchard map unavailable",
+                              i==0?"missing map":"corrupt map");
+                        ui.SelectMap(false);
+                    }
+                    File.Delete(ui.mapPath);
+                    ui.mapPath=TestMap(root);
+                    var catalog=ui.catalog;
+                    Check(!catalog.UsingFallback,"catalog loaded without errors");
+                    var summaries=File.ReadAllLines(@"..\Catalog\descriptions.tsv").Skip(1).Select(x=>x.Split('\t')).ToList();
+                    var missing=summaries.Where(r=>!catalog.Describe(r[0],r[1]).Any(n=>n.Summary==r[6] && n.Edition.ToString()==r[2])).ToList();
+                    Check(missing.Count==0,"all summaries linked to existing varieties "+String.Join(", ",missing.Select(r=>r[1])));
+                    Check(catalog.Describe("Apple","Beličnik").Count()==7 &&
+                        catalog.Describe("Apple","Petrovača").SequenceEqual(catalog.Describe("Apple","Beličnik")),"Beličnik and Petrovača");
+                    Check(catalog.Describe("Apple","Jonathan").Any(n=>n.Edition==1928 && n.Citation.Contains("Jonathan")) &&
+                        catalog.Describe("Apple","Jonathan").SequenceEqual(catalog.Describe("Apple","Jonatan")),"verified 1928 synonym Jonathan");
+                    Check(!catalog.Describe("Pear","Beličnik").Any() && !catalog.Describe("Apple","Belič").Any() &&
+                        catalog.Describe("Persimmon","Fuji").First().Summary!=catalog.Describe("Apple","Fuji").First().Summary,"no partial or cross-species description");
+                    ui.Edit(ui.current);
+                    ui.Input("NotesInput").Text="Personal notes";
+                    ui.Input("SpeciesInput").Text="Apple";
+                    ui.Input("VarietyInput").Text="Beličnik";
+                    var section=ui.UI<StackPanel>("DraftVariety");
+                    Check(section.Children.OfType<TextBlock>().Any(x=>x.Text.Contains("July")) &&
+                        section.Children.OfType<DockPanel>().Any(x=>x.Children.OfType<Button>().Any(b=>b.ToolTip.ToString().Contains("2026 · p. 33"))),"form shows summary and local PDF link");
+                    var earlierPanel=(StackPanel)section.Children.OfType<Expander>().Single().Content;
+                    Check(earlierPanel.Children.OfType<DockPanel>().Count()==6 &&
+                        earlierPanel.Children.OfType<TextBlock>().Count(x=>x.Text.Contains("55 days before Zlati"))==1,"shared summary keeps both source links");
+                    ui.Input("VarietyInput").Text="Jonathan";
+                    Check(section.Children.OfType<TextBlock>().Any(x=>x.Text.Contains("red flush")),"live synonym update");
+                    ui.Input("SpeciesInput").Text="Nashi";
+                    ui.Input("VarietyInput").Text="Kosui";
+                    Check(section.Children.OfType<TextBlock>().Last().Text=="No description available in the references","Kosui has no catalogued description");
+                    ui.Input("VarietyInput").Text="Unlisted apple";
+                    Check(section.Children.OfType<TextBlock>().Last().Text=="No description available in the references" &&
+                        ui.Input("NotesInput").Text=="Personal notes","instant fallback and unchanged notes");
+                    ui.Mode(false);
+                    ui.Refresh(null,true);
+                    Check(catalog.Search("Češnja","V","urlat").First().Name=="Burlat","partial Burlat");
+                    Check(catalog.Search("Sweet cherry","R","Colt").Single().Name=="Colt","cherry Colt");
+                    Check(catalog.Search("Apple","V","Gloster").First().Name=="Gloster","apple Gloster");
+                    Check(catalog.Search("jablana","R","M 7").First().Name=="M7","apple M7");
+                    Check(catalog.Search("Apple","V","cigancica").Single().Name=="Rdeči jesenski kalvil","unaccented synonym");
+                    Check(catalog.Search("apple","V","Rdeči jesenski kalvil").First().Subtitle.Contains("Cigančica"),"reverse synonym");
+                    Check(catalog.Search("Apple","R","Colt").Count==0 && catalog.Search("Cherry","R","M7").Count==0,"no species leakage");
+                    Check(catalog.Search("Cherry","V","Burlat").Count(x=>x.Name=="Burlat")==1,"one result for multiple sources");
+                    Check(catalog.Search("Apple","V","Burlat").All(x=>x.Name!="Burlat"),"cherry variety not offered for apple");
+                    Check(catalog.Search("Custom","R","").First().Name=="Unknown","Unknown with unlisted species");
+                    Check(catalog.Search("Cesnja","V","marysa").Any(x=>x.Name=="Marysa" && x.Source.Contains("SI 2026") && !x.Source.Contains("SI 2022")),"2026-only selection");
+                    Check(catalog.Search("marelica","R","torinel").Single().Source=="SI 2022","2022-only rootstock");
+                    Check(catalog.Search("Namizno grozdje","V","matilda").Single().Source.Contains("SI 2022"),"table-only name");
+                    Check(catalog.Search("Jablana","V","galA").First().Source.Contains("SI 2026") && catalog.Search("Apple","V","Gala").First().Source.Contains("SI 2022"),"both edition references");
+                    Check(catalog.Search("Pear","V","Bartlett").Any(x=>x.Name=="Viljamovka"),"pear synonyms");
+                    var history=File.ReadAllLines(@"..\Catalog\Humek1923.tsv").Skip(1).Select(s=>s.Split('\t')).ToList();
+                    Check(history.Count>0 && history.All(r=>catalog.Search(r[0],"V",r[1]).Any(x=>
+                        String.Equals(x.Name,r[1],StringComparison.OrdinalIgnoreCase) && x.Source.Contains("Historical reference") &&
+                        x.Detail.Contains(r[7]+" · printed p. "+r[3]+" · PDF p. "+r[4]+" · "+r[5]))),"all historical citations searchable by species with print and scan pages");
+                    Check(catalog.Search("jablana","V","dunajka").Any(x=>x.Name=="štajerski mašancgar" && x.Subtitle.StartsWith("Historical reference · p. 22")),"historical synonym dunajka");
+                    Check(catalog.Search("Apple","V","zmika").Any(x=>x.Name=="Dolenjska trdika" && x.Detail.Contains("printed p. 39")) &&
+                        !catalog.Search("Apple","V","zmika").Any(x=>x.Name=="štajerski mašancgar"),"distinct local apples");
+                    Check(catalog.Search("Hruška","V","klerzo").Any(x=>x.Source=="Historical reference" && x.Detail.Contains("printed p. 46")) &&
+                        !catalog.Search("Apple","V","klerzo").Any(x=>x.Source=="Historical reference"),"historical pear with unaccented alias");
+                    Check(catalog.Search("Apple","V","cellini").Count(x=>x.Source=="Historical reference")==2,"distinct printed spellings after search folding");
+                    Check(catalog.Matches(new Tree{Species="Apple",Variety="Dolenjska trdika"},"zmika"),"saved tree by historical synonym");
+                    Check(catalog.Search("Kosmulja","V","Maurerjev").Any(x=>x.Name=="Maurerjev samosevec"),"scan-only table");
+                    Check(ui.Btn("Open1923")!=null && !typeof(App).Assembly.GetManifestResourceNames().Any(s=>s.EndsWith(".pdf")),"optional external books only");
+                    var earlier=File.ReadAllLines(@"..\Catalog\selection.tsv").Skip(1).Select(s=>s.Split('\t')).ToList();
+                    foreach(var r in earlier) {
+                        if(!r[9].StartsWith("https://") || !catalog.Search(r[0],r[1],r[2]).Any(x=>
+                            String.Equals(x.Name,r[2],StringComparison.OrdinalIgnoreCase) && x.Source.Contains("SI "+r[5]) && x.Detail.Contains("printed p. "+r[6]+" · PDF p. "+r[7]+" · "+r[8])))
+                            throw new Exception("Missing citation "+String.Join(" ",r));
+                    }
+                    Console.WriteLine("PASS  "+earlier.Count+" earlier edition names and page citations");
+                    Check(catalog.Search("Apple","V","gala").Count(x=>x.Name=="Gala")==1 && catalog.Search("Apple","V","gala").First().Source.Contains("SI 2010"),"existing Gala has an added citation");
+                    Check(catalog.Search("Pear","V","trevuška").Any(x=>x.Source.Contains("SI 2010") && !x.Source.Contains("SI 2026")),"earlier fruit selection kept separate");
+                    Check(catalog.Search("Apple","V","Gloster").First().Name=="Gloster" && catalog.Search("Apple","V","Cigančica").First().Name=="Rdeči jesenski kalvil","exact name and synonym before partial");
+                    var abc=StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("sl-SI"),true);
+                    foreach(var q in new[]{"","a","re","gold"}) {
+                        var options=catalog.Search("Apple","V",q);
+                        Check(options.SequenceEqual(options.OrderBy(x=>Math.Min(2,x.Rank(q))).ThenByDescending(x=>x.Selection).ThenBy(x=>x.Name,abc)),"selection then alphabetical order: "+q);
+                    }
+                    var types=catalog.Search("","S","");
+                    var images=Directory.GetFiles(@"..\references\fruit-icons","*.png");
+                    Check(types.Count==74 && types.Select(x=>x.Category).Distinct().Count()==5 && images.Length==73 &&
+                        images.All(path=>types.Count(x=>catalog.Icon(x.Name)==Path.GetFileNameWithoutExtension(path))==1 &&
+                        Art.Fruit(Path.GetFileNameWithoutExtension(path)) is BitmapImage &&
+                        SameFile(path,"Fruit."+Path.GetFileName(path))),"all 73 embedded PNGs match the supplied set, 74 choices in five groups");
+                    Check(catalog.Icon("asimina")=="pawpaw" && catalog.Icon("josta")=="jostaberry" &&
+                        catalog.Icon("lesnika")=="crabapple" && catalog.Icon("leska")=="hazelnut" &&
+                        catalog.Icon("japonska nešplja")=="loquat" && catalog.Icon("japonska kutina")=="japanese-quince" &&
+                        catalog.Icon("kobulasta oljčica")=="autumn-olive" && catalog.Icon("mirabolana")=="cherry-plum" &&
+                        catalog.Icon("papaya")=="-" && catalog.Icon("My apple hybrid")=="-","species identity, no guessed thumbnails");
+                    Check(new[]{"korejska cesnja","mongolska češnja","Prunus tomentosa"}.All(q=>
+                        catalog.Search("","S",q).Single().Name=="Nanking cherry" && catalog.Filter("Nanking cherry",q)) &&
+                        !catalog.Known("mongolska češnja") && catalog.Search("","S","Prunus fruticosa").Count==0,"Nanking cherry, search-only ambiguous term");
+                    Check(new[]{"ameriška borovnica","gozdna borovnica","sibirska borovnica","aronija","brusnica","ameriška brusnica"}.Select(catalog.Icon).Distinct().Count()==6,"six distinct berries");
+                    Check(catalog.Matches(new Tree{Species="Apple",Variety="Rdeči jesenski kalvil"},"jablana cigancica"),"search saved tree by synonym and translated species");
+                    var selection=File.ReadAllLines(@"..\Catalog\entries.tsv").Skip(1).Select(s=>s.Split('\t')).Where(r=>r[4]=="SI22" || r[4]=="SI26").ToList();
+                    Check(selection.Select(r=>r[0]).Distinct().Count()==27 && selection.All(r=>catalog.Search(r[0],r[1],r[2]).Any(x=>x.Name==r[2] && x.Source.Contains(r[4]=="SI22"?"SI 2022":"SI 2026"))),"all Slovenian selection entries searchable by species and edition");
+                    if(args[0]=="create") {
+                        Check(data.Trees.Count==0,"empty orchard");
+                        foreach(string name in new[]{"Nanking cherry","Apple","Pawpaw (Asimina triloba)","Cherry","Pear","Plum","Jostaberry","My own fruit"})
+                            data.Trees.Add(new Tree{Species=name});
+                        ui.filter="Planted"; ui.Refresh(null);
+                        Check(ui.list.Items.Count==8 && ui.list.Items.Cast<Row>().All(x=>((ImageBrush)x.Preview).ImageSource==Art.Fruit(catalog.Icon(x.Data.Species))),"previews in planted list");
+                        ui.Input("SpeciesFilter").Text="asimina";
+                        Check(ui.list.Items.Count==1 && ui.current.Species.StartsWith("Pawpaw"),"filter planted trees by Slovenian name");
+                        Check(ui.Text("Title").Text==ui.current.Species && ui.Text("Kind").Visibility==Visibility.Collapsed,"species-only detail header");
+                        ui.current.Variety="Test variety"; ui.Display();
+                        Check(ui.Text("Kind").Visibility==Visibility.Visible && ui.Text("Kind").Text=="Test variety","variety line returns when supplied");
+                        ui.Input("SpeciesFilter").Text="mongolska češnja";
+                        Check(ui.list.Items.Count==1 && ui.current.Species=="Nanking cherry" && catalog.Search("","S","My own fruit").Count==1,"search-only filter and user choice");
+                        if(Directory.Exists(@"..\tmp")) PreviewSheet(types,catalog);
+                        data.Trees.Clear(); ui.Refresh(null,true);
+                        int checkedPhotos=0;
+                        var primary=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        foreach(var line in File.ReadLines(@"..\Catalog\variety-photos.tsv").Skip(1)) {
+                            var fields=line.Split('\t');
+                            var entry=catalog.PhotoFor(new Tree{Species=fields[0],Variety=fields[1]});
+                            if(entry==null || (primary.Add(fields[0]+"/"+fields[1]) && !entry.SequenceEqual(fields)) || fields.Any(String.IsNullOrWhiteSpace))
+                                throw new Exception("Invalid photo link: "+fields[0]+" "+fields[1]);
+                            using(var stream=typeof(App).Assembly.GetManifestResourceStream("Variety."+fields[2])) {
+                                var bitmap=BitmapFrame.Create(stream,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
+                                if(bitmap.PixelWidth<1 || bitmap.PixelHeight<1) throw new Exception(entry[2]);
+                            }
+                            checkedPhotos++;
+                        }
+                        Check(checkedPhotos>2,"all "+checkedPhotos+" photos linked and decoded offline");
+                        Check(catalog.PhotoFor(new Tree{Species="Pear",Variety="Conference"})[1]=="Konferans",
+                            "confirmed synonym selects Konferans photo");
+                        Check(catalog.PhotoFor(new Tree{Species="Apple",Variety="Cigančica"})[1]=="Rdeči jesenski kalvil",
+                            "Cigančica uses Roter Herbstkalvill photo");
+                        var sample=new Tree{Species="Apple",Variety="Beličnik"};
+                        data.Trees.Add(sample);
+                        ui.Refresh(sample.Id);
+                        var white=ui.headerImage;
+                        Check(white is BitmapFrame && SameFile(@"..\Catalog\variety-photos\belicnik.jpg","Variety.belicnik.jpg"),"Beličnik photo");
+                        sample.Variety="Boskopski kosmač";
+                        ui.Display();
+                        Check(ui.headerImage is BitmapFrame && ui.headerImage!=white &&
+                            SameFile(@"..\Catalog\variety-photos\boskoop.jpg","Variety.boskoop.jpg"),"changed variety updates Boskoop photo");
+                        sample.Species="Pear";
+                        ui.Display();
+                        Check(ui.headerImage==ui.orchardHeader,"wrong species uses orchard illustration");
+                        sample.Species="Apple";
+                        foreach(string variety in new[]{"Petrovača","Boskop","Elstar","Unknown test cultivar 917"}) {
+                            sample.Variety=variety;
+                            ui.Display();
+                            Check((ui.headerImage==ui.orchardHeader)==(variety=="Unknown test cultivar 917"),"header choice "+variety);
+                            var host=ui.UI<Border>("Banner");
+                            foreach(var size in new[]{new Size(715,218),new Size(1590,315)}) {
+                                host.Height=size.Height;
+                                host.Measure(size);
+                                host.Arrange(new Rect(size));
+                                ui.PaintHeader();
+                                var group=(DrawingGroup)((DrawingBrush)host.Background).Drawing;
+                                var image=group.Children.OfType<ImageDrawing>().Single();
+                                Check(Math.Abs(host.ActualWidth-size.Width)<1 && Math.Abs(image.Rect.Right-host.ActualWidth)<0.001 &&
+                                    Math.Abs(image.Rect.Width/image.Rect.Height-ui.headerImage.Width/ui.headerImage.Height)<0.00001,
+                                    "header aspect ratio and right edge "+size.Width);
+                            }
+                        }
+                        data.Trees.Clear(); ui.Refresh(null,true);
+                        ui.Edit(null);
+                        ui.Input("SpeciesInput").Text="Apple";
+                        ui.Input("VarietyInput").Text="Elstar";
+                        var elstar=ui.Draft();
+                        ui.Mode(false);
+                        data.Trees.Add(elstar);
+                        ui.Refresh(elstar.Id,true);
+                        Check(ui.headerImage is BitmapFrame && catalog.PhotoFor(elstar)[3].Contains("Elstar"),"new Elstar tree uses catalog photo");
+                        data.Trees.Clear(); ui.Refresh(null,true);
+                        ui.SelectMap(true);
+                        var found=Place.Find("ljubljana").GetAwaiter().GetResult();
+                        Check(found.Length>0 && found[0].Name=="Ljubljana" && found[0].Subtitle.Contains("Slovenia"),"Ljubljana in local place index");
+                        Check(Place.Find("skofja loka").GetAwaiter().GetResult().First().Name=="Škofja Loka","place search ignores accents");
+                        Check(Place.Find("sydney, australia").GetAwaiter().GetResult().First().Geo.X>150,"country-qualified place lookup");
+                        Check(Place.Find("zzzznonexistent").GetAwaiter().GetResult().Length==0,"missing place has no invented result");
+                        ui.Input("GoLocation").Text="ljubljana";
+                        ui.Btn("GoCenter").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.automatic && ui.requests!=null && ui.Btn("GoogleSatellite").Visibility==Visibility.Visible,
+                              "search from a local map opens automatic imagery");
+                        Check((ui.FromScreen(ui.Mid)-found[0].Geo).Length<1e-8 && ui.level==15 && ui.detail==Detail.Slovenia &&
+                              !ui.clickedPoint.HasValue && !ui.Btn("AddHere").IsEnabled,"search zooms to Ljubljana without placing a tree");
+                        var alternate=Place.Find("springfield, massachusetts").GetAwaiter().GetResult().First();
+                        ui.VisitPlace(alternate);
+                        ui.Btn("GoCenter").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check((ui.FromScreen(ui.Mid)-alternate.Geo).Length<1e-8,"repeat search preserves the chosen town");
+                        ui.VisitPlace(found[0]);
+                        ui.Input("GoLocation").Text="zzzznonexistent";
+                        ui.Btn("GoCenter").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check((ui.FromScreen(ui.Mid)-found[0].Geo).Length<1e-8 && ui.Text("Coordinates").Text.Contains("not found"),
+                            "no match leaves the map in place");
+                        ui.FitOnline();
+                        Check(ui.detail==Detail.None && ui.visibleTiles.Keys.All(k=>k.StartsWith("EOX2016/")),"overview uses EOX only");
+                        var lj=new Point(14.51,46.05);
+                        ui.SetView(lj,19);
+                        Check(ui.detail==Detail.Slovenia && ui.visibleTiles.Keys.Any(k=>k.StartsWith("DOF025/")) &&
+                            ui.visibleTiles.Keys.Any(k=>k.StartsWith("EOX2016/")),"Auto Ljubljana shows native GURS above the world mosaic");
+                        var centerGrid=MapProjection.Ground(lj);
+                        int matrix=matrixAtLevel[12];
+                        double step=256*metres[matrix];
+                        double fx=(centerGrid.X-370000)/step,fy=(196500-centerGrid.Y)/step;
+                        var sourceTile=ui.visibleTiles["DOF025/"+matrix+"/"+(int)fx+"/"+(int)fy+".png"];
+                        Point where=sourceTile.RenderTransform.Transform(new Point(256*(fx-(int)fx),256*(fy-(int)fy)));
+                        Check((where+new Vector(Canvas.GetLeft(sourceTile),Canvas.GetTop(sourceTile))-ui.Mid).Length<1.1,
+                            "GURS native image projected within a screen pixel at orchard zoom");
+                        ui.SetView(new Point(16.3738,48.2082),19);
+                        Check(ui.detail==Detail.Austria && ui.visibleTiles.Keys.Any(k=>k.StartsWith("AT/")) &&
+                            !ui.visibleTiles.Keys.Any(k=>k.StartsWith("DOF025/")),"Auto Vienna clears previous layer");
+                        ui.SetView(new Point(7.4474,46.9480),19);
+                        Check(ui.detail==Detail.Switzerland && ui.visibleTiles.Keys.Any(k=>k.StartsWith("CH/")),"Auto Bern");
+                        Check(DetailAt(new Point(13.77,45.65),19)==Detail.OpenAerialMap &&
+                              DetailAt(new Point(14.31,46.62),19)==Detail.Austria,"Trieste and Klagenfurt are outside Slovenia");
+                        Check(MapTiles.DetailUrl("AT/19/286020/181985.jpeg").EndsWith("/19/181985/286020.jpeg") &&
+                              MapTiles.DetailUrl("CH/19/272999/184400.jpeg").EndsWith("/19/272999/184400.jpeg"),"different WMTS axis orders");
+                        var abroad=new Point(-116.5953,34.4272);
+                        ui.SetView(abroad,19);
+                        Check(ui.detail==Detail.OpenAerialMap && ui.visibleTiles.Keys.Any(k=>k.StartsWith("OAM/")) &&
+                            ui.visibleTiles.Keys.Any(k=>k.StartsWith("EOX2016/")),"Auto California has OpenAerialMap over EOX");
+                        var blankPixels=new int[256*256];
+                        var noData=BitmapFrame.Create(BitmapSource.Create(256,256,96,96,PixelFormats.Bgra32,null,blankPixels,1024));
+                        Check(MapTiles.Coverage(noData)==MapTiles.Empty,"empty OpenAerialMap tile leaves base visible");
+                        foreach(var item in ui.visibleTiles.Values) item.Source=Panel.GetZIndex(item)==0?noData:MapTiles.Empty;
+                        ui.RequestTiles();
+                        Check(ui.level==14 && !ui.HasDetail() && ui.visibleTiles.Keys.All(k=>k.StartsWith("EOX2016/")),
+                            "no local coverage returns to readable satellite scale");
+                        Check(ui.AutoStatus(false,false).Contains("No local detail"),"explain reduced zoom after empty OAM response");
+                        ui.ZoomMap(ui.Mid,120);
+                        Check(ui.level==15 && !ui.adjustOverview,"manual zoom retained after overview");
+                        string opened=null;
+                        ui.launchLink=url=>opened=url;
+                        ui.Btn("GoogleSatellite").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(opened=="https://www.google.com/maps/@?api=1&map_action=map&center=34.4272000%2C-116.5953000&zoom=15&basemap=satellite",
+                            "Google button opens map center in latitude-longitude order without a key");
+                        ui.SelectGround(MapLocation.FromGeo(new Point(-116.595,34.427)));
+                        ui.Btn("GoogleSatellite").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(opened.Contains("center=34.4270000%2C-116.5950000&zoom=19") && data.Trees.Count==0,
+                            "Google button prefers selected location and does not save it");
+                        ui.ClearSelection();
+                        ui.SwitchLayer(Layer.Satellite);
+                        ui.Input("GoLocation").Text="-33.8688, 151.2093";
+                        ui.Btn("GoCenter").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        var sydney=new Point(151.2093,-33.8688);
+                        Check(ui.satellite && ui.clickedPoint.Value.Geo==sydney && (ui.FromScreen(ui.Mid)-sydney).Length<1e-8,"exact coordinates in Sydney");
+                        Check(ui.visibleTiles.Keys.All(k=>k.StartsWith("EOX2016/14/")) && ui.visibleTiles.Count>0 &&
+                            MapTiles.SatelliteUrl("EOX2016/14/15073/9831.jpg").EndsWith("/g/14/9831/15073.jpg"),"world tiles use row then column");
+                        ui.ReadCoordinates(ui.Mid);
+                        Check(!ui.clickedPoint.Value.Grid.HasValue && (ui.clickedPoint.Value.Geo-sydney).Length<1e-8,"satellite click outside Slovenia");
+                        ui.SwitchLayer(Layer.Streets);
+                        Check((ui.FromScreen(ui.Mid)-sydney).Length<1e-8 && ui.clickedPoint.HasValue,"world layers preserve selection");
+                        ui.SwitchLayer(Layer.Slovenia);
+                        Check(ui.markers.Children.Count==0 && !ui.Btn("AddHere").IsEnabled,"GURS hides overseas selection");
+                        ui.SwitchLayer(Layer.Satellite);
+                        Check((ui.FromScreen(ui.Mid)-sydney).Length<1e-8,"return to overseas selection from GURS");
+                        ui.Input("GoLocation").Text="90, 190";
+                        ui.Btn("GoCenter").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(!ui.clickedPoint.HasValue && !ui.Btn("AddHere").IsEnabled,"reject out-of-bounds point without stale selection");
+                        ui.Input("GoLocation").Text="-33.8688, 151.2093";
+                        ui.Btn("GoCenter").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        ui.Btn("AddHere").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        ui.Input("SpeciesInput").Text="Apple";
+                        var overseas=ui.Draft();
+                        Check(overseas.Latitude==sydney.Y && overseas.Longitude==sydney.X && !overseas.E.HasValue && !overseas.N.HasValue,"foreign draft uses WGS84");
+                        using(var world=new Store(Path.Combine(root,"world"))) {
+                            world.Save(new System.Collections.Generic.List<Tree>{overseas,new Tree{Species="Pear",E=OrchardCenter.X,N=OrchardCenter.Y}});
+                            world.Export(Path.Combine(root,"world.zip"));
+                            bool invalid=false;
+                            try { world.Save(new System.Collections.Generic.List<Tree>{new Tree{Species="Apple",Latitude=23,Longitude=-182}}); }
+                            catch(InvalidDataException) { invalid=true; }
+                            Check(invalid,"invalid longitude refused");
+                        }
+                        ui.Mode(false);
+                        ui.SelectMap(true);
+                        ui.SwitchLayer(Layer.Streets);
+                        ui.SetView(reference,8);
+                        ui.ReadCoordinates(ui.ToScreen(reference));
+                        var oldCenter=ui.FromScreen(ui.Mid);
+                        var oldLevel=ui.level;
+                        ui.SwitchLayer(Layer.Slovenia);
+                        Check(ui.aerial && (ui.FromScreen(ui.Mid)-oldCenter).Length<1e-8 && ui.level==oldLevel && ui.clickedPoint.HasValue,
+                            "GURS switch keeps map center, zoom and Add tree here location");
+                        ui.SetView(MapProjection.Geographic(new Point(462000,101000)),19);
+                        Check(ui.visibleTiles.ContainsKey("DOF025/15/2566/2664.png") && ui.visibleTiles.Keys.All(k=>k.StartsWith("DOF025/")),
+                            "GURS WMTS column and row at Ljubljana control point");
+                        Check((ui.AerialGround(ui.Mid)-new Point(462000,101000)).Length<.001,"GURS D96 grid center");
+                        var cursorPoint=ui.Mid+new Vector(42,-30);
+                        Point groundUnderCursor=ui.AerialGround(cursorPoint);
+                        ui.ZoomMap(cursorPoint,120);
+                        Check((ui.AerialGround(cursorPoint)-groundUnderCursor).Length<.001,"GURS zoom around cursor");
+                        ui.PanMap(new Vector(61,14));
+                        Check((ui.AerialGround(cursorPoint+new Vector(61,14))-groundUnderCursor).Length<.001,"GURS drag keeps ground point");
+                        ui.SetView(reference,19);
+                        ui.ReadCoordinates(ui.Mid);
+                        ui.Btn("AddHere").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.editing && ui.draftPoint.HasValue && (ui.draftPoint.Value.Grid.Value-MapProjection.Ground(reference)).Length<.01 && data.Trees.Count==0,"Add tree here opens unsaved geolocated form");
+                        ui.Mode(false);
+                        ui.SwitchLayer(Layer.Streets);
+                        ui.ChooseMap(false);
+                        ui.Edit(null);
+                        ui.Input("SpeciesInput").Text="Apple";
+                        ui.Input("VarietyInput").Text="Gala";
+                        ui.Input("YearInput").Text="2027";
+                        ui.Input("RootInput").Text="M9";
+                        ui.Input("PlaceInput").Text="Južni vrt";
+                        ui.Input("NotesInput").Text="Test\nČebele";
+                        ui.SetStatus("Planned");
+                        File.WriteAllBytes(source,Art.Png(Art.Logo,128));
+                        ui.paths.Add(source);
+                        ui.Btn("PickLocation").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        ui.ReadCoordinates(new Point(400,250));
+                        ui.Btn("GoogleSatellite").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(opened==GoogleUrl(MapProjection.Geographic(OrchardCenter),19) && ui.picking,"local picker opens Google coordinates without leaving draft");
+                        Check(ui.picking && ui.markers.Children.Count==1 && ui.Draft().E==null,"temporary pin in Add tree");
+                        ui.Btn("CancelPick").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.editing && !ui.picking && ui.Draft().E==null && ui.paths.Single()==source &&
+                              ui.Draft().Notes.Contains("Čebele") && ui.Draft().Location=="Južni vrt","cancel preserves Add tree form and photo");
+                        ui.mapPath=Path.Combine(root,"missing.tif");
+                        ui.Btn("PickLocation").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.picking && ui.requests!=null && ui.UI<DockPanel>("MapContent").Visibility==Visibility.Visible &&
+                              ui.Btn("CancelPick").Visibility==Visibility.Visible,"picker opens online immediately");
+                        ui.Input("GoLocation").Text="Ljubljana";
+                        ui.Btn("GoCenter").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.picking && !ui.candidate.HasValue && !ui.Btn("ConfirmPick").IsEnabled && ui.Draft().Notes.Contains("Čebele"),
+                            "place search preserves tree draft without confirming a location");
+                        ui.mapPath=TestMap(root);
+                        ui.ChooseMap(true);
+                        ui.SetView(reference,18);
+                        var zoomAnchor=new Point(245,182);
+                        Point beforeZoom=ui.FromScreen(zoomAnchor);
+                        ui.ZoomMap(zoomAnchor,120);
+                        Check((ui.FromScreen(zoomAnchor)-beforeZoom).Length<1e-8 && ui.level==19,"OSM cursor zoom");
+                        ui.PanMap(new Vector(42,-50));
+                        Check((ui.ToScreen(beforeZoom)-zoomAnchor-new Vector(42,-50)).Length<.001,"OSM drag");
+                        ui.ReadCoordinates(ui.ToScreen(reference));
+                        Check(ui.candidate.HasValue && !ui.Draft().E.HasValue && ui.Btn("ConfirmPick").IsEnabled,"OSM changes candidate only");
+                        ui.ReadCoordinates(ui.ToScreen(new Point(18,46)));
+                        Check(ui.candidate.HasValue && !ui.candidate.Value.Grid.HasValue && ui.Btn("ConfirmPick").IsEnabled,"OSM accepts foreign coordinates");
+                        ui.ReadCoordinates(ui.ToScreen(reference));
+                        ui.FinishPick(false);
+                        Check(!ui.Draft().E.HasValue && ui.Draft().Notes.Contains("Čebele") && ui.paths.Single()==source,"cancel OSM pick preserves draft");
+                        ui.BeginPick();
+                        ui.ReadCoordinates(ui.ToScreen(reference));
+                        ui.SwitchLayer(Layer.Slovenia);
+                        Check(ui.candidate.HasValue && ui.Btn("ConfirmPick").IsEnabled && ui.markers.Children.Count==1,"GURS keeps draft marker on layer switch");
+                        ui.ReadCoordinates(ui.ToScreen(reference));
+                        ui.FinishPick(true);
+                        Check((TreePoint(ui.Draft()).Value.Grid.Value-MapProjection.Ground(reference)).Length<.001 && data.Trees.Count==0,"OSM confirm waits for save");
+                        ui.BeginPick();
+                        ui.ChooseMap(false);
+                        ui.ReadCoordinates(new Point(400,250));
+                        ui.Btn("ConfirmPick").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check((TreePoint(ui.Draft()).Value.Grid.Value-OrchardCenter).Length<.00001 && data.Trees.Count==0,"confirm changes only draft");
+                        var draft=ui.Draft();
+                        System.Threading.Tasks.Task.Run(()=>data.Upsert(draft,ui.paths)).GetAwaiter().GetResult();
+                        File.Delete(source);
+                        Check(File.Exists(data.Photo(data.Trees.Single().Photos.Single())),"saved managed copy without original");
+                    } else {
+                        using(var world=new Store(Path.Combine(root,"world"))) {
+                            var overseas=world.Trees.First();
+                            Check(overseas.Latitude==-33.8688 && overseas.Longitude==151.2093,"world coordinates survive restart");
+                            world.Save(new System.Collections.Generic.List<Tree>());
+                            world.Restore(Path.Combine(root,"world.zip"));
+                            Check(world.Trees.First().Latitude==overseas.Latitude && world.Trees.First().Longitude==overseas.Longitude &&
+                                TreePoint(world.Trees.Last()).Value.Grid==OrchardCenter,"mixed world and D96 backup");
+                            data.Trees.Add(overseas);
+                            ui.SelectMap(true);
+                            ui.SwitchLayer(Layer.Satellite);
+                            Check(ui.requests!=null,"online map opens directly after restart");
+                            ui.FitOnline();
+                            Check(ui.level<6 && ui.markers.Children.Count==2,"fit on multiple continents");
+                            ui.SelectMap(false);
+                            ui.Edit(overseas);
+                            ui.BeginPick();
+                            Check((ui.FromScreen(ui.Mid)-new Point(151.2093,-33.8688)).Length<1e-8,"edit opens on overseas tree");
+                            ui.SetView(new Point(-122.4,37.7),15);
+                            ui.ReadCoordinates(ui.Mid);
+                            ui.FinishPick(true);
+                            Check(Math.Abs(ui.Draft().Longitude.Value+122.4)<1e-8 && overseas.Longitude==151.2093,"relocation waits for save");
+                            ui.Mode(false);
+                            ui.ChooseMap(false);
+                            data.Trees.Remove(overseas);
+                        }
+                        Tree t=data.Trees.Single();
+                        Check(ui.UI<StackPanel>("SavedVariety").Children.OfType<TextBlock>().Any(x=>x.Text.Contains("crisp")) &&
+                            ui.Text("Notes").Text.Contains("Čebele"),"saved variety details separate from notes");
+                        Check((TreePoint(t).Value.Grid.Value-OrchardCenter).Length<.00001,"coordinates survive restart");
+                        data.Trees.Add(new Tree{Species="Pear",E=OrchardCenter.X-52,N=OrchardCenter.Y-40});
+                        ui.SelectMap(true);
+                        ui.SwitchLayer(Layer.Streets);
+                        ui.FitOnline();
+                        Check(ui.markers.Children.Count==2 && ui.visibleTiles.Count>0,"OSM viewport with two markers");
+                        ((Button)((Canvas)ui.markers.Children[1]).Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.current.Id==data.Trees[1].Id,"OSM marker opens correct tree");
+                        ui.SelectMap(true);
+                        ui.SwitchLayer(Layer.Slovenia);
+                        ui.FitOnline();
+                        Check(ui.markers.Children.Count==2 && ui.visibleTiles.Count>0,"GURS fit to saved markers after restart");
+                        var savedPin=(Canvas)ui.markers.Children[0];
+                        var tip=new Point(Canvas.GetLeft(savedPin)+17,Canvas.GetTop(savedPin)+41);
+                        Check((ui.AerialGround(tip)-TreePoint(t).Value.Grid.Value).Length<.001,"GURS pin remains anchored to saved D96 location");
+                        ((Button)savedPin.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.current.Id==t.Id,"GURS marker opens correct tree");
+                        ui.SelectMap(true);
+                        ui.ChooseMap(false);
+                        var pin=(Canvas)ui.markers.Children[0];
+                        var fruit=(Button)pin.Children[1];
+                        Check(ui.markers.Children.Count==2 && ((Image)fruit.Content).Source==Art.Fruit("apple") &&
+                              Math.Abs(Canvas.GetLeft(pin)+17-400)<.001 && Math.Abs(Canvas.GetTop(pin)+41-250)<.001,"saved fruit marker at same position");
+                        ui.ZoomMap(new Point(400,250),120);
+                        ui.PanMap(new Vector(16,25));
+                        Check(Math.Abs(Canvas.GetLeft(pin)+17-416)<.001 && Math.Abs(Canvas.GetTop(pin)+41-275)<.001,"marker follows pan and zoom");
+                        ui.Refresh(data.Trees[1].Id,true);
+                        fruit.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.current.Id==t.Id,"marker opens correct tree");
+                        data.Trees.RemoveAt(1);
+                        ui.Edit(t);
+                        ui.Input("PlaceInput").Text="Rob potoka";
+                        ui.BeginPick();
+                        Check(ui.markers.Children.Count==1 && ((Canvas)ui.markers.Children[0]).Tag.Equals(TreePoint(t).Value),"edit shows previous location");
+                        ui.ReadCoordinates(new Point(425,260));
+                        ui.FinishPick(false);
+                        Check(Object.Equals(TreePoint(ui.Draft()),TreePoint(t)) && ui.Draft().Location=="Rob potoka","cancel preserves coordinates and edited text");
+                        ui.BeginPick();
+                        ui.ReadCoordinates(new Point(425,260));
+                        ui.FinishPick(true);
+                        Check(!Object.Equals(TreePoint(ui.Draft()),TreePoint(t)) && t.Location=="Južni vrt" && (TreePoint(t).Value.Grid.Value-OrchardCenter).Length<.00001,"edit stays pending until save");
+                        ui.Mode(false);
+                        ui.Refresh(t.Id,true);
+                        Check(t.Species=="Apple" && t.Variety=="Gala" && t.Year=="2027" && t.Rootstock=="M9" && t.Location=="Južni vrt" && t.Notes.Contains("Čebele") && t.Status=="Planned","all fields persisted across processes");
+                        Check(ui.current.Id==t.Id && ui.Text("Title").Text=="Apple" && ui.Text("Kind").Text=="Gala","restored card shows species above variety");
+                        string photo=data.Photo(t.Photos.Single());
+                        Check(Store.Picture(photo,300).PixelWidth==128,"saved image decodes");
+                        Check(((ImageBrush)((Row)ui.list.Items[0]).Preview).ImageSource!=Art.Fruit("apple"),"user photo precedes icon");
+                        ui.Input("Search").Text="GALA čeb";
+                        Check(ui.list.Items.Count==1,"multi-field search");
+                        ui.filter="Planted"; ui.Refresh(null);
+                        Check(ui.list.Items.Count==0,"status filter");
+                        ui.Refresh(t.Id,true);
+                        data.Export(zip);
+                        ui.Edit(t); ui.SetStatus("Planted");
+                        ui.Input("VarietyInput").Text="Golden Delicious";
+                        data.Upsert(ui.Draft(),new string[0]);
+                        Check(data.Trees.Single().Status=="Planted" && !File.Exists(photo),"edit status and remove photo");
+                        string previous=data.Restore(zip);
+                        Check(data.Trees.Single().Variety=="Gala" && File.Exists(photo) && Object.Equals(TreePoint(data.Trees.Single()),TreePoint(t)),"restore full backup, coordinates and photo");
+                        Check(File.Exists(previous),"automatic backup before restore");
+                        string broken=Path.Combine(root,"broken.zip");
+                        File.Copy(zip,broken);
+                        using(var f=File.Open(broken,FileMode.Open,FileAccess.ReadWrite))
+                        using(var z=new ZipArchive(f,ZipArchiveMode.Update)) {
+                            z.GetEntry("Photos/"+t.Photos.Single()).Delete();
+                        }
+                        bool refused=false;
+                        try { data.Restore(broken); } catch(InvalidDataException) { refused=true; }
+                        Check(refused && File.Exists(photo) && data.Trees.Single().Id==t.Id,"missing photo rejected without replacing current orchard");
+                        data.Restore(previous);
+                        Check(data.Trees.Single().Variety=="Golden Delicious","automatic backup also restores");
+                        Check(!Store.ValidYear("20a4") && Store.ValidYear("") && Store.ValidYear("2024"),"optional year validation");
+                        ui.Edit(null);
+                        ui.Input("SpeciesInput").Text="Cherry";
+                        ui.Input("VarietyInput").Text="Moja češnja 739x";
+                        ui.Input("RootInput").Text="Unknown";
+                        data.Upsert(ui.Draft(),new string[0]);
+                        foreach(int y in new[]{1923,1928,2010,2014,2018,2022,2026}) {
+                            string path=Library.Document(y,root);
+                            var manifest=File.ReadAllLines(@"..\references\books.csv");
+                            Check(Path.GetDirectoryName(path)==Path.Combine(root,"references") &&
+                                manifest.Any(l=>l.Split(',')[0].Trim('"')==Path.GetFileName(path)) &&
+                                ui.Btn("Open"+y)!=null,"local PDF lookup "+y);
+                        }
+                    }
+                    ui.Mode(false);
+                    ui.win.Close();
+                }
+                if(args[0]=="verify") {
+                    using(var saved=new Store(Path.Combine(root,"Data"))) {
+                        Check(saved.Trees.Any(x=>x.Variety=="Moja češnja 739x" && x.Rootstock=="Unknown"),"custom variety and Unknown persist");
+                    }
+                    string folder=Path.Combine(root,"recovery");
+                    Directory.CreateDirectory(folder);
+                    File.WriteAllText(Path.Combine(folder,"orchard.json"),"{broken");
+                    using(var damaged=new Store(folder)) {
+                        Check(damaged.NeedsRecovery,"detect unreadable tree file");
+                        string old=damaged.Restore(zip);
+                        Check(File.ReadAllText(old)=="{broken" && damaged.Trees.Single().Variety=="Gala","restore backup and preserve damaged file");
+                    }
+                }
+                app.Shutdown();
+                return 0;
+            } catch(Exception e) { Console.WriteLine(e); return 1; }
+        }
+    }
+}

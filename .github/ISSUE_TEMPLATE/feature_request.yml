@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest an improvement for growers or catalog contributors.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check ROADMAP.md and existing issues first. Use fictional examples.
+        Keep personal data and private maps out of this form. Follow SECURITY.md for vulnerabilities.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the orchard task and the limitation you encounter today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How should it work?
+      description: Give an example and describe how you would know the change worked.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or current workaround
+  - type: textarea
+    id: considerations
+    attributes:
+      label: Offline use, privacy and source material
+      description: Mention any effects on local data. Link public sources and reuse terms for proposed catalog additions.

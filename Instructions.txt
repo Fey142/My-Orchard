@@ -1,0 +1,124 @@
+My Orchard 1.0.0 for Windows 11
+
+Getting started
+Double-click My Orchard.exe in the My Orchard folder. You can use the app
+without installing it, connecting to the internet, or signing in. Keep it
+in a folder where you have permission to save files.
+
+Adding and editing trees
+• Select Add tree (Ctrl+N) to open a new record. Fruit species is required.
+• In Fruit species, enter an English or Slovenian name, such as Cherry or
+  češnja. Click the arrow to browse five groups. To add your own species,
+  type its name, press Esc to close the suggestions, and save the tree.
+  The name appears under My species as long as at least one tree of that
+  species remains in your orchard.
+• Variety and Rootstock suggestions depend on the selected fruit species.
+  Changing the variety does not restrict the rootstock list. Suggestions
+  do not indicate graft compatibility.
+• Type part of a name or synonym. For example, choose Apple and type
+  cigancica to find Rdeči jesenski kalvil. Click the arrow in the field
+  or press Alt+Down to see the full list. Use Up and Down to move through
+  the suggestions. Press Enter to select one or Tab to accept the highlighted
+  entry and move to the next field. To keep your own text, press Esc without
+  selecting a suggestion. If you do not know the rootstock, choose Unknown.
+  Hover over a suggestion to see its sources.
+• Choose Planned for a tree you intend to plant or Planted for a tree
+  already in the ground.
+• Select Save tree or press Ctrl+S to save the record. To update a tree,
+  select it, choose Edit tree, and then select Save changes.
+
+Finding trees and varieties
+• Use All fruit species to filter the tree list by species. Combine it
+  with Search trees and the All, Planted, or Planned filter. Click × in
+  the species field to clear the filter.
+• Try searching for asimina, korejska češnja, or josta. The search term
+  Mongolska češnja also finds Nanking cherry. It is a search aid only.
+• Variety gives priority to exact names and synonyms. When the field is
+  empty or a search returns partial matches, cultivars from the Slovenian
+  Fruit Selection appear first. Each group uses Slovenian alphabetical
+  order. SI followed by a year identifies the edition.
+• Search trees (Ctrl+F) searches text fields, including notes. Enter more
+  than one word to search across fields. For example, try Gala M9.
+
+Photos
+When editing a tree, choose photos or drag them into Photos. The app
+accepts JPG, PNG, GIF, and BMP files up to 64 MB and 100 megapixels each.
+The first photo becomes the thumbnail in the tree list. Without a photo,
+the app displays the species icon or a neutral leaf illustration.
+Click a photo in Photos to enlarge it. Use the Left and Right arrow keys
+to move between photos.
+
+Orchard Map
+Open Orchard Map. Type a town such as Ljubljana and press Enter or
+select Search. Click a suggestion or use the arrow keys and Enter.
+You can omit accents or add a country, e.g. Sydney, Australia.
+Place search moves the map. Click separately to mark a tree.
+The local GeoNames index covers towns and cities, with additional
+Slovenian settlements. It does not include street addresses.
+
+The map selects imagery based on the center of the view. It uses
+GURS in Slovenia, basemap.at in Austria, SWISSIMAGE in Switzerland and
+OpenAerialMap elsewhere when available. Coverage and image dates vary.
+Sentinel-2 remains underneath. Near borders, center the map on your tree.
+
+Open in Google Satellite opens your selected point or the map center
+in your default browser. This shares the coordinates with Google only
+when you click the button. Return to My Orchard to mark or save a tree.
+
+No account or API key is needed. The worldwide background uses
+EOxCloudless imagery from 2016 and 2017 with
+approximately 10 m pixels. Use it to find your orchard. For individual
+trees, enter measured coordinates. GURS has 25 cm pixels in Slovenia.
+Zooming beyond the source resolution enlarges the view.
+Tree crowns can hide the trunk, and imagery may predate newer plantings.
+Online services receive your IP address and the visible map area.
+A compatible local orthophoto opens automatically if configured.
+Searching for a place or coordinates switches to the online view.
+
+Click an empty spot and choose Add tree here to start a new record with
+the location filled in. Select Save tree to keep it.
+
+To mark a known point, enter latitude, longitude in decimal degrees
+(for example -33.8688, 151.2093) and select Search. The marker is
+temporary until you save the tree. The online map supports
+latitudes up to approximately 85.05 degrees north or south.
+Use the mouse wheel to zoom, drag to move and Fit to view to see your trees.
+Click a fruit marker to open a tree. To set a location, open Add tree or
+Edit tree, click the pin beside Location and select a point on the map.
+Choose Confirm location and then save the tree. Cancel keeps the old
+location and the other fields in your draft. Written descriptions stay
+separate from the coordinates.
+
+Local data
+The app stores records in Data\orchard.json and copies of your photos in
+Data\Photos, next to the executable. To move the app, close it first and
+copy the whole My Orchard folder. You do not need the source code in src
+for everyday use.
+
+References and catalog
+• Choose References > Slovenian Fruit Selection > Open PDF to open a book
+  in your default PDF viewer. You can add the 1928, 2010, 2014, 2018, 2022,
+  and 2026 editions individually to the references folder next to the app.
+  Use the filenames listed in references\books.csv. The catalog works
+  even if you have no books installed.
+• References > Historical reference > Open PDF opens Praktični sadjar
+  (Martin Humek, 1923, NUK/dLib.si). This book is a separate local file.
+  Keep it in the references folder under its original filename,
+  Praktični sadjar - Martin Humek (1923).pdf. It opens offline.
+• Choose Apple in Fruit species and type dunajka in Variety. The suggestion
+  štajerski mašancgar shows Historical reference and the printed page number.
+  Hover over it for additional citations and page numbers in the PDF viewer.
+• The Catalog folder contains editable lists, sources, and a comparison of
+  editions. See Catalog\Instructions.txt for details. If you copy only the
+  executable, it uses the built-in catalog. Copy Data to keep your trees,
+  Catalog to keep your catalog changes, and references to keep the books.
+
+Backups
+• Backups > Export backup saves your records and photos in a ZIP file.
+  Keep a copy on a separate drive or USB flash drive.
+• Backups > Restore backup opens a ZIP file and replaces the current
+  orchard after you confirm. If your orchard contains trees, the app first
+  saves a safety copy in Data. Its filename begins with "Before restore"
+  followed by a timestamp. You can restore this ZIP file, too.
+• Orchard backups do not include changes to files in Catalog. Back up
+  that folder separately if you have edited it.

@@ -1,0 +1,258 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Runtime.Serialization.Json;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using System.Windows.Media.Imaging;
+
+namespace Orchard
+{
+    public sealed class Tree
+    {
+        public string Id = Guid.NewGuid().ToString("N");
+        public double? E, N, Latitude, Longitude;
+        public string Species="", Variety="", Rootstock="", Year="", Location="", Notes="", Status="Planted";
+        public List<string> Photos = new List<string>();
+        public string Title { get { return String.IsNullOrWhiteSpace(Variety) ? Species : Variety; } }
+        public string Subtitle { get { return String.Join("  ·  ", new[]{Variety.Length>0 ? Species : "", Location}.Where(x=>x.Length>0).DefaultIfEmpty(Status)); } }
+        public bool Matches(string search)
+        {
+            string fields=String.Join(" ", Species, Variety, Rootstock, Year, Location, Notes, Status);
+            return search.Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries)
+                .All(word=>fields.IndexOf(word,StringComparison.CurrentCultureIgnoreCase)>=0);
+        }
+    }
+
+    public sealed class OrchardFile
+    {
+        public int Version=1;
+        public List<Tree> Trees=new List<Tree>();
+    }
+
+    public sealed class Store : IDisposable
+    {
+        const int Limit=64*1024*1024;
+        readonly string root, manifest, photos;
+        readonly FileStream session;
+        public List<Tree> Trees { get; private set; }
+        public bool NeedsRecovery { get; private set; }
+
+        public Store(string folder)
+        {
+            root=Path.GetFullPath(folder);
+            manifest=Path.Combine(root,"orchard.json");
+            photos=Path.Combine(root,"Photos");
+            Directory.CreateDirectory(photos);
+            try { session=new FileStream(Path.Combine(root,"session.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None,1,FileOptions.DeleteOnClose); }
+            catch(IOException) { throw new IOException("My Orchard may already be open. Close the other window and try again."); }
+            try {
+                Trees=new List<Tree>();
+                if(File.Exists(manifest)) using(var f=File.OpenRead(manifest)) {
+                    try { Trees=Read(f); }
+                    catch(System.Runtime.Serialization.SerializationException) { NeedsRecovery=true; }
+                    catch(System.Xml.XmlException) { NeedsRecovery=true; }
+                    catch(InvalidDataException) { NeedsRecovery=true; }
+                }
+            } catch { Dispose(); throw; }
+        }
+        public void Dispose() { session.Dispose(); }
+        public string Photo(string name) { return Path.Combine(photos,name); }
+        static IEnumerable<string> Names(IEnumerable<Tree> trees) { return trees.SelectMany(t=>t.Photos).Distinct(); }
+        public static bool ValidYear(string year) { return year!=null && (year=="" || Regex.IsMatch(year,@"\A[1-9][0-9]{3}\z")); }
+        static void Validate(List<Tree> list)
+        {
+            var ids=new HashSet<string>();
+            if(list==null) throw new InvalidDataException("Missing tree list.");
+            foreach(Tree t in list) {
+                Guid id;
+                if(t==null || !Guid.TryParseExact(t.Id,"N",out id) || !ids.Add(t.Id) ||
+                   t.E.HasValue!=t.N.HasValue || (t.E.HasValue && (!Finite(t.E.Value) || !Finite(t.N.Value))) ||
+                   t.Latitude.HasValue!=t.Longitude.HasValue ||
+                   (t.Latitude.HasValue && (t.E.HasValue || !MapProjection.OnWorldMap(
+                       new System.Windows.Point(t.Longitude.Value,t.Latitude.Value)))) ||
+                   String.IsNullOrWhiteSpace(t.Species) || t.Species.Length>100 ||
+                   t.Variety==null || t.Variety.Length>150 || t.Rootstock==null || t.Rootstock.Length>150 ||
+                   t.Location==null || t.Location.Length>300 || t.Notes==null || t.Notes.Length>100000 ||
+                   !ValidYear(t.Year) || (t.Status!="Planted" && t.Status!="Planned") || t.Photos==null ||
+                   t.Photos.Any(p=>p==null || !Regex.IsMatch(p,@"\A[a-f0-9]{64}\.(jpg|png|gif|bmp)\z")))
+                    throw new InvalidDataException("The orchard contains an invalid tree or photo reference.");
+            }
+        }
+        static bool Finite(double value) { return !Double.IsNaN(value) && !Double.IsInfinity(value); }
+        static List<Tree> Read(Stream s)
+        {
+            var obj=(OrchardFile)new DataContractJsonSerializer(typeof(OrchardFile)).ReadObject(s);
+            if(obj==null || obj.Version!=1) throw new InvalidDataException("Unsupported backup version.");
+            Validate(obj.Trees);
+            return obj.Trees;
+        }
+        static void Write(Stream s,List<Tree> trees)
+        {
+            new DataContractJsonSerializer(typeof(OrchardFile)).WriteObject(s,new OrchardFile{ Trees=trees });
+        }
+        static void Replace(string temp,string dest)
+        {
+            if(File.Exists(dest)) File.Replace(temp,dest,null);
+            else File.Move(temp,dest);
+        }
+        static void Cleanup(string path)
+        {
+            try { File.Delete(path); } catch(IOException) {} catch(UnauthorizedAccessException) {}
+        }
+        public void Save(List<Tree> next)
+        {
+            if(NeedsRecovery) throw new InvalidDataException("Restore a valid backup before saving changes.");
+            Validate(next);
+            var unused=Names(Trees).Except(Names(next)).ToList();
+            string tmp=Path.Combine(root,Guid.NewGuid().ToString("N")+".tmp");
+            try {
+                using(var f=File.Create(tmp)) {
+                    Write(f,next);
+                    if(f.Length>Limit) throw new InvalidDataException("Tree data exceeds 64 MB.");
+                    f.Flush(true);
+                }
+                Replace(tmp,manifest);
+                Trees=next;
+            } finally { Cleanup(tmp); }
+            foreach(string name in unused) Cleanup(Photo(name));
+        }
+        static string Hash(string path)
+        {
+            using(var f=File.OpenRead(path))
+            using(var sha=SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(f)).Replace("-","").ToLowerInvariant();
+        }
+        public static BitmapSource Picture(string path,int width)
+        {
+            using(var file=File.OpenRead(path)) {
+                if(file.Length>Limit) throw new InvalidDataException("Choose a photo smaller than 64 MB.");
+                var decoder=BitmapDecoder.Create(file,BitmapCreateOptions.DelayCreation,BitmapCacheOption.None);
+                var frame=decoder.Frames[0];
+                if((long)frame.PixelWidth*frame.PixelHeight>100000000) throw new InvalidDataException("Choose a photo under 100 megapixels.");
+                int orientation=1;
+                if(decoder is JpegBitmapDecoder) {
+                    try {
+                        var meta=frame.Metadata as BitmapMetadata;
+                        if(meta!=null) orientation=Convert.ToInt32(meta.GetQuery("/app1/ifd/{ushort=274}"));
+                    } catch(NotSupportedException) {}
+                }
+                file.Position=0;
+                var image=new BitmapImage();
+                image.BeginInit();
+                image.StreamSource=file;
+                image.CacheOption=BitmapCacheOption.OnLoad;
+                if(frame.PixelWidth>=frame.PixelHeight) image.DecodePixelWidth=Math.Min(frame.PixelWidth,width);
+                else image.DecodePixelHeight=Math.Min(frame.PixelHeight,width);
+                image.Rotation=orientation==6 ? Rotation.Rotate90 : orientation==3 ? Rotation.Rotate180 : orientation==8 ? Rotation.Rotate270 : Rotation.Rotate0;
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
+        }
+
+        // Copy selected files only on Save. Backups and imports use the same content checks.
+        string Import(Stream input,string extension,string expected)
+        {
+            string tmp=Photo(Guid.NewGuid().ToString("N")+".tmp");
+            try {
+                using(var dest=File.Create(tmp)) {
+                    byte[] buffer=new byte[81920];
+                    int n;
+                    while((n=input.Read(buffer,0,buffer.Length))>0) {
+                        if(dest.Length+n>Limit) throw new InvalidDataException("Photo exceeds 64 MB.");
+                        dest.Write(buffer,0,n);
+                    }
+                }
+                string digest=Hash(tmp), name=digest+extension;
+                if(expected!=null && expected!=name) throw new InvalidDataException("A photo in this backup is damaged.");
+                Picture(tmp,240);
+                string target=Photo(name);
+                if(!File.Exists(target) || Hash(target)!=digest) Replace(tmp,target);
+                return name;
+            } finally { Cleanup(tmp); }
+        }
+
+        public void Upsert(Tree tree,IEnumerable<string> paths)
+        {
+            var next=new List<Tree>(Trees);
+            int i=next.FindIndex(t=>t.Id==tree.Id);
+            var added=new HashSet<string>();
+            var existing=new HashSet<string>(Names(Trees));
+            try {
+                tree.Photos=new List<string>();
+                foreach(string path in paths) {
+                    string name=Path.GetFileName(path);
+                    if(!existing.Contains(name) || !String.Equals(path,Photo(name),StringComparison.OrdinalIgnoreCase)) {
+                        string ext=Path.GetExtension(path).ToLowerInvariant();
+                        if(ext==".jpeg") ext=".jpg";
+                        if(!new[]{".jpg",".png",".gif",".bmp"}.Contains(ext)) throw new InvalidDataException("Choose a JPG, PNG, GIF or BMP photo.");
+                        using(var f=File.OpenRead(path)) name=Import(f,ext,null);
+                        if(!existing.Contains(name)) added.Add(name);
+                    }
+                    if(!tree.Photos.Contains(name)) tree.Photos.Add(name);
+                }
+                if(i<0) next.Add(tree); else next[i]=tree;
+                Save(next);
+            } catch { foreach(string name in added) Cleanup(Photo(name)); throw; }
+        }
+        public void Export(string file)
+        {
+            if(!file.EndsWith(".zip",StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Use a .zip file name.");
+            string temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
+            try {
+                using(var stream=File.Create(temp))
+                using(var zip=new ZipArchive(stream,ZipArchiveMode.Create)) {
+                    using(var s=zip.CreateEntry("orchard.json").Open()) Write(s,Trees);
+                    foreach(var name in Names(Trees)) {
+                        string path=Photo(name);
+                        if(!File.Exists(path) || !name.StartsWith(Hash(path),StringComparison.Ordinal)) {
+                            var tree=Trees.First(t=>t.Photos.Contains(name));
+                            throw new InvalidDataException("A photo for "+tree.Title+" is missing or damaged. Remove or replace it in Edit tree before exporting.");
+                        }
+                        using(var s=zip.CreateEntry("Photos/"+name,CompressionLevel.NoCompression).Open())
+                        using(var input=File.OpenRead(path)) input.CopyTo(s);
+                    }
+                }
+                Replace(temp,file);
+            } finally { Cleanup(temp); }
+        }
+
+        public string Restore(string file)
+        {
+            var imported=new List<string>();
+            var existing=new HashSet<string>(Names(Trees));
+            try {
+                List<Tree> next;
+                using(var stream=File.OpenRead(file))
+                using(var zip=new ZipArchive(stream,ZipArchiveMode.Read)) {
+                    var item=zip.GetEntry("orchard.json");
+                    if(item==null || item.Length>Limit) throw new InvalidDataException("This is not a valid My Orchard backup.");
+                    using(var s=item.Open()) next=Read(s);
+                    foreach(string name in Names(next)) {
+                        var photo=zip.GetEntry("Photos/"+name);
+                        if(photo==null || photo.Length>Limit) throw new InvalidDataException("A photo is missing or too large.");
+                        using(var s=photo.Open()) Import(s,Path.GetExtension(name),name);
+                        if(!existing.Contains(name)) imported.Add(name);
+                    }
+                }
+                string previous=null;
+                if(NeedsRecovery) {
+                    previous=Path.Combine(root,"Unreadable orchard "+DateTime.Now.ToString("yyyy-MM-dd HHmmss-fffffff")+".json");
+                    File.Copy(manifest,previous);
+                    NeedsRecovery=false;
+                    try { Save(next); }
+                    catch { NeedsRecovery=true; throw; }
+                    return previous;
+                }
+                if(Trees.Count>0) {
+                    previous=Path.Combine(root,"Before restore "+DateTime.Now.ToString("yyyy-MM-dd HHmmss-fffffff")+".zip");
+                    Export(previous);
+                }
+                Save(next);
+                return previous;
+            } catch { foreach(var name in imported) Cleanup(Photo(name)); throw; }
+        }
+    }
+}

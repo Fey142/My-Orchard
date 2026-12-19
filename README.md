@@ -1,0 +1,240 @@
+# My Orchard
+
+![Platform: Windows 11](https://img.shields.io/badge/Windows-11-0078D4)
+![Desktop: WPF](https://img.shields.io/badge/Desktop-WPF-512BD4)
+![Storage: local](https://img.shields.io/badge/Storage-Local-356B42)
+
+**My Orchard is a free Windows desktop application for home growers and fruit enthusiasts.** Plan plantings, keep a record of each tree, and explore traditional and regional fruit cultivars. The orchard journal works offline without an account. The map displays satellite and aerial imagery online without an API key.
+
+[Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
+
+> **Release status**
+>
+> My Orchard is being prepared for a public open-source release. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are optional and supplied separately.
+
+[![My Orchard showing a Beličnik apple tree, its M9 rootstock, cultivar reference and picking notes](docs/screenshots/tree-details.png)](docs/screenshots/tree-details.png)
+
+*Beličnik in the demo orchard. The grower’s picking notes appear separately from the published variety description.*
+
+## About My Orchard
+
+A tree may arrive with a nursery label, a local name passed down by a neighbor, or no known variety at all. My Orchard lets you record what you know today and refine the identification later.
+
+The project has a particular interest in Slovenian and Central European fruit growing. Its catalog preserves regional names, documented synonyms, and historical spellings alongside modern selections. Community contributions can help growers trace a name back to a source and keep local knowledge accessible.
+
+## Key features
+
+The following features are implemented in the desktop application.
+
+- Search your trees and filter by **All**, **Planned**, or **Planted**.
+- Find cultivars and rootstocks by fruit species, including names with or without diacritics.
+- Read source-linked cultivar descriptions and view identified fruit photographs where available.
+- Place trees on a local orthophoto and open a tree record from its marker.
+- Keep personal notes and photos with each tree.
+- Export and restore the orchard as a ZIP backup.
+
+## Supported fruit species and cultivar database
+
+The [species catalog](Catalog/species.tsv) offers **74 choices in five groups**. These are practical categories for growers. Some choices, such as flat peach and nectarine, distinguish fruit types within a botanical species.
+
+| Group | Choices | Examples |
+| --- | ---: | --- |
+| Pome fruit | 11 | Apple, pear, nashi, quince, medlar |
+| Stone fruit | 11 | Cherry, sour cherry, apricot, peach, plum |
+| Berries | 25 | Black currant, gooseberry, haskap, raspberry, strawberry |
+| Nuts | 6 | Almond, chestnut, hazelnut, pecan, pistachio, walnut |
+| Other fruit | 21 | Fig, kiwi, olive, persimmon, pomegranate, table grape |
+
+Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.tsv). Coverage varies by species. Image-backed suggestions cite their individual source records. The catalog is incomplete.
+
+### Finding a cultivar
+
+Choose **Apple** and type `Belicnik` to find **Beličnik**. Searching for **Cigančica** also finds **Rdeči jesenski kalvil** through a documented synonym. Use the arrow keys to navigate suggestions and **Enter** to select one.
+
+Both **Variety** and **Rootstock** accept custom entries. Rootstock suggestions are filtered by fruit species and do not establish graft compatibility with a cultivar.
+
+### Sources and identification
+
+- The [Slovenian Fruit Selection records](Catalog/Sadni-izbor.md) cover editions titled 1928, 2010, 2014, 2018, 2022, and 2026.
+- Martin Humek’s *Praktični sadjar* (1923) is a separate [historical reference](Catalog/Humek1923.tsv). Historical descriptions reflect their period.
+- [Additional sources](Catalog/sources.tsv) extend the catalog beyond the Slovenian selections. [Variety details](Catalog/descriptions.tsv) retain source references so readers can compare editions.
+- The [cultivar photo register](Catalog/variety-photos.tsv) records the identity, author, source, and license for each linked photograph. When no cultivar photograph is available, the tree header uses an orchard illustration.
+
+## Orchard planning and visualization
+
+Start with **Planned** trees and a written location such as “North fence”. You can use the tree list and location descriptions without setting up a map.
+
+Open **Orchard Map** and search for a place or coordinates. Imagery loads automatically. Zoom around the pointer with the wheel, drag to pan, or select **Fit to view**. Select a fruit marker to open its tree. Click an empty location and choose **Add tree here** to open a new record with coordinates. Only **Save tree** writes the record.
+
+To position a tree, use the pin beside **Location**, click the trunk position, and choose **Confirm location**. The coordinates remain in the draft until you save the tree. **Cancel** returns to the form without changing the prior position. Coordinates and written descriptions are stored separately.
+
+## Individual tree management
+
+Each record contains a fruit species, variety, rootstock, planting year, location, status, notes, and photos. Only the fruit species is required to identify the tree. Use **Unknown** if the rootstock is uncertain.
+
+**Variety details** updates when you change the cultivar. Where a source provides them, summaries can include ripening time, fruit characteristics, uses, and growing notes. Your own **Notes** and **Photos** remain separate from the shared catalog.
+
+## Screenshots
+
+These screenshots follow a fictional orchard with 12 trees. Select an image to see it at full size.
+
+| Find a cultivar by its local name | Choose a planting spot |
+| --- | --- |
+| [![The Add tree form suggests Rdeči jesenski kalvil for Cigančica](docs/screenshots/add-tree.png)](docs/screenshots/add-tree.png) | [![Twelve fruit markers and an orange pin for a proposed apple tree on an illustrated plot](docs/screenshots/orchard-map.png)](docs/screenshots/orchard-map.png) |
+| Typing **Cigančica** brings up **Rdeči jesenski kalvil**. The new apple tree is marked **Planned**. | The orange pin shows the proposed position. Confirm the location, then save the tree to keep it. |
+
+The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog photograph from the National Fruit Collection, Brogdale, © Crown copyright, under the [Open Government Licence v2.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/). See the [photo register](Catalog/variety-photos.tsv) for the original source.
+
+The map uses a custom illustration made for this demo. The coordinates are fictional. The GURS label identifies the local map format. The illustration contains no aerial imagery.
+
+## Installation
+
+### Requirements
+
+- Windows 11, 64-bit, with Windows PowerShell 5.1 and .NET Framework 4.8 or 4.8.1 including WPF.
+- A writable project directory and a PDF viewer for opening the books.
+- The build uses the .NET Framework compiler directly and requires no NuGet restore.
+
+### Reference books
+
+To install the complete optional library, obtain authorized copies of the seven PDFs listed in [books.csv](references/books.csv). The manifest gives the exact filenames, byte sizes, and SHA-256 hashes. These files are optional. The program opens individual books from the references folder without rebuilding. Catalog suggestions, descriptions, photos and other features work without the books.
+
+Consult the [edition guide](Catalog/Sadni-izbor.md), [source register](Catalog/sources.tsv), and [Praktični sadjar at dLib](https://dlib.si/details/URN%3ANBN%3ASI%3ADOC-USN4KIMJ) for bibliographic information. A different scan of the same book may have a different hash or pagination.
+
+### Build and run
+
+1. Clone or extract the project into a writable folder. Open PowerShell in its root.
+2. Close any running copy before rebuilding. Run the following commands in order.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\src\build.ps1
+& ".\My Orchard.exe"
+```
+
+The [build script](src/build.ps1) embeds the catalog and images. For subsequent launches, double-click **My Orchard.exe**.
+
+To add a single book, place it in the **references** subfolder next to the executable with the exact manifest filename. To verify and copy the complete set from a local folder, use the [restore script](src/restore-books.ps1). Replace the example path with your own. The script checks SHA-256 hashes, skips existing matching books and never downloads files.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\src\restore-books.ps1 -Source "D:\OrchardBooks"
+```
+
+### Automatic satellite and aerial imagery
+
+Select **Orchard Map** or the pin beside **Location** to open the map. Press **Ctrl+F** to focus the map search. Type a place name such as `Ljubljana` and press **Enter** or choose **Search**. Click a suggestion or use the arrow keys and **Enter**. To narrow results, add a region or country after a comma, e.g. `Springfield, Massachusetts`. The search accepts names without accents. Selecting a town moves the view. Click the trunk location separately to place a tree.
+
+Place names come from a local [GeoNames](https://www.geonames.org/) extract of worldwide towns and cities with additional settlements in Slovenia. Coverage is incomplete and does not include street addresses. Search text stays on your device. Displaying the resulting area requests map imagery online.
+
+The map displays detailed imagery over the worldwide Sentinel-2 layer. It selects a service locally using the center of the view.
+
+| Area | Detail layer | Appears from zoom |
+| --- | --- | --- |
+| Slovenia | GURS DOF025 | 13 |
+| Austria | basemap.at Orthofoto | 13 |
+| Switzerland | SWISSIMAGE | 13 |
+| Other areas | OpenAerialMap where available | 15 |
+
+Coverage, dates and accuracy vary. The country outlines are approximate. Near a border, center the view on the orchard. When a close-up has no detail, the map can return to a readable overview. Manual zoom is still available.
+
+**Open in Google Satellite** launches Google Maps in the default browser for the selected point or, if none is selected, the map center. Using this button shares the coordinates with Google. The app does not load or cache Google imagery. Changes made in the browser do not update a tree. Return to My Orchard to confirm and save its position.
+
+### Worldwide satellite imagery
+
+The background from [EOxCloudless](https://cloudless.eox.at) uses Copernicus Sentinel imagery from 2016 and 2017 with approximately 10 m source pixels. Use it to find the orchard. New plantings may be missing and individual trunks are too small to locate reliably. Zooming past level 14 enlarges the same tiles.
+
+For a measured location, enter latitude followed by longitude in decimal degrees, e.g. `-33.8688, 151.2093`. **Search** centers the map and places a temporary marker. Select **Add tree here** or, in the location picker, **Confirm location**. Save the tree to keep the position.
+
+The global view covers the Web Mercator range (approximately 85.05° S to 85.05° N). Within the existing regional grid (13–17° E, 45–47.1° N), trees retain D96/TM coordinates (EPSG:3794). Elsewhere, the app saves WGS84 latitude and longitude. Backups preserve both formats. Use this build or later when restoring worldwide locations, as older builds only understand the regional grid.
+
+### Aerial imagery for Slovenia
+
+The map uses GURS when you zoom in on Slovenia. Search for a nearby town or enter latitude and longitude. Click the trunk position, check the orange dot and choose **Add tree here**. To move an existing tree, use the location pin in **Edit tree** and confirm the new point before saving.
+
+Geodetska uprava Republike Slovenije supplies [DOF025 aerial orthophotos](https://www.e-prostor.gov.si/podrocja/drzavni-topografski-sistem/daljinsko-zaznavanje/) through its public WMTS service. The source has a 25 cm ground pixel size. Further zoom enlarges the image. Imagery dates vary by location and crowns can obscure trunks. Check positions on site when accuracy matters.
+
+### Local map setup
+
+The current map reader targets Slovenian GURS DOF025 imagery. It expects a GeoTIFF with a model transformation matrix, PixelIsArea registration, D96/TM (EPSG:3794) coordinates, and a resolution of 0.25 m per pixel.
+
+1. Supply a compatible, lawfully obtained image at `references/orchard-orthophoto.tif`.
+2. Copy [OrchardLocation.example.cs](src/OrchardLocation.example.cs) to `src/OrchardLocation.local.cs` if the local file does not already exist. Set the center to the image midpoint in easting and northing.
+3. Rebuild the application. The local configuration takes precedence over the example.
+
+A compatible orthophoto opens automatically before you load online imagery. Search for a place or coordinates to switch to the online view. Without a compatible image the app goes straight to the online map.
+
+## Getting started
+
+1. Click **Add tree** and choose **Apple** under **Fruit species**.
+2. Search for **Beličnik** in **Variety** and review **Variety details**.
+3. Choose a rootstock or **Unknown**. Set the status to **Planned** or **Planted**.
+4. Add a location, planting year, photos, or notes as needed. Click **Save tree**.
+5. Find the tree in the list. Use **Edit tree** and **Save changes** to update it.
+6. Choose **Backups → Export backup** and keep the ZIP on a separate device.
+
+## Technology stack
+
+| Component | Implementation |
+| --- | --- |
+| Desktop interface | C#, WPF, [XAML](src/Main.xaml), .NET Framework |
+| Orchard records | [Local JSON storage](src/Store.cs), managed photo files, ZIP backups |
+| Cultivar search | [C# catalog](src/Catalog.cs) and UTF-8 TSV resources |
+| Map | [WPF and GeoTIFF](src/Map.cs), [online maps](src/OnlineMap.cs), [automatic imagery and Google Maps links](src/AutoMaps.cs), [tile client](src/MapTiles.cs) |
+| Build and tests | Windows PowerShell, Framework C# compiler, [test harness](src/Test.cs) |
+
+
+## Privacy and local data storage
+
+The journal and local map require no cloud service. Opening **Orchard Map** or the location picker automatically requests imagery when using the online map. The app does not request map tiles at startup. Each selected provider (EOX, GURS, basemap.at, swisstopo or OpenAerialMap) receives your IP address and the requested tile area, which can reveal the approximate orchard location. The app renders markers locally and sends no tree records, notes or personal photos.
+
+The app caches viewed tiles under `%LOCALAPPDATA%\My Orchard Public` in separate `GURS`, `EOX2016`, `basemap.at`, `swisstopo` and `OpenAerialMap` folders. These caches can reveal viewed areas.
+
+Use a private, writable directory outside any automatically shared folder.
+
+| Local path | Contents |
+| --- | --- |
+| `Data/orchard.json` | Tree records, notes, and optional coordinates |
+| `Data/Photos/` | Managed copies of personal photos |
+| `references/orchard-orthophoto.tif` | Optional private map |
+| `src/OrchardLocation.local.cs` | Private build-time map center |
+| `references/*.pdf` | Optional locally supplied reference books |
+
+**Restore backup** replaces the current orchard and first saves a safety copy in `Data`. The ZIP covers tree records and personal photos. Keep separate copies of the books, map, and local configuration.
+
+Git ignores private paths and build outputs. A locally built executable can contain the orchard center. Keep it, backup archives, and personal screenshots out of public issues and pull requests.
+
+## Roadmap
+
+See the [project roadmap](ROADMAP.md) and [changelog](CHANGELOG.md).
+
+These are proposed priorities for community discussion. They are not shipped features or release commitments.
+
+- **Public release** — review redistribution rights for bundled assets.
+- **Regional cultivars** — expand documented synonyms, cited descriptions, and reusable cultivar photographs for underrepresented fruit types.
+- **Map setup** — let growers configure a compatible local image and its center without recompiling.
+
+## Contributing
+
+Read the [contribution guide](CONTRIBUTING.md). For vulnerabilities, follow the [security policy](SECURITY.md).
+
+Growers, pomologists, photographers, translators, and developers can all help. A correction with a page reference is as useful as a code change.
+
+- **Cultivar records** — include the fruit species, original spelling, source, edition, and page or accession number. Provide evidence for synonyms and preserve conflicting accounts separately.
+- **Photos** — document cultivar identity, photographer, source URL, reuse license, and any edits. Avoid images that reveal private locations.
+- **Bug reports** — include Windows version, reproduction steps, and expected and actual behavior. Use fictional trees and remove identifying information.
+- **Code changes** — keep changes focused, check the [Git allow-list](.gitignore), and test in a clean working copy.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\src\build.ps1 -Test
+```
+
+The tests use temporary orchard records and separate processes to exercise persistence. Without a local map, the test harness generates a synthetic GeoTIFF. It also checks catalog links, image decoding, and backup recovery.
+
+## License
+
+Original My Orchard code is licensed under the [MIT License](LICENSE), copyright 2026 Miha Katnik. The grant excludes datasets, photographs, icons, reference works, and third-party material. See [Third-party notices](THIRD_PARTY_NOTICES.md) before redistribution.
+
+The [73 fruit icons and their preview sheet](references/fruit-icons/LICENSE.md) are offered under [CC0 1.0 Universal](CC0-1.0.txt) to the extent permitted by law.
+
+Third-party material has separate terms. Consult the [photo register](Catalog/variety-photos.tsv) for attribution and license links, including [National Fruit Collection](https://nationalfruitcollection.org.uk/) material under the Open Government Licence and images under various Creative Commons licenses. Preserve required credits and comply with the applicable terms for adaptations.
+
+Redistribution rights for the reference books and compiled datasets still require review before a public release. Access to a source document does not establish permission to redistribute it.

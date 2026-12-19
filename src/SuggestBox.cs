@@ -1,0 +1,167 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Data;
+
+namespace Orchard
+{
+    // Keep the normal editable field. Browsing suggestions never replaces typed text
+    // until the user accepts a row with a click, Enter or Tab.
+    sealed class SuggestBox
+    {
+        readonly TextBox field,species;
+        readonly string kind;
+        readonly Catalog catalog;
+        readonly Popup popup=new Popup{Placement=PlacementMode.Bottom,AllowsTransparency=true,StaysOpen=true,VerticalOffset=3};
+        readonly ListBox menu=new ListBox{MaxHeight=237,BorderThickness=new Thickness(0),Focusable=false,HorizontalContentAlignment=HorizontalAlignment.Stretch};
+        readonly TextBlock hint=new TextBlock{Foreground=Art.Ink("52705D"),FontSize=12,Margin=new Thickness(9,7,9,7),TextWrapping=TextWrapping.Wrap};
+        bool ignore;
+        public bool Visible {get{return popup.IsOpen;}}
+        public void Close() {popup.IsOpen=false;}
+        public SuggestBox(Window win,TextBox input,TextBox fruit,string type,Catalog data)
+        {
+            field=input; species=fruit; kind=type; catalog=data;
+            var parent=(Panel)input.Parent;
+            int index=parent.Children.IndexOf(input);
+            parent.Children.RemoveAt(index);
+            var container=new Grid();
+            parent.Children.Insert(index,container);
+            input.Padding=new Thickness(11,8,input.Name=="SpeciesFilter"?62:35,8);
+            container.Children.Add(input);
+            var arrow=new Button{Focusable=false,HorizontalAlignment=HorizontalAlignment.Right,Width=31,MinHeight=22,
+                Margin=new Thickness(0,4,4,4),BorderThickness=new Thickness(0),Padding=new Thickness(0),Background=Brushes.Transparent,
+                Content=new TextBlock{FontFamily=new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),Text="\uE70D",FontSize=13},
+                ToolTip="Browse suggestions (Alt+Down)"};
+            System.Windows.Automation.AutomationProperties.SetName(arrow,"Browse "+(type=="S"?"species":type=="V"?"varieties":"rootstocks"));
+            container.Children.Add(arrow);
+            var body=new DockPanel();
+            DockPanel.SetDock(hint,Dock.Bottom); body.Children.Add(hint); body.Children.Add(menu);
+            var frame=new Border{Child=body,Background=Brushes.White,BorderBrush=Art.Ink("AECAAF"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10),Padding=new Thickness(4)};
+            popup.Child=frame; popup.PlacementTarget=input;
+            menu.ItemTemplate=(DataTemplate)win.Resources["Choice"];
+            if(kind=="S") {
+                menu.GroupStyle.Add(new GroupStyle{HeaderTemplate=(DataTemplate)win.Resources["FruitHeading"]});
+                menu.MaxHeight=320;
+            }
+            menu.ItemContainerStyle=(Style)win.Resources["ChoiceItem"];
+            ScrollViewer.SetHorizontalScrollBarVisibility(menu,ScrollBarVisibility.Disabled);
+            ScrollViewer.SetVerticalScrollBarVisibility(menu,ScrollBarVisibility.Auto);
+            VirtualizingStackPanel.SetIsVirtualizing(menu,true);
+            VirtualizingStackPanel.SetVirtualizationMode(menu,VirtualizationMode.Recycling);
+            menu.PreviewMouseLeftButtonDown+=(s,e)=>{
+                var item=ItemsControl.ContainerFromElement(menu,e.OriginalSource as DependencyObject) as ListBoxItem;
+                if(item==null) return;
+                e.Handled=true;
+                Accept((Suggestion)item.DataContext);
+            };
+            arrow.Click+=(s,e)=>{
+                if(Visible) { Close(); return; }
+                input.Focus(); input.SelectAll(); Open("");
+            };
+            input.TextChanged+=(s,e)=>{ if(!ignore && input.IsKeyboardFocused && input.IsVisible && input.IsEnabled) Open(input.Text); };
+            input.LostKeyboardFocus+=(s,e)=>Close();
+            input.IsVisibleChanged+=(s,e)=>{ if(!input.IsVisible) Close(); };
+            input.PreviewKeyDown+=(s,e)=>{
+                var key=e.Key==Key.System?e.SystemKey:e.Key;
+                if(key==Key.Down || key==Key.Up) {
+                    e.Handled=true;
+                    if(!Visible || Keyboard.Modifiers==ModifierKeys.Alt) Open(Keyboard.Modifiers==ModifierKeys.Alt?"":input.Text);
+                    if(menu.Items.Count==0) return;
+                    int i=menu.SelectedIndex;
+                    menu.SelectedIndex=key==Key.Down?Math.Min(i+1,menu.Items.Count-1):(i<=0?menu.Items.Count-1:i-1);
+                    menu.ScrollIntoView(menu.SelectedItem);
+                } else if(Visible && (key==Key.Enter || key==Key.Tab)) {
+                    var item=menu.SelectedItem as Suggestion;
+                    if(item==null && key==Key.Enter && menu.Items.Count>0) item=(Suggestion)menu.Items[0];
+                    if(item!=null) Accept(item); else Close();
+                    e.Handled=key==Key.Enter;
+                }
+            };
+            win.PreviewMouseDown+=(s,e)=>{ if(Visible && !container.IsMouseOver) Close(); };
+            win.Deactivated+=(s,e)=>Close();
+            win.LocationChanged+=(s,e)=>Close();
+            win.SizeChanged+=(s,e)=>Close();
+            win.Closed+=(s,e)=>Close();
+        }
+        void Accept(Suggestion choice)
+        {
+            ignore=true;
+            try { Close(); field.Text=choice.Name; field.Focus(); field.CaretIndex=field.Text.Length; }
+            finally { ignore=false; }
+        }
+        void Open(string text)
+        {
+            var results=catalog.Search(species.Text,kind,text);
+            if(kind=="S" && String.IsNullOrWhiteSpace(text)) {
+                var grouped=new ListCollectionView(results);
+                grouped.GroupDescriptions.Add(new PropertyGroupDescription("Category"));
+                menu.ItemsSource=grouped;
+            } else menu.ItemsSource=results;
+            menu.SelectedIndex=-1;
+            menu.Visibility=results.Count>0?Visibility.Visible:Visibility.Collapsed;
+            hint.Text=results.Count==0 ? (field.Name=="SpeciesFilter"?"No matching species.":kind!="S" && !catalog.Known(species.Text)?"Select a listed species for suggestions, or type your own value.":"No matches. You can keep your own text.")
+                :results.Count+" "+(results.Count==1?"result":"results")+"   ·   ↑ ↓  Browse    Enter  Select    Esc  Close";
+            popup.Width=Math.Max(325,field.ActualWidth);
+            popup.IsOpen=true;
+            if(results.Count>0) {
+                if(kind=="S" && String.IsNullOrWhiteSpace(text)) menu.UpdateLayout();
+                menu.ScrollIntoView(results[0]);
+            }
+        }
+    }
+
+    sealed partial class App
+    {
+        readonly Catalog catalog=new Catalog();
+        readonly List<SuggestBox> boxes=new List<SuggestBox>();
+        bool CloseSuggestions()
+        {
+            bool open=false;
+            foreach(var box in boxes) {open|=box.Visible;box.Close();}
+            return open;
+        }
+        void SetupCatalog()
+        {
+            var fruit=Input("SpeciesInput");
+            boxes.Add(new SuggestBox(win,Input("SpeciesFilter"),fruit,"S",catalog));
+            boxes.Add(new SuggestBox(win,fruit,fruit,"S",catalog));
+            boxes.Add(new SuggestBox(win,Input("VarietyInput"),fruit,"V",catalog));
+            boxes.Add(new SuggestBox(win,Input("RootInput"),fruit,"R",catalog));
+            UI<ScrollViewer>("EditScroll").ScrollChanged+=(s,e)=>{if(e.VerticalChange!=0) CloseSuggestions();};
+            Click("References",()=>References(true));
+            Click("CloseLibrary",()=>References(false));
+            Click("Open2022",()=>OpenPDF(2022));
+            Click("Open2026",()=>OpenPDF(2026));
+            Click("Open1923",()=>OpenPDF(1923));
+            foreach(int edition in Library.Earlier) {
+                int year=edition;
+                Click("Open"+year,()=>OpenPDF(year));
+            }
+            if(catalog.UsingFallback) win.Loaded+=(s,e)=>Message("The local catalog could not be read. The built-in catalog is in use.",true);
+        }
+        void References(bool show)
+        {
+            CloseSuggestions();
+            Show("LibraryPanel",show);
+            UI<Grid>("Workspace").IsEnabled=!show;
+            if(show) Btn("Open2026").Focus(); else Btn("References").Focus();
+        }
+        void OpenPDF(int year)
+        {
+            try {
+                string path=Library.Document(year,AppDomain.CurrentDomain.BaseDirectory);
+                if(!File.Exists(path)) {
+                    Message("The local PDF is missing. Restore this file in the references folder next to My Orchard.exe.\n\n"+path,true);
+                    return;
+                }
+                Process.Start(new ProcessStartInfo(path){UseShellExecute=true,Verb="open"});
+            } catch(Exception e) { Message("Could not open this document. Choose a default PDF viewer in Windows.\n\n"+e.Message,true); }
+        }
+    }
+}

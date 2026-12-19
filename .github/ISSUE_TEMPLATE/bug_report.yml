@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a reproducible problem or an incorrect catalog record.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security issues, follow SECURITY.md privately. Use fictional trees and locations.
+        Never attach backups, credentials, personal photos or real map coordinates.
+  - type: input
+    id: version
+    attributes:
+      label: My Orchard build or commit
+      description: Enter unknown if you cannot identify the build.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Windows version and installation method
+      placeholder: Windows 11, built from source
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: For a catalog error, include the fruit species, spelling and search term.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Remove names, private paths and coordinates from error messages.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting evidence
+      description: For a catalog correction, cite a publication, edition and page or public accession link.

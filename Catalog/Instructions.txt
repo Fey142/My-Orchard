@@ -1,0 +1,125 @@
+My Orchard 1.0.0 — Local catalog
+
+Editing the catalog
+Catalog tables are UTF-8 plain text files with tab-separated columns.
+The Catalog folder is separate from your tree records. Make a copy of it
+before editing. My Orchard reads your changes the next time it starts.
+If the folder is missing, the app uses its built-in catalog. When updating
+or moving the app, keep your own Catalog folder to preserve your changes.
+
+Humek1923.tsv
+Martin Humek, Praktični sadjar, Ljubljana, 1923. National and University
+Library (NUK), Digital Library of Slovenia.
+https://www.dlib.si/details/URN:NBN:SI:DOC-USN4KIMJ
+
+The PDF is an optional file in the references folder. The book stays
+outside the executable. The app includes a copy of the names table along
+with the rest of the catalog.
+
+Each row records a verified reference on one printed page.
+• Species identifies the fruit species. Name is the selectable name.
+  Aliases lists explicitly stated alternative names or parenthetical forms,
+  separated by the vertical bar (|).
+• PrintedPage is the printed page number. PdfPage is the page number in
+  the PDF viewer. Inserted sheets cause the offset to vary.
+• PrintedForms preserves the printed spellings, omitting letter spacing,
+  hyphenation at line breaks, and final punctuation. The nominative forms
+  of zmiko and bartlettko are also searchable. Page 13 reads "The Oneen".
+• Label is Historical reference. Source and URL identify the source.
+  TxtMatch records a matching name in the OCR text when one was found on
+  the same page. If the OCR has errors or omits tables, consult the scan.
+
+The initial selection contains 394 references and 241 name records.
+Within a species, repeated historical references appear together only
+when their names match apart from capitalization. The data distinguishes
+spellings with and without diacritics, such as Čellini (p. 11) and Cellini
+(p. 349). A matching name from another source can remain a separate
+suggestion. Name counts therefore do not measure genetic diversity.
+
+The historical selection on pages 62–67 belongs to Humek's book. The
+catalog covers only part of the book. Group names such as Mirabele,
+general descriptions, and botanical varieties of walnut are excluded
+as individual cultivars. No rootstocks were added from this source.
+
+species.tsv
+• Name is the English name of a fruit type. Aliases contains Slovenian,
+  alternative English, and Latin names separated by |. Give a new fruit
+  type a unique name and aliases unused by other types.
+• Group identifies a practical orchard category. Individual choices may
+  include hybrids, color forms, or groups of cultivars.
+• Icon is the embedded PNG filename without its extension. A hyphen (-)
+  selects the neutral leaf illustration. To record a custom species,
+  you can simply type it in the app.
+• SearchOnly adds a search term without declaring two species identical.
+  Mongolska češnja finds Nanking cherry (korejska češnja, Prunus tomentosa).
+  This entry excludes Prunus fruticosa.
+
+selection.tsv
+This table cites four additional editions. The first nine columns follow
+the structure of entries.tsv. The last column, URL, links to the document
+or its library record. The app matches names within a species and type.
+If a name previously appeared only in Humek's book, the app adds the SI
+citation and keeps the original 1923 reference visible. Each SI year refers
+only to the indicated edition. See Sadni-izbor.md for coverage and limits.
+
+sources.tsv
+Id is the unique source identifier. Title, Edition, and URL identify the
+publication, edition, and link. Locator explains how to interpret a page,
+section, registration number, or accession number. Notes provides additional
+details such as an ISBN. For web pages without an edition, use Online.
+
+The 2022 and 2026 Slovenian publications link to bibliographic records
+using the COBISS.SI-ID printed in each book. Open PDF uses the local copies
+in references. See references\books.csv for the required filenames.
+
+entries.tsv
+Each row represents one citation. Add a row with exactly nine columns.
+Keep empty columns in place.
+
+1. Species — Copy the exact Name from species.tsv.
+2. Type — Use V for a cultivar or R for a rootstock.
+3. Display — Enter the name shown to the user. Reuse the same display
+   name when citing the same cultivar for the same species.
+4. Aliases — Separate synonyms, documented variants, and trade names
+   with |. A trade name or clone designation alone cannot establish
+   genetic identity.
+5. Source — Use an Id from sources.tsv. Reserve SI22 and SI26 for the
+   corresponding Slovenian Fruit Selection editions.
+6. Edition — Enter the edition or year listed in sources.tsv.
+7. Page_or_ID — Enter the printed page, registration number, or other
+   reference described by Locator.
+8. PDF_page — Count PDF pages from 1. Leave blank for non-PDF sources.
+9. Original — Record the source name before display normalization.
+   Table entries omit protection symbols, ripening dates, fruit categories,
+   and other descriptions. Capitalization, spacing, and the formatting
+   of designations may be standardized.
+
+Suggestions combine repeated display names within the same species and
+type while retaining separate citations. A shared alias alone does not
+merge entries. Slovenian Fruit Selection names take priority. Ties are
+sorted alphabetically. Editing the tables does not require recompilation.
+
+Primerjava.tsv provides a static comparison of Slovenian editions.
+Source IDs beginning with IMG_ identify individual names from the photo
+register in variety-photos.tsv.
+
+Scope and limitations
+• The catalog includes names from cultivar lists and explicitly listed
+  rootstocks. For nectarines and flat peaches, the publications refer
+  readers to peach rootstocks. Both the cross-reference page and the list
+  page are recorded. Some rootstocks appear in growth comparisons or
+  pedigrees.
+• When a name appears in a table without a separate description, the
+  citation points to the table alone. Additional pages may document
+  synonyms. Pit Line in the Slovenian selection and Pit Lane in the
+  Italian catalog remain separate. The editions differ on Germersdorfer.
+  Nordwunder and Ferrovia are associated with it only in the 2022 edition.
+• Cultivars mentioned in prose, parents of crosses, pollinizers, variants,
+  and clones have not been systematically added as separate entries.
+  Supplementary sources are selective. Some fruit types have no rootstock
+  suggestions.
+• The catalog is incomplete. It includes historical names and registered
+  designations. Homonyms and regional names can have several interpretations.
+  Sources differ, and some entries in foreign lists have not been checked
+  individually. Catalog entries cannot establish graft compatibility,
+  suitability for a particular site, or current nursery availability.

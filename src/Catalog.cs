@@ -1,0 +1,290 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace Orchard
+{
+    internal sealed class Suggestion
+    {
+        public string Name { get; private set; }
+        public string Category {get;set;}
+        public bool Selection {get;private set;}
+        public string SearchNote {get;private set;}
+        public void SearchAlso(string phrase) {
+            if(String.IsNullOrWhiteSpace(phrase)) return;
+            keys.Add(Catalog.Fold(phrase));
+            SearchNote="Also searchable as "+phrase+" (ambiguous search term only).";
+        }
+        public string HistoricalPage {get;set;}
+        string AliasText { get { return String.Join(" · ",aliases); } }
+        public string Subtitle { get {
+            if(HistoricalPage!=null) return "Historical reference · p. "+HistoricalPage+
+                (Selection?" · "+Editions:"")+(aliases.Count==0?"":" · "+AliasText);
+            if(Category!=null) return aliases.Count==0 ? Category : AliasText;
+            if(Selection) return Editions+(aliases.Count==0?"":" · "+AliasText);
+            return aliases.Count==0 ? Source : AliasText;
+        } }
+        public string Detail { get { return Name + (aliases.Count==0?"":"\n"+AliasText)+(SearchNote==null?"":"\n"+SearchNote)+(citations.Count==0?"":"\n\n"+String.Join("\n",citations)); } }
+        public string Source { get { return String.Join(" · ",sources); } }
+        string Editions {get {return String.Join(" · ",sources.Where(s=>s.StartsWith("SI ")).OrderByDescending(s=>s,StringComparer.Ordinal));}}
+        readonly List<string> aliases=new List<string>(), citations=new List<string>(), sources=new List<string>();
+        readonly List<string> keys=new List<string>();
+        public IEnumerable<string> Keys { get {return keys;} }
+        public IEnumerable<string> Aliases { get {return aliases;} }
+        public int Priority=3;
+        public Suggestion(string name) { Name=name; keys.Add(Catalog.Fold(name)); }
+        public void Add(string alias)
+        {
+            if(String.IsNullOrWhiteSpace(alias) || String.Equals(alias,Name,StringComparison.OrdinalIgnoreCase) || aliases.Contains(alias,StringComparer.OrdinalIgnoreCase)) return;
+            aliases.Add(alias);
+            keys.Add(Catalog.Fold(alias));
+        }
+        public void Cite(string id,string label,string detail)
+        {
+            Selection|=id.StartsWith("SI");
+            Priority=Math.Min(Priority,id.StartsWith("SI")?0:id.StartsWith("IMG_")?2:id=="H1923"?3:1);
+            if(!sources.Contains(label)) sources.Add(label);
+            if(!citations.Contains(detail)) citations.Add(detail);
+        }
+        public int Rank(string q)
+        {
+            if(q=="") return 0;
+            int best=99;
+            for(int i=0;i<keys.Count;i++) {
+                int pos=keys[i].IndexOf(q,StringComparison.Ordinal);
+                if(pos<0) continue;
+                best=Math.Min(best,(q==keys[i]?0:pos==0?2:4)+(i==0?0:1));
+                if(best==0) break;
+            }
+            return best;
+        }
+        public override string ToString() { return Name; }
+    }
+
+    internal sealed partial class Catalog
+    {
+        readonly Dictionary<string,string> species=new Dictionary<string,string>();
+        readonly Dictionary<string,string> icons=new Dictionary<string,string>();
+        readonly List<Suggestion> custom=new List<Suggestion>();
+        static readonly StringComparer alphabet=StringComparer.Create(CultureInfo.GetCultureInfo("sl-SI"),true);
+        readonly Dictionary<string,List<Suggestion>> groups=new Dictionary<string,List<Suggestion>>();
+        readonly Dictionary<string,string[]> sources=new Dictionary<string,string[]>();
+        readonly List<Suggestion> choices=new List<Suggestion>();
+        readonly Dictionary<string,Suggestion> index=new Dictionary<string,Suggestion>();
+        readonly Dictionary<string,Suggestion> historical=new Dictionary<string,Suggestion>(StringComparer.OrdinalIgnoreCase);
+        readonly Suggestion unknown=new Suggestion("Unknown"){Priority=-1};
+        public bool UsingFallback {get;private set;}
+        public static string Fold(string raw)
+        {
+            var s=new StringBuilder();
+            foreach(char c in raw.ToLowerInvariant().Normalize(NormalizationForm.FormD)) {
+                if(c=='ß') s.Append("ss");
+                else if(c=='ł') s.Append('l');
+                else if(c=='đ') s.Append('d');
+                else if(c=='ø') s.Append('o');
+                else if(Char.IsLetterOrDigit(c)) s.Append(c);
+            }
+            return s.ToString();
+        }
+        static IEnumerable<string[]> Rows(string file,int min,bool embedded)
+        {
+            string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Catalog",file);
+            using(Stream stream=embedded ? Assembly.GetExecutingAssembly().GetManifestResourceStream(file) : File.OpenRead(path))
+            using(var reader=new StreamReader(stream,Encoding.UTF8,true)) {
+                reader.ReadLine();
+                string line;
+                while((line=reader.ReadLine())!=null) {
+                    if(String.IsNullOrWhiteSpace(line)) continue;
+                    var row=line.Split('\t');
+                    if(row.Length<min || row[0].Length==0) throw new InvalidDataException(file);
+                    yield return row;
+                }
+            }
+        }
+        public Catalog()
+        {
+            unknown.Cite("","Rootstock not known","Use when the rootstock is not known.");
+            string folder=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Catalog");
+            try { Load(!Directory.Exists(folder)); }
+            catch(Exception) {
+                UsingFallback=true;
+                sources.Clear(); species.Clear(); choices.Clear(); groups.Clear(); index.Clear(); historical.Clear(); icons.Clear();
+                Load(true);
+            }
+            LoadDescriptions(folder);
+        }
+        void AddSpecies(string name,string aliases,string category="Other fruit",string icon="-",string searchOnly="")
+        {
+            var item=new Suggestion(name){Category=category};
+            choices.Add(item);
+            icons[name]=icon;
+            species[Fold(name)]=name;
+            foreach(var alias in aliases.Split('|')) {
+                if(String.IsNullOrWhiteSpace(alias)) continue;
+                item.Add(alias); species[Fold(alias)]=name;
+            }
+            item.SearchAlso(searchOnly);
+        }
+        public string Icon(string fruit)
+        {
+            string spec;
+            return species.TryGetValue(Fold(fruit),out spec)?icons[spec]:"-";
+        }
+        public void CustomSpecies(IEnumerable<string> names)
+        {
+            custom.Clear();
+            foreach(string name in names.Where(s=>!Known(s)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(s=>s,alphabet))
+                custom.Add(new Suggestion(name){Category="My species"});
+        }
+        public bool Filter(string fruit,string input)
+        {
+            if(String.IsNullOrWhiteSpace(input)) return true;
+            string spec,match,q=Fold(input);
+            if(!species.TryGetValue(Fold(fruit),out spec))
+                return !species.ContainsKey(q) && (custom.Any(c=>Fold(c.Name)==q)?Fold(fruit)==q:Fold(fruit).Contains(q));
+            if(species.TryGetValue(q,out match)) return spec==match;
+            return choices.First(x=>x.Name==spec).Rank(q)<99;
+        }
+        void LoadHistorical(bool embedded)
+        {
+            const string file="Humek1923.tsv";
+            bool useResource=embedded || !File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Catalog",file));
+            if(!Known("Gooseberry")) AddSpecies("Gooseberry","Kosmulja");
+            if(!Known("White currant")) AddSpecies("White currant","Beli ribez");
+            var rows=Rows(file,9,useResource).ToList();
+            if(rows.Count==0) throw new InvalidDataException(file);
+            // Group repeated citations by spelling only. Fold is for searching, never identity.
+            foreach(var r in rows) {
+                string fruit;
+                int page,pdf;
+                if(!species.TryGetValue(Fold(r[0]),out fruit) || String.IsNullOrWhiteSpace(r[1]) ||
+                    !Int32.TryParse(r[3],out page) || page<1 || !Int32.TryParse(r[4],out pdf) || pdf<1 ||
+                    r[6]!="Historical reference" || r[7].Length==0) throw new InvalidDataException(file);
+                string group=fruit+"/V",key=group+"/"+r[1];
+                Suggestion item;
+                if(!historical.TryGetValue(key,out item)) {
+                    historical[key]=item=new Suggestion(r[1]){HistoricalPage=r[3]};
+                    if(!groups.ContainsKey(group)) groups[group]=new List<Suggestion>();
+                    groups[group].Add(item);
+                }
+                foreach(string alias in r[2].Split('|')) item.Add(alias);
+                item.Cite("H1923",r[6],r[7]+" · printed p. "+page+" · PDF p. "+pdf+" · "+r[5]);
+            }
+        }
+        void Load(bool embedded)
+        {
+            foreach(var r in Rows("sources.tsv",5,embedded)) sources.Add(r[0],r);
+            foreach(var r in Rows("species.tsv",2,embedded))
+                AddSpecies(r[0],r[1],r.Length>2?r[2]:"Other fruit",r.Length>3?r[3]:"-",r.Length>4?r[4]:"");
+            var unique=new Dictionary<string,Suggestion>();
+            foreach(var r in Rows("entries.tsv",9,embedded)) {
+                if(!species.ContainsKey(Fold(r[0])) || (r[1]!="R" && r[1]!="V") || r[2].Length==0 || r[2].Length>150) throw new InvalidDataException("entries.tsv");
+                string group=species[Fold(r[0])]+"/"+r[1],key=group+"/"+Fold(r[2]);
+                Suggestion item;
+                if(!unique.TryGetValue(key,out item)) {
+                    item=unique[key]=new Suggestion(r[2]);
+                    if(!groups.ContainsKey(group)) groups[group]=new List<Suggestion>();
+                    groups[group].Add(item);
+                }
+                item.Add(r[8]);
+                foreach(string alias in r[3].Split('|')) item.Add(alias);
+                var source=sources[r[4]];
+                string label=r[4]=="SI22"?"SI 2022":r[4]=="SI26"?"SI 2026":source[1].Split('·')[0].Trim();
+                if(r[4]=="RS25") label="Slovenian variety list 2025";
+                string loc=r[7]!="" ? "PDF p. "+r[7] : r[6];
+                item.Cite(r[4],label,source[1]+" · "+r[5]+" · "+loc+" · "+r[8]);
+            }
+            if(unique.Count==0) throw new InvalidDataException("Empty catalog");
+            // Ambiguous aliases should not silently identify a saved tree.
+            foreach(var pair in groups) foreach(var item in pair.Value) foreach(var token in item.Keys) {
+                string key=pair.Key+"/"+token;
+                Suggestion prior;
+                index[key]=index.TryGetValue(key,out prior) && prior!=item ? null:item;
+            }
+            foreach(var pair in unique) index[pair.Key]=pair.Value;
+            LoadHistorical(embedded);
+            // Attach earlier editions without re-indexing any pre-existing tree or alias.
+            foreach(var r in Rows("selection.tsv",10,embedded)) {
+                if((r[1]!="V" && r[1]!="R") || String.IsNullOrWhiteSpace(r[2]) || r[4]!="SI"+r[5] ||
+                    !Library.Earlier.Contains(Int32.Parse(r[5])) || r[6]=="" || r[7]=="" || !r[9].StartsWith("https://"))
+                    throw new InvalidDataException("selection.tsv");
+                string group=species[Fold(r[0])]+"/"+r[1],key=group+"/"+Fold(r[2]);
+                Suggestion item;
+                if(!unique.TryGetValue(key,out item) && !historical.TryGetValue(group+"/"+r[2],out item)) {
+                    item=unique[key]=new Suggestion(r[2]);
+                    if(!groups.ContainsKey(group)) groups[group]=new List<Suggestion>();
+                    groups[group].Add(item);
+                    if(!index.ContainsKey(key)) index[key]=item;
+                }
+                foreach(string alias in r[3].Split('|')) item.Add(alias);
+                item.Cite(r[4],"SI "+r[5],Library.Title(Int32.Parse(r[5]))+" · printed p. "+r[6]+" · PDF p. "+r[7]+" · "+r[8]);
+            }
+            foreach(var pair in groups) {
+                bool variety=pair.Key.EndsWith("/V");
+                pair.Value.Sort((a,b)=>{
+                    int rank=variety?b.Selection.CompareTo(a.Selection):a.Priority.CompareTo(b.Priority);
+                    if(rank!=0) return rank;
+                    int name=alphabet.Compare(a.Name,b.Name);
+                    return name!=0?name:a.Priority.CompareTo(b.Priority);
+                });
+            }
+        }
+        public List<Suggestion> Search(string fruit,string type,string input)
+        {
+            string spec,query=Fold(input);
+            List<Suggestion> rows;
+            if(type=="S") rows=choices.Concat(custom).ToList();
+            else if(!species.TryGetValue(Fold(fruit),out spec) || !groups.TryGetValue(spec+"/"+type,out rows)) rows=new List<Suggestion>();
+            IEnumerable<Suggestion> options=rows;
+            if(type=="R") options=new[]{unknown}.Concat(options);
+            if(query=="") return options.ToList();
+            // Stable ordering retains selection priority and alphabetic order for all partial matches.
+            return options.Select(x=>new {Item=x,Rank=x.Rank(query)}).Where(x=>x.Rank<99)
+                .OrderBy(x=>type=="V"?Math.Min(2,x.Rank):x.Rank).Select(x=>x.Item).ToList();
+        }
+        public bool Known(string name) { return species.ContainsKey(Fold(name)); }
+        public bool Matches(Tree t,string text)
+        {
+            if(t.Matches(text)) return true;
+            string spec;
+            var tokens=new List<string>{Fold(t.Species),Fold(t.Variety),Fold(t.Rootstock),Fold(t.Location),Fold(t.Notes),t.Year,Fold(t.Status)};
+            if(species.TryGetValue(tokens[0],out spec)) {
+                tokens.AddRange(choices.First(x=>x.Name==spec).Keys);
+                Suggestion item;
+                if(index.TryGetValue(spec+"/V/"+tokens[1],out item) && item!=null) tokens.AddRange(item.Keys);
+                if(historical.TryGetValue(spec+"/V/"+t.Variety,out item)) tokens.AddRange(item.Keys);
+                if(index.TryGetValue(spec+"/R/"+tokens[2],out item) && item!=null) tokens.AddRange(item.Keys);
+            }
+            return text.Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries).Select(Fold).All(q=>q.Length>0 && tokens.Any(tk=>tk.Contains(q)));
+        }
+    }
+
+    static class Library
+    {
+        public static readonly int[] Earlier={2018,2014,2010,1928};
+        public static string Title(int year) {
+            return year==1928?"Sadni izbor za Slovenijo v besedi in sliki (1928)":"Sadni izbor za Slovenijo "+year;
+        }
+        public static string HistoricalBook(string baseDirectory)
+        {
+            return Path.Combine(baseDirectory,"references","Praktični sadjar - Martin Humek (1923).pdf");
+        }
+        public static string Document(int year,string baseDirectory)
+        {
+            string file;
+            switch(year) {
+                case 1923: return HistoricalBook(baseDirectory);
+                case 1928: case 2010: case 2014: case 2018: file="Sadni izbor "+year+".pdf"; break;
+                case 2022: file="Sadni_izbor_2022.pdf"; break;
+                case 2026: file="Sadni-izbor-2026_koncna-elektronska-oblika.pdf"; break;
+                default: throw new ArgumentOutOfRangeException("year");
+            }
+            return Path.Combine(baseDirectory,"references",file);
+        }
+    }
+}
