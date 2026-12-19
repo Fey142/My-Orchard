@@ -8,9 +8,9 @@
 
 [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Release status**
+> **[Download My Orchard 0.1.0 for Windows 11](https://github.com/Fey142/My-Orchard/releases/download/0.1.0/My-Orchard-0.1.0-Windows.zip)** · [Release notes](https://github.com/Fey142/My-Orchard/releases/tag/0.1.0)
 >
-> The first planned release is **0.1.0**. Source code is available now. A Windows build will follow. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are optional and supplied separately.
+> Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are optional and supplied separately.
 
 [![My Orchard showing a Beličnik apple tree, its M9 rootstock, cultivar reference and picking notes](docs/screenshots/tree-details.png)](docs/screenshots/tree-details.png)
 
@@ -89,11 +89,13 @@ The map uses a custom illustration made for this demo. The coordinates are ficti
 
 ## Installation
 
-### Requirements
+### Windows 11 portable app
 
-- Windows 11, 64-bit, with Windows PowerShell 5.1 and .NET Framework 4.8 or 4.8.1 including WPF.
-- A writable project directory and a PDF viewer for opening the books.
-- The build uses the .NET Framework compiler directly and requires no NuGet restore.
+1. Download [My-Orchard-0.1.0-Windows.zip](https://github.com/Fey142/My-Orchard/releases/download/0.1.0/My-Orchard-0.1.0-Windows.zip).
+2. In File Explorer, right-click the ZIP and choose **Extract All**. Use a folder where you can save files.
+3. Open the extracted **My Orchard** folder and double-click **My Orchard.exe**.
+
+The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on 64-bit Windows 11. The executable is unsigned. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Opening optional books requires a PDF viewer.
 
 ### Reference books
 
@@ -101,7 +103,9 @@ To install the complete optional library, obtain authorized copies of the seven 
 
 Consult the [edition guide](Catalog/Sadni-izbor.md), [source register](Catalog/sources.tsv), and [Praktični sadjar at dLib](https://dlib.si/details/URN%3ANBN%3ASI%3ADOC-USN4KIMJ) for bibliographic information. A different scan of the same book may have a different hash or pagination.
 
-### Build and run
+### Build and run from source
+
+Only developers need this step. The build uses Windows PowerShell 5.1 and the .NET Framework compiler. No NuGet restore is required.
 
 1. Clone or extract the project into a writable folder. Open PowerShell in its root.
 2. Close any running copy before rebuilding. Run the following commands in order.
@@ -208,7 +212,7 @@ See the [project roadmap](ROADMAP.md) and [changelog](CHANGELOG.md).
 
 These are proposed priorities for community discussion. They are not shipped features or release commitments.
 
-- **Public release** — review redistribution rights for bundled assets.
+- **Asset licensing** — document redistribution rights for bundled assets.
 - **Regional cultivars** — expand documented synonyms, cited descriptions, and reusable cultivar photographs for underrepresented fruit types.
 - **Map setup** — let growers configure a compatible local image and its center without recompiling.
 
@@ -237,4 +241,4 @@ The [73 fruit icons and their preview sheet](references/fruit-icons/LICENSE.md) 
 
 Third-party material has separate terms. Consult the [photo register](Catalog/variety-photos.tsv) for attribution and license links, including [National Fruit Collection](https://nationalfruitcollection.org.uk/) material under the Open Government Licence and images under various Creative Commons licenses. Preserve required credits and comply with the applicable terms for adaptations.
 
-Redistribution rights for the reference books and compiled datasets still require review before a public release. Access to a source document does not establish permission to redistribute it.
+Redistribution rights for the reference books and compiled datasets still require review. Access to a source document does not establish permission to redistribute it.

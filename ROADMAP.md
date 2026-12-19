@@ -2,7 +2,7 @@
 
 The goal is a free, offline orchard journal that helps growers preserve local cultivar knowledge. The [README](README.md#key-features) describes current behavior. The items below are proposals without delivery dates.
 
-## Public release preparation · 0.1.0
+## Release checklist
 
 - Verify reuse rights for the [catalog, artwork and research records](THIRD_PARTY_NOTICES.md). Obtain permission or prepare cleared alternatives where necessary. Check the repository history as well as the current tree.
 - Review commit identities and remove sensitive material from any public distribution. Establish a working private reporting route.
