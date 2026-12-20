@@ -37,7 +37,22 @@ namespace Orchard
         public IEnumerable<string> Keys { get {return keys;} }
         public IEnumerable<string> Aliases { get {return aliases;} }
         public int Priority=3;
-        public Suggestion(string name) { Name=name; keys.Add(Catalog.Fold(name)); }
+        public Suggestion(string name) { Name=PickerName=name; ScientificName=OtherNames=""; keys.Add(Catalog.Fold(name)); }
+        // Display only. The first botanical label is shown, the rest identify
+        // scientific aliases already present in the unchanged search index.
+        public string PickerName {get;private set;}
+        public string ScientificName {get;private set;}
+        public string OtherNames {get;private set;}
+        public void SetSpeciesLabels(string botanicalNames)
+        {
+            var labels=(botanicalNames ?? "").Split('|');
+            ScientificName=labels[0];
+            string suffix=" ("+ScientificName+")";
+            PickerName=ScientificName!="" && Name.EndsWith(suffix,StringComparison.OrdinalIgnoreCase)
+                ? Name.Substring(0,Name.Length-suffix.Length) : Name;
+            OtherNames=String.Join(" · ",aliases.Where(a=>!String.Equals(a,PickerName,StringComparison.OrdinalIgnoreCase)
+                && !labels.Contains(a,StringComparer.OrdinalIgnoreCase)));
+        }
         public void Add(string alias)
         {
             if(String.IsNullOrWhiteSpace(alias) || String.Equals(alias,Name,StringComparison.OrdinalIgnoreCase) || aliases.Contains(alias,StringComparer.OrdinalIgnoreCase)) return;
@@ -70,6 +85,8 @@ namespace Orchard
     {
         readonly Dictionary<string,string> species=new Dictionary<string,string>();
         readonly Dictionary<string,string> icons=new Dictionary<string,string>();
+        readonly Dictionary<string,string> speciesIds=new Dictionary<string,string>();
+        readonly HashSet<string> withoutRootstock=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         readonly List<Suggestion> custom=new List<Suggestion>();
         static readonly StringComparer alphabet=StringComparer.Create(CultureInfo.GetCultureInfo("sl-SI"),true);
         readonly Dictionary<string,List<Suggestion>> groups=new Dictionary<string,List<Suggestion>>();
@@ -114,11 +131,12 @@ namespace Orchard
             catch(Exception) {
                 UsingFallback=true;
                 sources.Clear(); species.Clear(); choices.Clear(); groups.Clear(); index.Clear(); historical.Clear(); icons.Clear();
+                speciesIds.Clear(); withoutRootstock.Clear();
                 Load(true);
             }
             LoadDescriptions(folder);
         }
-        void AddSpecies(string name,string aliases,string category="Other fruit",string icon="-",string searchOnly="")
+        void AddSpecies(string name,string aliases,string category="Other fruit",string icon="-",string searchOnly="",string botanicalNames="")
         {
             var item=new Suggestion(name){Category=category};
             choices.Add(item);
@@ -129,6 +147,18 @@ namespace Orchard
                 item.Add(alias); species[Fold(alias)]=name;
             }
             item.SearchAlso(searchOnly);
+            item.SetSpeciesLabels(botanicalNames);
+        }
+        public bool ShowsRootstock(string fruit)
+        {
+            string name,id;
+            return !species.TryGetValue(Fold(fruit),out name) ||
+                   !speciesIds.TryGetValue(name,out id) || !withoutRootstock.Contains(id);
+        }
+        public string SpeciesSortName(string fruit)
+        {
+            string name;
+            return species.TryGetValue(Fold(fruit),out name) ? choices.First(x=>x.Name==name).PickerName : fruit;
         }
         public string Icon(string fruit)
         {
@@ -196,8 +226,30 @@ namespace Orchard
         void Load(bool embedded)
         {
             foreach(var r in Rows("sources.tsv",5,embedded)) sources.Add(r[0],r);
-            foreach(var r in Rows("species.tsv",2,embedded))
-                AddSpecies(r[0],r[1],r.Length>2?r[2]:"Other fruit",r.Length>3?r[3]:"-",r.Length>4?r[4]:"");
+            var kinds=Rows("species.tsv",2,embedded).ToList();
+            var bundledLabels=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+            if(!embedded && kinds.Any(r=>r.Length<8))
+                foreach(var r in Rows("species.tsv",8,true)) bundledLabels[r[0]]=r[7];
+            // Older local catalogs only have the original icon slug. Use the bundled
+            // defaults for those IDs, leaving unknown/custom species visible.
+            if(!embedded && kinds.Any(r=>r.Length<7))
+                foreach(var r in Rows("species.tsv",7,true))
+                    if(r[6]=="false") withoutRootstock.Add(r[5]);
+            foreach(var r in kinds) {
+                string icon=r.Length>3?r[3]:"-";
+                string labels;
+                if(r.Length>7) labels=r[7];
+                else bundledLabels.TryGetValue(r[0],out labels);
+                AddSpecies(r[0],r[1],r.Length>2?r[2]:"Other fruit",icon,r.Length>4?r[4]:"",labels);
+                string id=r.Length>5?r[5]:icon;
+                if(id=="" || id=="-") continue;
+                speciesIds[r[0]]=id;
+                if(r.Length>6) {
+                    bool show;
+                    if(Boolean.TryParse(r[6],out show) && !show) withoutRootstock.Add(id);
+                    else withoutRootstock.Remove(id);
+                }
+            }
             var unique=new Dictionary<string,Suggestion>();
             foreach(var r in Rows("entries.tsv",9,embedded)) {
                 if(!species.ContainsKey(Fold(r[0])) || (r[1]!="R" && r[1]!="V") || r[2].Length==0 || r[2].Length>150) throw new InvalidDataException("entries.tsv");

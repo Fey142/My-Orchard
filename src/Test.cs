@@ -61,6 +61,232 @@ namespace Orchard
             if(!ok) throw new Exception("FAILED: "+description);
             Console.WriteLine("PASS  "+description);
         }
+        static void CheckPlantSort(string root)
+        {
+            string folder=Path.Combine(root,"plant-sort-"+Guid.NewGuid().ToString("N"));
+            using(var store=new Store(folder)) {
+                var pear=new Tree{Species="Pear",Variety="Anjou",Year="2026",Location="North"};
+                var gala=new Tree{Species="Apple",Variety="Gala",Year="2026",PlantingMonth=1,PlantingDay=5,Location="North"};
+                var brae=new Tree{Species="apple",Variety="braeburn",Year="2026",PlantingMonth=11,Location="North"};
+                var cox=new Tree{Species="Jablana",Variety="Cox",Year="2021",Location="North"};
+                var cherry=new Tree{Species="Cherry",Variety="Burlat"};
+                var jazz=new Tree{Species="Apple",Variety="Jazz",Location="North"};
+                var other=new Tree{Species="Apple",Variety="Aroma",Year="2023",Location="South"};
+                var plan=new Tree{Species="Apple",Variety="Idared",Year="2028",Location="North",Status="Planned"};
+                var original=new[]{pear,gala,cherry,plan,jazz,cox,other,brae};
+                store.Trees.AddRange(original);
+                var ui=new App(store);
+                var sort=ui.UI<ComboBox>("PlantSort");
+                Func<Tree[],bool> order=items=>ui.list.Items.Cast<Row>().Select(r=>r.Data).SequenceEqual(items);
+                Check(sort.SelectedIndex==0 && order(new[]{other,brae,cox,gala,plan,jazz,cherry,pear}),
+                    "A-Z by English species including aliases, then case-insensitive variety");
+                ui.list.SelectedIndex=3;
+                sort.SelectedIndex=1;
+                Check(order(new[]{plan,brae,gala,pear,other,cox,jazz,cherry}) && ui.current==gala &&
+                    ((Row)ui.list.SelectedItem).Data==gala,"newest first, ties by A-Z, undated last, selection retained");
+                sort.SelectedIndex=2;
+                Check(order(new[]{cox,other,brae,gala,pear,plan,jazz,cherry}) && ui.current==gala,
+                    "oldest first ignores month and day and keeps both undated plants last");
+                ui.Input("Search").Text="north";
+                ui.Input("SpeciesFilter").Text="Apple";
+                ui.Btn("Planted").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(order(new[]{cox,brae,gala,jazz}),"year sort stays active after filtering");
+                sort.SelectedIndex=1;
+                Check(order(new[]{brae,gala,cox,jazz}) && ui.Input("Search").Text=="north" &&
+                    ui.Input("SpeciesFilter").Text=="Apple" && ui.filter=="Planted" && ui.current==gala &&
+                    ((Row)ui.list.SelectedItem).Data==gala,"sorting preserves search, both filters and selected plant");
+                sort.SelectedIndex=0;
+                Check(order(new[]{brae,cox,gala,jazz}) && ui.current==gala && store.Trees.SequenceEqual(original),
+                    "return to A-Z without changing the stored order");
+                ui.Input("Search").Text="no match 913";
+                sort.SelectedIndex=2;
+                Check(ui.list.Items.Count==0 && ui.current==null,"sort an empty result without resetting search");
+            }
+            using(var reopened=new Store(folder)) {
+                var sort=new App(reopened).UI<ComboBox>("PlantSort");
+                Check((string)sort.SelectedValue=="Oldest","restore last sort even after an empty result");
+                sort.SelectedValue="Newest";
+                Check(reopened.LoadPlantSort()=="Newest","remember newest first immediately");
+                sort.SelectedIndex=0;
+                Check(reopened.LoadPlantSort()=="Alphabetical","remember a return to A-Z");
+                File.WriteAllText(Path.Combine(folder,"plant-sort.txt"),"invalid");
+                Check(new App(reopened).UI<ComboBox>("PlantSort").SelectedIndex==0,"invalid saved sort falls back to A-Z");
+            }
+        }
+        static void CheckPlantingDates(string root,bool create)
+        {
+            string folder=Path.Combine(root,"planting-dates");
+            string backup=Path.Combine(root,"planting-dates.zip");
+            var expected=new[]{"","2026","Nov 2026","15 Nov 2026"};
+            using(var store=new Store(folder)) {
+                var ui=new App(store);
+                Action<string> click=name=>ui.Btn(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                var years=ui.UI<ListBox>("DateYears");
+                Func<string,Button[]> buttons=name=>ui.UI<Panel>(name).Children.Cast<Button>().ToArray();
+                if(create) {
+                    for(int i=0;i<expected.Length;i++) {
+                        ui.Edit(null);
+                        ui.Input("SpeciesInput").Text="Apple";
+                        ui.Input("PlaceInput").Text=i.ToString();
+                        click("PickDate");
+                        Check(years.SelectedItem==null && !ui.Btn("DateConfirm").IsEnabled,"empty picker has no default year");
+                        if(i==0) click("DateCancel");
+                        else {
+                            years.SelectedItem=2026;
+                            if(i>=2) buttons("DateMonths")[10].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                            if(i==3) buttons("DateDays")[14].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                            click("DateConfirm");
+                        }
+                        var tree=ui.Draft();
+                        Check(tree.Date.ToString()==expected[i] && tree.Year==(i==0?"":"2026") &&
+                            tree.PlantingMonth==(i>=2?(int?)11:null) && tree.PlantingDay==(i==3?(int?)15:null),
+                            "draft stores only selected components: "+expected[i]);
+                        store.Upsert(tree,ui.paths);
+                        ui.Mode(false);
+                    }
+                    store.Export(backup);
+                    return;
+                }
+                Check(!store.NeedsRecovery && store.Trees.Count==4,"four planting precisions loaded after restart");
+                foreach(var tree in store.Trees) {
+                    ui.Refresh(tree.Id,true);
+                    var facts=ui.UI<Panel>("Facts");
+                    var date=(Panel)facts.Children[1];
+                    string label=expected[Int32.Parse(tree.Location)];
+                    Check(((TextBlock)date.Children[1]).Text==label,"restored planting date on card: "+label);
+                    ui.Edit(tree);
+                    Check((string)ui.Btn("PickDate").Content==label && ui.MayDiscard(),"edit retains date: "+label);
+                    ui.Mode(false);
+                }
+                ui.Edit(store.Trees.Single(t=>t.PlantingDay.HasValue));
+                click("PickDate");
+                years.SelectedItem=2024;
+                buttons("DateMonths")[1].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(buttons("DateDays").Length==29 && ui.pendingDate.Day==null,"leap February without an assumed day");
+                buttons("DateDays")[28].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                years.SelectedItem=2025;
+                Check(ui.pendingDate.ToString()=="2025","changing year resets finer selections");
+                click("DateCancel");
+                Check(ui.Draft().Date.ToString()=="15 Nov 2026","cancel preserves original date");
+                click("PickDate");
+                click("DateMonthOnly");
+                Check(ui.pendingDate.ToString()=="Nov 2026","remove only the day");
+                click("DateYearOnly");
+                Check(ui.pendingDate.ToString()=="2026","remove only the month");
+                click("DateClear");
+                Check(ui.Draft().Date.ToString()=="","clear removes all date components");
+                Check(!new PlantingDate{Year="2025",Month=2,Day=29}.IsValid &&
+                    !new PlantingDate{Year="",Month=3}.IsValid && !new PlantingDate{Year="2026",Day=1}.IsValid,
+                    "reject impossible dates and missing parent components");
+                store.Save(new System.Collections.Generic.List<Tree>());
+                store.Restore(backup);
+                Check(store.Trees.OrderBy(t=>t.Location).Select(t=>t.Date.ToString()).SequenceEqual(expected),
+                    "backup restores every date precision");
+            }
+        }
+        static void CheckChanceSeedling(string root,bool create)
+        {
+            using(var store=new Store(Path.Combine(root,"seedlings"))) {
+                var ui=new App(store);
+                var species=ui.Input("SpeciesInput");
+                var variety=ui.boxes[2];
+                var stock=ui.Input("RootInput");
+                var section=ui.UI<StackPanel>("RootstockSection");
+                const string seed="Chance seedling";
+                Action<SuggestBox,string> pick=(box,name)=>box.Accept(box.Suggestions(name).Single(x=>x.Name==name));
+                if(create) {
+                    ui.Edit(null);
+                    Check(ui.catalog.Search("","S","").All(fruit=>{
+                        species.Text=fruit.Name;
+                        return variety.Suggestions("").Count(x=>x.Name==seed)==1 &&
+                            !ui.catalog.Search(fruit.Name,"V",seed).Any(x=>x.Name==seed);
+                    }),"Chance seedling appears once per species, outside the cultivar catalog");
+                    ui.Mode(false);
+                    foreach(string test in new[]{"automatic","manual","retyped","currant"}) {
+                        ui.Edit(null);
+                        ui.Input("PlaceInput").Text=test;
+                        species.Text=test=="currant"?"Red currant":"Apple";
+                        variety.Accept(variety.Suggestions("seedl").Single(x=>x.Name==seed));
+                        if(test=="currant") {
+                            Check(section.Visibility==Visibility.Collapsed && stock.Text=="","currant seedling has no rootstock input");
+                        } else {
+                            Check(stock.Text==seed && ui.Draft().AutomaticSeedlingRootstock,"apple seedling sets rootstock");
+                            if(test=="manual") pick(ui.boxes[3],"M9");
+                            if(test=="retyped") { stock.Clear(); stock.Text=seed; }
+                        }
+                        store.Upsert(ui.Draft(),ui.paths);
+                        ui.Mode(false);
+                    }
+                    return;
+                }
+                Check(store.Trees.Count==4,"seedlings restored after restart");
+                foreach(var tree in store.Trees.ToArray()) {
+                    ui.Edit(tree);
+                    bool currant=tree.Location=="currant";
+                    string expected=currant?"":tree.Location=="manual"?"M9":seed;
+                    Check(tree.Variety==seed && ui.Input("VarietyInput").Text==seed && tree.Rootstock==expected &&
+                        stock.Text==expected && tree.AutomaticSeedlingRootstock==(tree.Location=="automatic") &&
+                        section.Visibility==(currant?Visibility.Collapsed:Visibility.Visible),"reopened seedling: "+tree.Location);
+                    string named=currant?"Rovada":"Gala";
+                    pick(variety,named);
+                    Check(stock.Text==(tree.Location=="automatic"?"":expected) && !ui.Draft().AutomaticSeedlingRootstock,
+                        "changing variety clears only automatic rootstock: "+tree.Location);
+                    pick(variety,seed);
+                    Check(currant ? section.Visibility==Visibility.Collapsed && ui.Draft().Rootstock=="" :
+                        stock.Text==seed,"select seedling again in Edit plant: "+tree.Location);
+                    ui.Mode(false);
+                }
+            }
+        }
+        static void CheckRootstock(App ui,string root)
+        {
+            var section=ui.UI<StackPanel>("RootstockSection");
+            var year=ui.UI<StackPanel>("YearSection");
+            var species=ui.Input("SpeciesInput");
+            var input=ui.Input("RootInput");
+            Func<bool> hidden=()=>section.Visibility==Visibility.Collapsed &&
+                Grid.GetColumn(year)==0 && Grid.GetColumnSpan(year)==3 && ui.Draft().Rootstock=="";
+            Func<bool> shown=()=>section.Visibility==Visibility.Visible &&
+                Grid.GetColumn(year)==2 && Grid.GetColumnSpan(year)==1;
+            var apple=new Tree{Species="Apple",Rootstock="M9"};
+            string folder=Path.Combine(root,"rootstock-"+Guid.NewGuid().ToString("N"));
+            using(var store=new Store(folder)) {
+                store.Upsert(apple,new string[0]);
+                foreach(var source in new Tree[]{null,apple}) {
+                    string mode=source==null?"Add plant":"Edit plant";
+                    ui.Edit(source);
+                    Check(shown(),mode+" initial rootstock layout");
+                    species.Text="Apple";
+                    input.Text="M9";
+                    Check(shown() && ui.Draft().Rootstock=="M9",mode+" apple rootstock");
+                    species.Text="Red currant";
+                    Check(hidden(),mode+" currant hides rootstock and expands year");
+                    species.Text="Jablana";
+                    Check(shown() && ui.Draft().Rootstock=="M9",mode+" apple restores rootstock");
+                    foreach(string fruit in new[]{"Black currant","Beli ribez","Cranberry","Brusnica","Lingonberry"}) {
+                        species.Text=fruit;
+                        Check(hidden(),mode+" hidden for "+fruit);
+                    }
+                    species.Text="Apple";
+                    species.Text="Red currant";
+                    store.Upsert(ui.Draft(),ui.paths);
+                    ui.Mode(false);
+                }
+            }
+            using(var saved=new Store(folder)) {
+                Check(saved.Trees.Count==2 && saved.Trees.All(t=>t.Species=="Red currant" && t.Rootstock==""),
+                    "new and edited currants persisted without apple rootstock");
+                ui.Edit(saved.Trees.First());
+                Check(hidden(),"reopened currant hides rootstock");
+                ui.Edit(new Tree{Species="Cranberry",Rootstock="Unknown"});
+                Check(hidden() && ui.MayDiscard(),"legacy cranberry opens without a false change");
+                species.Text="Hazelnut";
+                Check(shown(),"hazelnut keeps rootstock");
+                species.Text="Custom test species";
+                Check(shown(),"unlisted species keeps rootstock");
+                ui.Mode(false);
+            }
+        }
         [STAThread] public static int Main(string[] args)
         {
             try {
@@ -217,7 +443,21 @@ namespace Orchard
                         var options=catalog.Search("Apple","V",q);
                         Check(options.SequenceEqual(options.OrderBy(x=>Math.Min(2,x.Rank(q))).ThenByDescending(x=>x.Selection).ThenBy(x=>x.Name,abc)),"selection then alphabetical order: "+q);
                     }
+                    CheckRootstock(ui,root);
+                    CheckChanceSeedling(root,args[0]=="create");
+                    CheckPlantingDates(root,args[0]=="create");
+                    CheckPlantSort(root);
                     var types=catalog.Search("","S","");
+                    Check(types.All(x=>!String.IsNullOrWhiteSpace(x.ScientificName)) &&
+                        types.Select(x=>x.PickerName).Distinct().Count()==74,"one labeled picker row per catalog species");
+                    var appleChoice=types.Single(x=>x.Name=="Apple");
+                    Check(appleChoice.ScientificName=="Malus domestica" && appleChoice.OtherNames=="Jablana · Jabolko · Jablane · Apple tree" &&
+                        catalog.Search("","S","Malus x domestica").Contains(appleChoice),"scientific variants stay searchable without repeating in other names");
+                    var pawpawChoice=types.Single(x=>x.Name=="Pawpaw (Asimina triloba)");
+                    Check(pawpawChoice.PickerName=="Pawpaw" && pawpawChoice.ScientificName=="Asimina triloba" &&
+                        pawpawChoice.OtherNames=="Asimina","pawpaw picker separates scientific name from saved name");
+                    Check(types.Single(x=>x.Name=="Guava").OtherNames=="" &&
+                        catalog.Search("","S","Psidium guajava").Count==0,"no redundant alias or extra scientific search keys");
                     var images=Directory.GetFiles(@"..\references\fruit-icons","*.png");
                     Check(types.Count==74 && types.Select(x=>x.Category).Distinct().Count()==5 && images.Length==73 &&
                         images.All(path=>types.Count(x=>catalog.Icon(x.Name)==Path.GetFileNameWithoutExtension(path))==1 &&
@@ -481,7 +721,7 @@ namespace Orchard
                         ui.Edit(null);
                         ui.Input("SpeciesInput").Text="Apple";
                         ui.Input("VarietyInput").Text="Gala";
-                        ui.Input("YearInput").Text="2027";
+                        ui.SetDraftDate(new PlantingDate{Year="2027"});
                         ui.Input("RootInput").Text="M9";
                         ui.Input("PlaceInput").Text="Južni vrt";
                         ui.Input("NotesInput").Text="Test\nČebele";

@@ -8,6 +8,21 @@
     <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="#586E5D" TextTrimming="CharacterEllipsis"/>
    </StackPanel>
   </DataTemplate>
+  <DataTemplate x:Key="SpeciesChoice">
+   <StackPanel Margin="8,4,8,5">
+    <TextBlock Text="{Binding PickerName}" FontSize="15" Foreground="#204732" FontWeight="SemiBold" TextWrapping="Wrap"/>
+    <TextBlock x:Name="Scientific" Text="{Binding ScientificName}" FontSize="13" FontStyle="Italic" Foreground="#476449" TextWrapping="Wrap"/>
+    <TextBlock x:Name="Other" Text="{Binding OtherNames}" FontSize="12" Foreground="#586E5D" TextWrapping="Wrap"/>
+   </StackPanel>
+   <DataTemplate.Triggers>
+    <DataTrigger Binding="{Binding ScientificName}" Value="">
+     <Setter TargetName="Scientific" Property="Visibility" Value="Collapsed"/>
+    </DataTrigger>
+    <DataTrigger Binding="{Binding OtherNames}" Value="">
+     <Setter TargetName="Other" Property="Visibility" Value="Collapsed"/>
+    </DataTrigger>
+   </DataTemplate.Triggers>
+  </DataTemplate>
   <DataTemplate x:Key="FruitHeading">
    <Border Background="#EEF4EA" CornerRadius="5" Padding="9,5" Margin="0,3,0,2">
     <TextBlock Text="{Binding Name}" FontSize="13" Foreground="#356043" FontWeight="SemiBold"/>
@@ -26,6 +41,9 @@
      </ControlTemplate.Triggers>
     </ControlTemplate></Setter.Value>
    </Setter>
+  </Style>
+  <Style TargetType="ListBoxItem" x:Key="SpeciesChoiceItem" BasedOn="{StaticResource ChoiceItem}">
+   <Setter Property="ToolTip" Value="{Binding SearchNote}"/>
   </Style>
   <SolidColorBrush x:Key="Green" Color="#21563E"/>
   <SolidColorBrush x:Key="Muted" Color="#637269"/>
@@ -91,6 +109,26 @@
   <Style x:Key="Label" TargetType="TextBlock"><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,6"/><Setter Property="Foreground" Value="#43594A"/></Style>
   <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="{StaticResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="16"/></Style>
   <Style x:Key="Rule" TargetType="Border"><Setter Property="Height" Value="1"/><Setter Property="Background" Value="{StaticResource Line}"/></Style>
+  <Style x:Key="DateCell" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Padding" Value="0"/>
+   <Setter Property="Margin" Value="2"/>
+   <Setter Property="MinHeight" Value="27"/>
+   <Setter Property="FontSize" Value="13"/>
+   <Setter Property="Background" Value="#F3F6F0"/>
+   <Setter Property="BorderBrush" Value="Transparent"/>
+   <Style.Triggers>
+    <Trigger Property="Tag" Value="active">
+     <Setter Property="Background" Value="{StaticResource Green}"/>
+     <Setter Property="Foreground" Value="White"/>
+    </Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="DateReset" TargetType="Button" BasedOn="{StaticResource Chip}">
+   <Setter Property="Margin" Value="0"/>
+   <Setter Property="Padding" Value="7,0"/>
+   <Setter Property="MinHeight" Value="24"/>
+   <Setter Property="Foreground" Value="{StaticResource Green}"/>
+  </Style>
  </Window.Resources>
  <Grid>
   <Grid x:Name="Workspace">
@@ -100,7 +138,7 @@
      <Image x:Name="Logo" Width="43" Height="43" Margin="0,0,13,0"/>
      <TextBlock Text="My Orchard" VerticalAlignment="Center" FontFamily="Georgia" FontSize="27" FontWeight="Bold" Foreground="#214B38"/>
      <Button x:Name="New" DockPanel.Dock="Right" Style="{StaticResource Primary}" VerticalAlignment="Center" Margin="12,0,0,0" Height="41" Padding="19,7">
-      <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE710;"/> <TextBlock Text="Add tree"/></StackPanel>
+      <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE710;"/> <TextBlock Text="Add plant"/></StackPanel>
      </Button>
      <Button x:Name="Backups" DockPanel.Dock="Right" VerticalAlignment="Center" Height="41">
       <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xEDA2;"/><TextBlock Text="Backups"/></StackPanel>
@@ -110,7 +148,7 @@
      </Button>
      <Border x:Name="Tabs" Background="#F1F4EE" CornerRadius="10" Padding="2" VerticalAlignment="Center" HorizontalAlignment="Center">
       <StackPanel Orientation="Horizontal">
-       <Button x:Name="TreesTab" Style="{StaticResource Chip}" Tag="active" Content="Trees"/>
+       <Button x:Name="TreesTab" Style="{StaticResource Chip}" Tag="active" Content="Plants"/>
        <Button x:Name="MapTab" Style="{StaticResource Chip}" Content="Orchard Map"/>
       </StackPanel>
      </Border>
@@ -180,11 +218,11 @@
      <DockPanel>
       <StackPanel DockPanel.Dock="Top" Margin="17,19,17,13">
        <StackPanel Orientation="Horizontal" Margin="1,0,0,16">
-        <TextBlock Text="Trees" Style="{StaticResource Heading}" FontSize="22"/>
+        <TextBlock Text="Plants" Style="{StaticResource Heading}" FontSize="22"/>
         <Border Background="#EEF2E9" CornerRadius="14" Padding="9,2" VerticalAlignment="Center" Margin="10,3,0,0"><TextBlock x:Name="Count" FontSize="13" FontWeight="SemiBold" Foreground="#42604A"/></Border>
        </StackPanel>
        <Grid Margin="0,0,0,12">
-        <TextBox x:Name="Search" Tag="Search trees..." Padding="36,9,32,9" AutomationProperties.Name="Search trees"/>
+        <TextBox x:Name="Search" Tag="Search plants…" Padding="36,9,32,9" AutomationProperties.Name="Search trees"/>
         <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" Margin="12,0,0,0" Foreground="#66796D" IsHitTestVisible="False"/>
         <Button x:Name="ClearSearch" HorizontalAlignment="Right" Padding="6,3" Width="30" MinHeight="26" Margin="0,4,4,4" Visibility="Collapsed" Background="Transparent" BorderBrush="Transparent" ToolTip="Clear search" Content="×" FontSize="17"/>
        </Grid>
@@ -199,6 +237,56 @@
          <Button x:Name="Planned" Style="{StaticResource Chip}" Content="Planned"/>
         </UniformGrid>
        </Border>
+       <ComboBox x:Name="PlantSort" AutomationProperties.Name="Sort by" SelectedValuePath="Tag" SelectedIndex="0"
+                 Margin="0,9,0,0" Height="33" FontSize="13" Foreground="{StaticResource Green}" Cursor="Hand">
+        <ComboBox.Template>
+         <ControlTemplate TargetType="ComboBox">
+          <Grid>
+           <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
+            <ToggleButton.Template>
+             <ControlTemplate TargetType="ToggleButton">
+              <Border x:Name="SortBox" CornerRadius="8" BorderBrush="{StaticResource Line}" BorderThickness="1" Background="White"/>
+              <ControlTemplate.Triggers>
+               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="SortBox" Property="BorderBrush" Value="#79A783"/></Trigger>
+               <Trigger Property="IsChecked" Value="True"><Setter TargetName="SortBox" Property="BorderBrush" Value="#357C53"/></Trigger>
+              </ControlTemplate.Triggers>
+             </ControlTemplate>
+            </ToggleButton.Template>
+           </ToggleButton>
+           <DockPanel IsHitTestVisible="False" Margin="9,0" VerticalAlignment="Center">
+            <TextBlock Text="Sort by" Foreground="{StaticResource Muted}" Margin="0,0,8,0"/>
+            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Glyph}" Margin="4,0,0,0" FontSize="12" Text="&#xE70D;"/>
+            <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" TextElement.FontWeight="SemiBold"/>
+           </DockPanel>
+           <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="3" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}">
+            <Border MinWidth="{TemplateBinding ActualWidth}" CornerRadius="9" Padding="4" Background="White" BorderBrush="#AECAAF" BorderThickness="1">
+             <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+            </Border>
+           </Popup>
+          </Grid>
+         </ControlTemplate>
+        </ComboBox.Template>
+        <ComboBox.ItemContainerStyle>
+         <Style TargetType="ComboBoxItem">
+          <Setter Property="Template">
+           <Setter.Value>
+            <ControlTemplate TargetType="ComboBoxItem">
+             <Border x:Name="Option" Padding="9,7" CornerRadius="6" Background="Transparent">
+              <ContentPresenter/>
+             </Border>
+             <ControlTemplate.Triggers>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Option" Property="Background" Value="#ECF4E8"/></Trigger>
+              <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Option" Property="Background" Value="#DDEDD6"/></Trigger>
+             </ControlTemplate.Triggers>
+            </ControlTemplate>
+           </Setter.Value>
+          </Setter>
+         </Style>
+        </ComboBox.ItemContainerStyle>
+        <ComboBoxItem Content="A–Z" Tag="Alphabetical"/>
+        <ComboBoxItem Content="Planting year: newest first" Tag="Newest"/>
+        <ComboBoxItem Content="Planting year: oldest first" Tag="Oldest"/>
+       </ComboBox>
       </StackPanel>
       <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}" Padding="18,14">
        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Foreground="#568663" Text="&#xE73E;"/><TextBlock x:Name="Foot" Text="Saved on this device" FontSize="13" Foreground="{StaticResource Muted}"/></StackPanel>
@@ -247,7 +335,7 @@
         <Border x:Name="Banner" CornerRadius="14,14,0,0" Height="205">
          <Grid Margin="28,20,20,20" x:Name="Hero">
           <Button x:Name="Edit" Padding="13,6" HorizontalAlignment="Right" VerticalAlignment="Top" Background="#FAFFFFFF" BorderBrush="#E1E7D7">
-           <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" FontSize="14"/><TextBlock Text="Edit tree"/></StackPanel>
+           <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" FontSize="14"/><TextBlock Text="Edit plant"/></StackPanel>
           </Button>
           <StackPanel VerticalAlignment="Center" Margin="0,0,130,0" HorizontalAlignment="Left">
            <Border x:Name="Pill" HorizontalAlignment="Left" CornerRadius="14" Padding="10,4">
@@ -283,7 +371,14 @@
       <DockPanel x:Name="Editor" Visibility="Collapsed" Margin="23,17,23,17">
        <TextBlock x:Name="EditTitle" DockPanel.Dock="Top" Margin="0,0,0,14" FontFamily="Georgia" FontSize="26"/>
        <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,14,0,0">
-        <Button x:Name="Delete" Content="Delete tree" Foreground="#AA4032" BorderBrush="Transparent" Padding="8,6" />
+        <Button x:Name="Delete" Foreground="#AA4032" BorderBrush="Transparent" Padding="8,6" AutomationProperties.Name="Delete">
+         <StackPanel Orientation="Horizontal">
+          <Path Width="14" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Stretch="Uniform"
+                Stroke="#D12F2F" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                Data="M1,4 H15 M5,4 V2 Q5,1 6,1 H10 Q11,1 11,2 V4 M2.5,4 L3.4,15 Q3.5,16 4.5,16 H11.5 Q12.5,16 12.6,15 L13.5,4 Z M6,7 V13 M10,7 V13"/>
+          <TextBlock Text="Delete" VerticalAlignment="Center"/>
+         </StackPanel>
+        </Button>
         <Button x:Name="Save" DockPanel.Dock="Right" Content="Save tree" Style="{StaticResource Primary}" MinWidth="106" Margin="10,0,0,0"/>
         <Button x:Name="Cancel" DockPanel.Dock="Right" Content="Cancel"/>
        </DockPanel>
@@ -295,8 +390,26 @@
           <StackPanel><TextBlock Style="{StaticResource Label}" Text="Fruit species *"/><TextBox x:Name="SpeciesInput" MaxLength="100" Tag="Choose or type your own" AutomationProperties.Name="Fruit species"/></StackPanel>
           <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="Variety"/><TextBox x:Name="VarietyInput" MaxLength="150" Tag="e.g. Gala" AutomationProperties.Name="Variety"/></StackPanel>
           <StackPanel x:Name="DraftVariety" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,13,0,0" Visibility="Collapsed"/>
-          <StackPanel Grid.Row="2" Margin="0,13,0,0"><TextBlock Style="{StaticResource Label}" Text="Rootstock"/><TextBox x:Name="RootInput" MaxLength="150" Tag="e.g. M9" AutomationProperties.Name="Rootstock"/></StackPanel>
-          <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,13,0,0"><TextBlock Style="{StaticResource Label}" Text="Planting year"/><TextBox x:Name="YearInput" MaxLength="10" Tag="YYYY" AutomationProperties.Name="Planting year"/></StackPanel>
+          <StackPanel x:Name="RootstockSection" Grid.Row="2" Margin="0,13,0,0"><TextBlock Style="{StaticResource Label}" Text="Rootstock"/><TextBox x:Name="RootInput" MaxLength="150" Tag="e.g. M9" AutomationProperties.Name="Rootstock"/></StackPanel>
+          <StackPanel x:Name="YearSection" Grid.Row="2" Grid.Column="2" Margin="0,13,0,0">
+           <TextBlock Style="{StaticResource Label}" Text="Planting Date"/>
+           <Button x:Name="PickDate" Height="40" Background="White" BorderBrush="#D4DCD2" AutomationProperties.Name="Planting Date" ToolTip="Choose a year, month or exact date">
+            <Button.Template>
+             <ControlTemplate TargetType="Button">
+              <Border x:Name="DateBox" CornerRadius="8" Padding="11,0" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
+               <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Glyph}" Margin="5,0,0,0" Text="&#xE787;"/>
+                <ContentPresenter VerticalAlignment="Center" TextElement.FontWeight="Normal" TextElement.Foreground="#1D382C"/>
+               </DockPanel>
+              </Border>
+              <ControlTemplate.Triggers>
+               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="DateBox" Property="BorderBrush" Value="#79A783"/></Trigger>
+               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="DateBox" Property="BorderBrush" Value="#357C53"/></Trigger>
+              </ControlTemplate.Triggers>
+             </ControlTemplate>
+            </Button.Template>
+           </Button>
+          </StackPanel>
           <StackPanel Grid.Row="3" Margin="0,13,0,0">
            <TextBlock Style="{StaticResource Label}" Text="Location"/>
            <Grid>
@@ -397,6 +510,87 @@
      </Border>
     </StackPanel>
     </ScrollViewer>
+   </Border>
+  </Grid>
+  <Grid x:Name="DatePickerPanel" Background="#650E2B1D" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+   <Border Style="{StaticResource Card}" Width="492" Padding="22,18" VerticalAlignment="Center">
+    <StackPanel>
+     <DockPanel Margin="0,0,0,13">
+      <TextBlock x:Name="DatePreview" DockPanel.Dock="Right" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource Green}" VerticalAlignment="Center"/>
+      <TextBlock Text="Planting Date" FontFamily="Georgia" FontSize="24"/>
+     </DockPanel>
+     <Grid Height="361">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="18"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Top" Text="Year" Style="{StaticResource Label}" Height="24" VerticalAlignment="Center"/>
+       <Border CornerRadius="10" Background="#F3F6F0" Padding="4">
+        <ListBox x:Name="DateYears" AutomationProperties.Name="Year" IsSynchronizedWithCurrentItem="False" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+         <ListBox.Template>
+          <ControlTemplate TargetType="ListBox">
+           <ScrollViewer x:Name="DateYearScroll" CanContentScroll="True" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <ItemsPresenter/>
+           </ScrollViewer>
+          </ControlTemplate>
+         </ListBox.Template>
+         <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+           <Setter Property="Cursor" Value="Hand"/>
+           <Setter Property="Template">
+            <Setter.Value>
+             <ControlTemplate TargetType="ListBoxItem">
+              <Border x:Name="YearBox" Height="30" Margin="1" CornerRadius="7" Background="Transparent" BorderThickness="1">
+               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <ControlTemplate.Triggers>
+               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="YearBox" Property="Background" Value="#DDEDD6"/></Trigger>
+               <Trigger Property="IsSelected" Value="True"><Setter TargetName="YearBox" Property="Background" Value="{StaticResource Green}"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="YearBox" Property="BorderBrush" Value="#E3A13B"/></Trigger>
+              </ControlTemplate.Triggers>
+             </ControlTemplate>
+            </Setter.Value>
+           </Setter>
+          </Style>
+         </ListBox.ItemContainerStyle>
+        </ListBox>
+       </Border>
+      </DockPanel>
+      <StackPanel x:Name="DateHint" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center">
+       <TextBlock Style="{StaticResource Glyph}" Text="&#xE787;" Foreground="#558260" Margin="0,0,0,12" FontSize="30" HorizontalAlignment="Center"/>
+       <TextBlock Text="Select a year" Style="{StaticResource Heading}" FontSize="17" HorizontalAlignment="Center"/>
+       <TextBlock Text="Month and day are optional." Foreground="{StaticResource Muted}" Margin="0,6,0,0"/>
+      </StackPanel>
+      <StackPanel x:Name="DateDetails" Grid.Column="2" Visibility="Collapsed">
+       <DockPanel Height="24" Margin="2,0,0,4">
+        <Button x:Name="DateYearOnly" DockPanel.Dock="Right" Style="{StaticResource DateReset}" Content="Year only"/>
+        <TextBlock Style="{StaticResource Label}" Text="Month (optional)" VerticalAlignment="Center" Margin="0"/>
+       </DockPanel>
+       <UniformGrid x:Name="DateMonths" Columns="4" Rows="3" Height="100"/>
+       <TextBlock x:Name="DateYearHint" Text="Confirm the year or choose a month." Foreground="{StaticResource Muted}" Margin="0,36,0,0" HorizontalAlignment="Center"/>
+       <StackPanel x:Name="DateDaySection" Visibility="Collapsed">
+        <DockPanel Height="24" Margin="2,4,0,2">
+         <Button x:Name="DateMonthOnly" DockPanel.Dock="Right" Style="{StaticResource DateReset}" Content="Month only"/>
+         <TextBlock Style="{StaticResource Label}" Text="Day (optional)" VerticalAlignment="Center" Margin="0"/>
+        </DockPanel>
+        <UniformGrid Columns="7" Height="17" TextBlock.FontSize="12" TextBlock.Foreground="{StaticResource Muted}">
+         <TextBlock Text="Mo" HorizontalAlignment="Center"/>
+         <TextBlock Text="Tu" HorizontalAlignment="Center"/>
+         <TextBlock Text="We" HorizontalAlignment="Center"/>
+         <TextBlock Text="Th" HorizontalAlignment="Center"/>
+         <TextBlock Text="Fr" HorizontalAlignment="Center"/>
+         <TextBlock Text="Sa" HorizontalAlignment="Center"/>
+         <TextBlock Text="Su" HorizontalAlignment="Center"/>
+        </UniformGrid>
+        <UniformGrid x:Name="DateDays" Columns="7"/>
+       </StackPanel>
+      </StackPanel>
+     </Grid>
+     <Border Style="{StaticResource Rule}" Margin="0,12,0,12"/>
+     <DockPanel LastChildFill="False">
+      <Button x:Name="DateClear" Content="Clear" BorderBrush="Transparent" Padding="8,4"/>
+      <Button x:Name="DateConfirm" Content="Confirm" DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="9,0,0,0"/>
+      <Button x:Name="DateCancel" Content="Cancel" DockPanel.Dock="Right"/>
+     </DockPanel>
+    </StackPanel>
    </Border>
   </Grid>
   <Grid x:Name="Overlay" Background="#650E2B1D" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">

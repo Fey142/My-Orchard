@@ -1,4 +1,4 @@
-My Orchard 0.2.1 — Local catalog
+My Orchard 0.2.2 — Local catalog
 
 Editing the catalog
 Catalog tables are UTF-8 plain text files with tab-separated columns.
@@ -53,6 +53,14 @@ species.tsv
 • SearchOnly adds a search term without declaring two species identical.
   Mongolska češnja finds Nanking cherry (korejska češnja, Prunus tomentosa).
   This entry excludes Prunus fruticosa.
+• SpeciesId is a stable identifier. Keep it unchanged when editing labels.
+• ShowRootstock controls whether the form displays and saves a rootstock.
+  Use true or false for each species.
+• BotanicalNames lists scientific names separated by |. The first is
+  displayed in the species picker. The others help avoid duplicate labels.
+
+Chance seedling is a built-in Variety option for all species. It does
+not need an entry in the cultivar tables.
 
 selection.tsv
 This table cites four additional editions. The first nine columns follow

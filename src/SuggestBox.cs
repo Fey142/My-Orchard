@@ -15,6 +15,8 @@ namespace Orchard
     // until the user accepts a row with a click, Enter or Tab.
     sealed class SuggestBox
     {
+        internal const string ChanceSeedling="Chance seedling";
+        static readonly Suggestion seedling=new Suggestion(ChanceSeedling){Category="No named variety"};
         readonly TextBox field,species;
         readonly string kind;
         readonly Catalog catalog;
@@ -44,12 +46,13 @@ namespace Orchard
             DockPanel.SetDock(hint,Dock.Bottom); body.Children.Add(hint); body.Children.Add(menu);
             var frame=new Border{Child=body,Background=Brushes.White,BorderBrush=Art.Ink("AECAAF"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10),Padding=new Thickness(4)};
             popup.Child=frame; popup.PlacementTarget=input;
-            menu.ItemTemplate=(DataTemplate)win.Resources["Choice"];
+            bool speciesPicker=input.Name=="SpeciesInput";
+            menu.ItemTemplate=(DataTemplate)win.Resources[speciesPicker?"SpeciesChoice":"Choice"];
             if(kind=="S") {
                 menu.GroupStyle.Add(new GroupStyle{HeaderTemplate=(DataTemplate)win.Resources["FruitHeading"]});
                 menu.MaxHeight=320;
             }
-            menu.ItemContainerStyle=(Style)win.Resources["ChoiceItem"];
+            menu.ItemContainerStyle=(Style)win.Resources[speciesPicker?"SpeciesChoiceItem":"ChoiceItem"];
             ScrollViewer.SetHorizontalScrollBarVisibility(menu,ScrollBarVisibility.Disabled);
             ScrollViewer.SetVerticalScrollBarVisibility(menu,ScrollBarVisibility.Auto);
             VirtualizingStackPanel.SetIsVirtualizing(menu,true);
@@ -89,15 +92,25 @@ namespace Orchard
             win.SizeChanged+=(s,e)=>Close();
             win.Closed+=(s,e)=>Close();
         }
-        void Accept(Suggestion choice)
+        internal void Accept(Suggestion choice)
         {
             ignore=true;
             try { Close(); field.Text=choice.Name; field.Focus(); field.CaretIndex=field.Text.Length; }
             finally { ignore=false; }
         }
-        void Open(string text)
+        internal List<Suggestion> Suggestions(string text)
         {
             var results=catalog.Search(species.Text,kind,text);
+            if(kind=="V") {
+                int rank=seedling.Rank(Catalog.Fold(text));
+                if(rank==0) results.Insert(0,seedling);
+                else if(rank<99) results.Add(seedling);
+            }
+            return results;
+        }
+        void Open(string text)
+        {
+            var results=Suggestions(text);
             if(kind=="S" && String.IsNullOrWhiteSpace(text)) {
                 var grouped=new ListCollectionView(results);
                 grouped.GroupDescriptions.Add(new PropertyGroupDescription("Category"));

@@ -15,6 +15,12 @@ namespace Orchard
         public string Id = Guid.NewGuid().ToString("N");
         public double? E, N, Latitude, Longitude;
         public string Species="", Variety="", Rootstock="", Year="", Location="", Notes="", Status="Planted";
+        public int? PlantingMonth, PlantingDay;
+        public bool AutomaticSeedlingRootstock;
+        internal PlantingDate Date {
+            get { return new PlantingDate{Year=Year,Month=PlantingMonth,Day=PlantingDay}; }
+            set { Year=value.Year; PlantingMonth=value.Month; PlantingDay=value.Day; }
+        }
         public List<string> Photos = new List<string>();
         public string Title { get { return String.IsNullOrWhiteSpace(Variety) ? Species : Variety; } }
         public string Subtitle { get { return String.Join("  ·  ", new[]{Variety.Length>0 ? Species : "", Location}.Where(x=>x.Length>0).DefaultIfEmpty(Status)); } }
@@ -76,7 +82,7 @@ namespace Orchard
                    String.IsNullOrWhiteSpace(t.Species) || t.Species.Length>100 ||
                    t.Variety==null || t.Variety.Length>150 || t.Rootstock==null || t.Rootstock.Length>150 ||
                    t.Location==null || t.Location.Length>300 || t.Notes==null || t.Notes.Length>100000 ||
-                   !ValidYear(t.Year) || (t.Status!="Planted" && t.Status!="Planned") || t.Photos==null ||
+                   !t.Date.IsValid || (t.Status!="Planted" && t.Status!="Planned") || t.Photos==null ||
                    t.Photos.Any(p=>p==null || !Regex.IsMatch(p,@"\A[a-f0-9]{64}\.(jpg|png|gif|bmp)\z")))
                     throw new InvalidDataException("The orchard contains an invalid tree or photo reference.");
             }
@@ -101,6 +107,25 @@ namespace Orchard
         static void Cleanup(string path)
         {
             try { File.Delete(path); } catch(IOException) {} catch(UnauthorizedAccessException) {}
+        }
+        // Keep this local view preference separate from plant records and backups.
+        string PlantSortPath { get { return Path.Combine(root,"plant-sort.txt"); } }
+        internal string LoadPlantSort()
+        {
+            try {
+                var file=new FileInfo(PlantSortPath);
+                if(file.Exists && file.Length<=64) return File.ReadAllText(file.FullName).Trim();
+            } catch(IOException) {} catch(UnauthorizedAccessException) {}
+            return null;
+        }
+        internal void SavePlantSort(string order)
+        {
+            string temp=Path.Combine(root,Guid.NewGuid().ToString("N")+".tmp");
+            try {
+                File.WriteAllText(temp,order);
+                Replace(temp,PlantSortPath);
+            } catch(IOException) {} catch(UnauthorizedAccessException) {}
+            finally { Cleanup(temp); }
         }
         public void Save(List<Tree> next)
         {

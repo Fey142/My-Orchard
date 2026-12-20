@@ -27,6 +27,7 @@
 !/src/
 /src/*
 !/src/App.cs
+!/src/PlantingDate.cs
 !/src/Art.cs
 !/src/Catalog.cs
 !/src/Map.cs
@@ -90,7 +91,7 @@
 !/Catalog/species-photos/grape.jpg
 !/Catalog/species-photos/grapefruit.jpg
 !/Catalog/species-photos/guava.jpg
-!/Catalog/species-photos/haskap.jpg
+!/Catalog/species-photos/haskap.png
 !/Catalog/species-photos/hazelnut.jpg
 !/Catalog/species-photos/japanese-quince.jpg
 !/Catalog/species-photos/japanese-wineberry.jpg

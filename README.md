@@ -8,9 +8,9 @@
 
 [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **My Orchard 0.2.1** · [What changed](CHANGELOG.md) · [Latest Windows release](https://github.com/Fey142/My-Orchard/releases/latest)
+> **My Orchard 0.2.2** · [What changed](CHANGELOG.md) · [Latest Windows release](https://github.com/Fey142/My-Orchard/releases/latest)
 >
-> The source code is at 0.2.1. Until the 0.2.1 release is published, [build from source](#build-and-run-from-source) to try the updated pawpaw catalog.
+> [Download My Orchard 0.2.2 for Windows](https://github.com/Fey142/My-Orchard/releases/download/0.2.2/My-Orchard-0.2.2-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.2.2/SHA256SUMS.txt)
 >
 > Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -28,7 +28,8 @@ The project has a particular interest in Slovenian and Central European fruit gr
 
 The following features are implemented in the desktop application.
 
-- Search your trees and filter by **All**, **Planned**, or **Planted**.
+- Search your plants and filter by **All**, **Planned**, or **Planted**.
+- Sort by species and variety or by planting year, newest or oldest first. The app remembers the last sort order.
 - Find cultivars and rootstocks by fruit species, including names with or without diacritics.
 - Read source-linked cultivar descriptions and view identified fruit photographs where available.
 - Place trees on a local orthophoto and open a tree record from its marker.
@@ -53,6 +54,8 @@ Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.
 
 Choose **Apple** and type `Belicnik` to find **Beličnik**. Searching for **Cigančica** also finds **Rdeči jesenski kalvil** through a documented synonym. Use the arrow keys to navigate suggestions and **Enter** to select one.
 
+The species picker groups the English name, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 52 mulberry cultivars.
+
 Both **Variety** and **Rootstock** accept custom entries. Rootstock suggestions are filtered by fruit species and do not establish graft compatibility with a cultivar.
 
 ### Sources and identification
@@ -73,7 +76,9 @@ To position a tree, use the pin beside **Location**, click the trunk position, a
 
 ## Individual tree management
 
-Each record contains a fruit species, variety, rootstock, planting year, location, status, notes, and photos. Only the fruit species is required to identify the tree. Use **Unknown** if the rootstock is uncertain.
+Only the fruit species is required. Add a variety, planting date, location, status, notes and photos as needed. **Planting Date** can be blank or as precise as you know, for example **2026**, **Nov 2026** or **15 Nov 2026**.
+
+**Rootstock** appears only for applicable species. Choose **Unknown** if you are unsure. For an unnamed seedling, select **Chance seedling** under **Variety**. The app fills in the rootstock where applicable. A later variety change preserves any rootstock you entered manually.
 
 **Variety details** updates when you change the cultivar. Where a source provides them, summaries can include ripening time, fruit characteristics, uses, and growing notes. Your own **Notes** and **Photos** remain separate from the shared catalog.
 
@@ -155,7 +160,7 @@ The global view covers the Web Mercator range (approximately 85.05° S to 85.05�
 
 ### Aerial imagery for Slovenia
 
-The map uses GURS when you zoom in on Slovenia. Search for a nearby town or enter latitude and longitude. Click the trunk position, check the orange dot and choose **Add tree here**. To move an existing tree, use the location pin in **Edit tree** and confirm the new point before saving.
+The map uses GURS when you zoom in on Slovenia. Search for a nearby town or enter latitude and longitude. Click the trunk position, check the orange dot and choose **Add tree here**. To move an existing tree, use the location pin in **Edit plant** and confirm the new point before saving.
 
 Geodetska uprava Republike Slovenije supplies [DOF025 aerial orthophotos](https://www.e-prostor.gov.si/podrocja/drzavni-topografski-sistem/daljinsko-zaznavanje/) through its public WMTS service. The source has a 25 cm ground pixel size. Further zoom enlarges the image. Imagery dates vary by location and crowns can obscure trunks. Check positions on site when accuracy matters.
 
@@ -171,11 +176,11 @@ A compatible orthophoto opens automatically before you load online imagery. Sear
 
 ## Getting started
 
-1. Click **Add tree** and choose **Apple** under **Fruit species**.
+1. Click **Add plant** and choose **Apple** under **Fruit species**.
 2. Search for **Beličnik** in **Variety** and review **Variety details**.
 3. Choose a rootstock or **Unknown**. Set the status to **Planned** or **Planted**.
-4. Add a location, planting year, photos, or notes as needed. Click **Save tree**.
-5. Find the tree in the list. Use **Edit tree** and **Save changes** to update it.
+4. Add a location, planting date, photos, or notes as needed. Click **Save tree**.
+5. Find the tree in the list. Use **Edit plant** and **Save changes** to update it.
 6. Choose **Backups → Export backup** and keep the ZIP on a separate device.
 
 ## Technology stack

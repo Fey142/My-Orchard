@@ -1,6 +1,21 @@
 # Changelog
 
-## 0.2.1 (Unreleased)
+## [0.2.2](https://github.com/Fey142/My-Orchard/releases/tag/0.2.2)
+
+### Plant records
+
+- The main list and forms now use **Plants**, **Add plant**, **Edit plant** and **Search plants**. The **Delete** button has a red trash icon.
+- **Planting Date** accepts a year, a month and year, or a full date. You can also leave it blank. Saved records keep exactly the precision you chose, including existing year-only dates.
+- Sort plants alphabetically by species and variety or by planting year in either direction. Undated plants appear last when sorting by year. The app remembers your choice after restart and keeps filters and the current selection when you change the order.
+
+### Species and varieties
+
+- The species picker shows the English name, scientific name and available alternative names in one entry for each of the 74 fruit types.
+- Added 159 searchable cultivar entries with source links and synonyms where available, including 82 for haskap, 25 for medlar and 52 for mulberry. Updated the haskap species photograph.
+- **Rootstock** now follows the selected species. It is hidden for 24 fruit types, including currants and cranberries. Switching to one of these species prevents a previous rootstock from being saved with it.
+- Choose **Chance seedling** under **Variety** for any species. Where applicable, the app fills in the rootstock. Switching to a named variety clears only the automatic value and preserves a manual choice, even after reopening the record.
+
+## [0.2.1](https://github.com/Fey142/My-Orchard/releases/tag/0.2.1)
 
 - Added 29 pawpaw cultivars from six sources. Search offline using Pawpaw, Asimina or Asimina triloba.
 - Merged duplicate Boskopski kosmač apple entries. The historical spelling Boskoopski kosmač remains searchable, and existing records retain their photos, descriptions and citations.
