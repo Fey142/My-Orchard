@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
@@ -16,6 +17,7 @@ namespace Orchard
         public double? E, N, Latitude, Longitude;
         public string Species="", Variety="", Rootstock="", Year="", Location="", Notes="", Status="Planted";
         public int? PlantingMonth, PlantingDay;
+        public RipeningPeriod? Ripening;
         public bool AutomaticSeedlingRootstock;
         internal PlantingDate Date {
             get { return new PlantingDate{Year=Year,Month=PlantingMonth,Day=PlantingDay}; }
@@ -36,6 +38,26 @@ namespace Orchard
     {
         public int Version=1;
         public List<Tree> Trees=new List<Tree>();
+    }
+
+    internal enum HarvestMode { Individual, Species, Everything }
+
+    [DataContract]
+    internal sealed class HarvestView
+    {
+        [DataMember] public bool Grouped;
+        [DataMember] public string Mode;
+        [DataMember(EmitDefaultValue=false)] public int? PinnedDay;
+
+        internal HarvestMode SelectedMode {
+            get {
+                HarvestMode mode;
+                if(Enum.TryParse(Mode,out mode) && Enum.IsDefined(typeof(HarvestMode),mode)) return mode;
+                // Older preferences only recorded the Group by species checkbox.
+                return Grouped ? HarvestMode.Species : HarvestMode.Individual;
+            }
+        }
+        [DataMember(IsRequired=true)] public string[] Expanded=new string[0];
     }
 
     public sealed class Store : IDisposable
@@ -82,6 +104,7 @@ namespace Orchard
                    String.IsNullOrWhiteSpace(t.Species) || t.Species.Length>100 ||
                    t.Variety==null || t.Variety.Length>150 || t.Rootstock==null || t.Rootstock.Length>150 ||
                    t.Location==null || t.Location.Length>300 || t.Notes==null || t.Notes.Length>100000 ||
+                   (t.Ripening.HasValue && !t.Ripening.Value.IsValid) ||
                    !t.Date.IsValid || (t.Status!="Planted" && t.Status!="Planned") || t.Photos==null ||
                    t.Photos.Any(p=>p==null || !Regex.IsMatch(p,@"\A[a-f0-9]{64}\.(jpg|png|gif|bmp)\z")))
                     throw new InvalidDataException("The orchard contains an invalid tree or photo reference.");
@@ -127,6 +150,38 @@ namespace Orchard
             } catch(IOException) {} catch(UnauthorizedAccessException) {}
             finally { Cleanup(temp); }
         }
+        // This preference belongs to the local view, not the orchard or its backups.
+        string HarvestViewPath { get { return Path.Combine(root,"harvest-view.json"); } }
+
+        internal HarvestView LoadHarvestView()
+        {
+            try {
+                var file=new FileInfo(HarvestViewPath);
+                if(file.Exists && file.Length<=1024*1024) using(var stream=file.OpenRead()) {
+                    var view=(HarvestView)new DataContractJsonSerializer(typeof(HarvestView)).ReadObject(stream);
+                    if(view!=null && view.Expanded!=null && view.Expanded.All(s=>!String.IsNullOrWhiteSpace(s)))
+                        return view;
+                }
+            } catch(IOException) {} catch(UnauthorizedAccessException) {}
+            catch(SerializationException) {} catch(System.Xml.XmlException) {}
+            return new HarvestView();
+        }
+
+        internal void SaveHarvestView(HarvestMode mode,IEnumerable<string> expanded,int? pinnedDay)
+        {
+            string temp=Path.Combine(root,Guid.NewGuid().ToString("N")+".tmp");
+            try {
+                var view=new HarvestView{
+                    Mode=mode.ToString(),Grouped=mode==HarvestMode.Species,PinnedDay=pinnedDay,
+                    Expanded=expanded.OrderBy(s=>s,StringComparer.OrdinalIgnoreCase).ToArray()
+                };
+                using(var stream=File.Create(temp))
+                    new DataContractJsonSerializer(typeof(HarvestView)).WriteObject(stream,view);
+                Replace(temp,HarvestViewPath);
+            } catch(IOException) {} catch(UnauthorizedAccessException) {}
+            finally { Cleanup(temp); }
+        }
+
         public void Save(List<Tree> next)
         {
             if(NeedsRecovery) throw new InvalidDataException("Restore a valid backup before saving changes.");

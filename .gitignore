@@ -24,10 +24,12 @@
 !/docs/screenshots/tree-details.png
 !/docs/screenshots/add-tree.png
 !/docs/screenshots/orchard-map.png
+!/docs/screenshots/harvest-overview.png
 !/src/
 /src/*
 !/src/App.cs
 !/src/PlantingDate.cs
+!/src/Harvest.cs
 !/src/Art.cs
 !/src/Catalog.cs
 !/src/Map.cs

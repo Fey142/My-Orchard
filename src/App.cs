@@ -12,8 +12,8 @@ using System.Windows.Media;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("My Orchard")]
-[assembly: AssemblyVersion("0.2.2.0")]
-[assembly: AssemblyInformationalVersion("0.2.2")]
+[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyInformationalVersion("0.3.0")]
 
 namespace Orchard
 {
@@ -72,6 +72,7 @@ namespace Orchard
             UI<Image>("Logo").Source=Art.Logo;
             SetupCatalog();
             SetupPlantingDate();
+            SetupHarvest();
             UI<Border>("Banner").SizeChanged+=(s,e)=>PaintHeader();
             Input("RootInput").TextChanged+=(s,e)=>automaticSeedlingRootstock=false;
             Input("VarietyInput").TextChanged+=(s,e)=>{ UpdateSeedlingRootstock(); UpdateDraftDetails(); };
@@ -122,6 +123,10 @@ namespace Orchard
             win.Closing+=(s,e)=>{ if(busy || (editing && !MayDiscard())) e.Cancel=true; };
             win.PreviewKeyDown+=(s,e)=>{
                 if(busy) return;
+                if(UI<Grid>("RipeningPanel").IsVisible) {
+                    if(e.Key==Key.Escape) { CloseRipening(false); e.Handled=true; }
+                    return;
+                }
                 if(UI<Grid>("DatePickerPanel").IsVisible) {
                     if(e.Key==Key.Escape) { CloseDate(false); e.Handled=true; }
                     return;
@@ -146,7 +151,7 @@ namespace Orchard
                     else return;
                     e.Handled=true;
                 } else if(e.Key==Key.Escape) {
-                    if(editing) Cancel(); else if(UI<Border>("MapPage").IsVisible) SelectMap(false); else Input("Search").Clear();
+                    if(editing) Cancel(); else if(OnHarvest || UI<Border>("MapPage").IsVisible) SelectMap(false); else Input("Search").Clear();
                     e.Handled=true;
                 }
             };
@@ -156,6 +161,12 @@ namespace Orchard
         void Resize()
         {
             double w=Math.Max(830,win.ActualWidth);
+            var tabs=UI<Border>("Tabs");
+            bool narrow=w<1050;
+            Grid.SetRow(tabs,narrow?1:0);
+            Grid.SetColumn(tabs,narrow?0:1);
+            Grid.SetColumnSpan(tabs,narrow?3:1);
+            tabs.Margin=new Thickness(0,0,0,narrow?10:0);
             UI<Border>("Header").Padding=new Thickness(w<900?10:30,0,w<900?10:30,0);
             double available=w-Math.Min(382,(w-72)*.31)-72;
             UI<Border>("Banner").Height=Math.Max(158,Math.Min(315,available*.293));
@@ -351,6 +362,10 @@ namespace Orchard
             Show("Reader",!edit); Show("Editor",edit);
             UI<Border>("Sidebar").IsEnabled=Btn("Backups").IsEnabled=Btn("New").IsEnabled=!edit;
             Text("Foot").Text=edit?"Editing tree":"Saved on this device";
+            if(!edit && returnToHarvest) {
+                returnToHarvest=false;
+                ShowHarvest(original.Id);
+            }
         }
         void UpdateSeedlingRootstock()
         {
@@ -377,6 +392,7 @@ namespace Orchard
         }
         void Edit(Tree source)
         {
+            returnToHarvest=OnHarvest;
             Mode(true);
             original=source??new Tree();
             draftPoint=TreePoint(original);
@@ -393,6 +409,7 @@ namespace Orchard
                 automaticSeedlingRootstock=original.AutomaticSeedlingRootstock && Input("RootInput").Text==SuggestBox.ChanceSeedling;
             } finally { loadingPlant=false; }
             SetDraftDate(original.Date);
+            SetRipening(original.Ripening);
             Input("PlaceInput").Text=original.Location;
             Input("NotesInput").Text=original.Notes;
             SetStatus(original.Status);
@@ -407,20 +424,23 @@ namespace Orchard
         {
             string fruit=Input("SpeciesInput").Text.Trim();
             bool showRootstock=catalog.ShowsRootstock(fruit);
+            // Editing a period must not reproject an unchanged geographic location.
+            bool useGrid=draftPoint.HasValue && draftPoint.Value.Grid.HasValue &&
+                !(original.Latitude==draftPoint.Value.Geo.Y && original.Longitude==draftPoint.Value.Geo.X);
             return new Tree { Id=original.Id,Species=fruit, Variety=Input("VarietyInput").Text.Trim(),
                 Rootstock=showRootstock?Input("RootInput").Text.Trim():"",
                 AutomaticSeedlingRootstock=showRootstock && automaticSeedlingRootstock,
-                Date=draftDate,Location=Input("PlaceInput").Text.Trim(),
-                E=draftPoint.HasValue && draftPoint.Value.Grid.HasValue?(double?)draftPoint.Value.Grid.Value.X:null,
-                N=draftPoint.HasValue && draftPoint.Value.Grid.HasValue?(double?)draftPoint.Value.Grid.Value.Y:null,
-                Latitude=draftPoint.HasValue && !draftPoint.Value.Grid.HasValue?(double?)draftPoint.Value.Geo.Y:null,
-                Longitude=draftPoint.HasValue && !draftPoint.Value.Grid.HasValue?(double?)draftPoint.Value.Geo.X:null,
+                Date=draftDate,Ripening=draftRipening,Location=Input("PlaceInput").Text.Trim(),
+                E=useGrid?(double?)draftPoint.Value.Grid.Value.X:null,
+                N=useGrid?(double?)draftPoint.Value.Grid.Value.Y:null,
+                Latitude=draftPoint.HasValue && !useGrid?(double?)draftPoint.Value.Geo.Y:null,
+                Longitude=draftPoint.HasValue && !useGrid?(double?)draftPoint.Value.Geo.X:null,
                 Notes=Input("NotesInput").Text.Trim(),Status=draftStatus };
         }
         bool MayDiscard()
         {
             Tree t=Draft();
-            if(t.Species==original.Species && t.Variety==original.Variety && t.Date.Equals(original.Date) &&
+            if(t.Species==original.Species && t.Variety==original.Variety && t.Date.Equals(original.Date) && Nullable.Equals(t.Ripening,original.Ripening) &&
                 (!catalog.ShowsRootstock(t.Species) || (t.Rootstock==original.Rootstock &&
                     t.AutomaticSeedlingRootstock==original.AutomaticSeedlingRootstock)) &&
                 t.Location==original.Location && t.E==original.E && t.N==original.N &&
@@ -454,7 +474,8 @@ namespace Orchard
             try {
                 await Task.Run(()=>db.Upsert(t,paths));
                 Mode(false);
-                Refresh(t.Id,(filter!="All" && filter!=t.Status) || !catalog.Filter(t.Species,Input("SpeciesFilter").Text.Trim()) || !catalog.Matches(t,Input("Search").Text));
+                if(OnHarvest) Refresh(current==null?null:current.Id);
+                else Refresh(t.Id,(filter!="All" && filter!=t.Status) || !catalog.Filter(t.Species,Input("SpeciesFilter").Text.Trim()) || !catalog.Matches(t,Input("Search").Text));
             } catch(Exception e) { Message("Could not save this tree.\n\n"+e.Message,true); }
             finally { Busy(false); }
         }

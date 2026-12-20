@@ -136,6 +136,8 @@ namespace Orchard
                 online=false;
                 markers.Children.Clear();
             }
+            Show("HarvestPage",false);
+            Btn("HarvestTab").Tag=null;
             Show("TreePage",!active);
             Show("MapPage",active);
             Btn("MapTab").Tag=active?"active":null;

@@ -113,6 +113,240 @@ namespace Orchard
                 Check(new App(reopened).UI<ComboBox>("PlantSort").SelectedIndex==0,"invalid saved sort falls back to A-Z");
             }
         }
+        static void CheckHarvestGroups(App ui)
+        {
+            var list=ui.UI<StackPanel>("HarvestRows");
+            var missing=ui.UI<StackPanel>("UndatedRows");
+            var original=ui.db.Trees.ToArray();
+            ui.ChangeHarvestMode(HarvestMode.Species);
+            var toggles=list.Children.OfType<System.Windows.Controls.Primitives.ToggleButton>().ToArray();
+            var groups=toggles.Select(b=>(HarvestGroup)b.Tag).ToArray();
+            Check(groups.Select(g=>g.Species).SequenceEqual(new[]{"Plum","Medlar","Apple","Pear","Mulberry"}) &&
+                toggles.All(b=>b.IsChecked==false),"species summaries sorted chronologically, initially collapsed");
+            var apple=groups[2];
+            Check(apple.CountLabel=="2 varieties" && apple.Range.ToString()=="13–26 Jul" && apple.Active.Count(day=>day)==14 &&
+                apple.Overlap.Count(d=>d)==7 && apple.Hint(apple.Range.Start).Contains("Gala") && apple.Hint(apple.Range.Start).Contains("Alba"),
+                "overlapping periods count once and the tooltip names both varieties");
+            toggles[2].IsChecked=true;
+            toggles[3].IsChecked=true;
+            var children=list.Children.OfType<StackPanel>().ToArray();
+            Check(children[2].Children.Cast<Grid>().Select(r=>((Tree)r.Tag).Variety).SequenceEqual(new[]{"Alba","Gala"}),
+                "expanded group keeps its plant order");
+            toggles[2].IsChecked=false;
+            Check(children[2].Visibility==Visibility.Collapsed && children[3].Visibility==Visibility.Visible,
+                "species can be collapsed independently");
+            ui.ChangeHarvestMode(HarvestMode.Everything);
+            var band=ui.UI<StackPanel>("SummaryTimeline").Children.OfType<HarvestTimeline>().Last();
+            band.InspectDay(RipeningPeriod.Index(7,13),true);
+            Check(list.Children.Count==0 && ui.Text("SummaryCounts").Text=="6 plants · 5 species" &&
+                ui.Text("SummaryDate").Text=="13 Jul" && ui.UI<WrapPanel>("SummaryPlants").Children.Count>=2,
+                "combined harvest shows all dated plants in a single timeline");
+            band.InspectDay(RipeningPeriod.Index(4,1),false);
+            Check(ui.UI<WrapPanel>("SummaryPlants").Children.OfType<TextBlock>().Single().Text=="No plants ripening",
+                "a gap in the combined harvest has no plants");
+            ui.ChangeHarvestMode(HarvestMode.Individual);
+            Check(ui.db.Trees.SequenceEqual(original) && list.Children.Count==7 && missing.Children.Count==0,
+                "ungrouping restores the list without changing the plants");
+
+            var fall=new HarvestGroup(ui.catalog,"Apple",new[]{
+                new Tree{Variety="Zlati delišes",Ripening=new RipeningPeriod{StartMonth=9,StartDay=1,EndMonth=9,EndDay=14}},
+                new Tree{Variety="Rdeči delišes",Ripening=RipeningPeriod.Week(9,23)},
+                new Tree{Variety="Ontario",Ripening=new RipeningPeriod{StartMonth=10,StartDay=14,EndMonth=10,EndDay=28}}});
+            Check(fall.Range.ToString()=="1 Sep – 28 Oct" && fall.Range.Length==58 && fall.Active.Count(d=>d)==36 &&
+                !fall.Active[RipeningPeriod.Index(9,15)] && !fall.Active[RipeningPeriod.Index(10,13)] &&
+                fall.Hint(RipeningPeriod.Index(10,13))=="" && fall.Hint(RipeningPeriod.Index(10,14)).Contains("Ontario"),
+                "empty gaps have no tooltip while the date column keeps the full range");
+            var repeated=new HarvestGroup(ui.catalog,"Apple",new[]{
+                new Tree{Species="Apple",Variety="Cigančica",Ripening=RipeningPeriod.Week(7,1)},
+                new Tree{Species="Apple",Variety="Rdeči jesenski kalvil",Ripening=RipeningPeriod.Week(7,1)},
+                new Tree{Species="Apple",Variety="cigančica",Ripening=RipeningPeriod.Week(7,1)},
+                new Tree{Species="Apple",Ripening=RipeningPeriod.Week(7,1)}});
+            Check(!repeated.Overlap.Any(v=>v),"aliases, repeated varieties and unknown plants do not imply overlap");
+            var mixed=new HarvestGroup(ui.catalog,"All plants",new[]{
+                new Tree{Species="Apple",Variety="Same name",Ripening=RipeningPeriod.Week(9,1)},
+                new Tree{Species="Pear",Variety="Same name",Ripening=RipeningPeriod.Week(9,4)}});
+            Check(mixed.Overlap.Count(v=>v)==4 && mixed.Active.Count(v=>v)==10,
+                "same custom variety name on different species counts as distinct");
+            var crossing=new HarvestGroup(ui.catalog,"Apple",new[]{
+                new Tree{Species="Apple",Variety="A",Ripening=RipeningPeriod.Week(12,28)},
+                new Tree{Species="Apple",Variety="B",Ripening=RipeningPeriod.Week(12,31)},
+                new Tree{Species="Apple",Variety="C",Ripening=RipeningPeriod.Week(1,2)}});
+            Check(crossing.Overlap.Count(v=>v)==7 && crossing.Overlap[365] && crossing.Overlap[0] &&
+                !crossing.Overlap[6] && !crossing.Overlap[364],"two and three varieties overlap only on their common days across New Year");
+            var winter=new HarvestGroup(ui.catalog,"Apple",new[]{
+                new Tree{Ripening=RipeningPeriod.Week(12,29)},new Tree{Ripening=RipeningPeriod.Week(1,9)}});
+            Check(winter.Range.ToString()=="29 Dec – 15 Jan" && winter.Range.Length==18 && winter.Active.Count(d=>d)==14 &&
+                !winter.Active[4] && winter.Active[0] && winter.Active[365],"winter summary wraps across New Year without spanning summer");
+        }
+
+        static void CheckHarvestView(string root,bool create)
+        {
+            using(var legacy=new Store(Path.Combine(root,"legacy-view"))) {
+                File.WriteAllText(Path.Combine(root,"legacy-view","harvest-view.json"),"{\"Grouped\":true,\"Expanded\":[\"id:apple\"]}");
+                var old=legacy.LoadHarvestView();
+                Check(old.SelectedMode==HarvestMode.Species && old.Expanded.Single()=="id:apple","legacy species preferences load");
+            }
+            foreach(HarvestMode mode in Enum.GetValues(typeof(HarvestMode))) {
+                string folder=Path.Combine(root,"harvest-view-"+mode);
+                using(var store=new Store(folder)) {
+                    if(create) {
+                        foreach(string species in new[]{"Apple","Pear","Plum"})
+                            store.Upsert(new Tree{Species=species,Ripening=RipeningPeriod.Week(7,1)},new string[0]);
+                    }
+                    var before=File.ReadAllBytes(Path.Combine(folder,"orchard.json"));
+                    var ui=new App(store);
+                    ui.ShowHarvest();
+                    if(create) Check(ui.harvestMode==HarvestMode.Individual,"first harvest visit defaults to chronological order");
+                    else Check(ui.harvestMode==mode && ui.pinnedDay==0,"harvest mode and pinned day after restart: "+mode);
+                    ui.ChangeHarvestMode(HarvestMode.Species);
+                    var headers=ui.UI<Panel>("HarvestRows").Children.OfType<System.Windows.Controls.Primitives.ToggleButton>().ToArray();
+                    if(create) {
+                        headers[0].IsChecked=true;
+                        headers[1].IsChecked=true;
+                        headers[2].IsChecked=true;
+                        headers[1].IsChecked=false;
+                        ui.ChangeHarvestMode(HarvestMode.Everything);
+                        var timeline=ui.UI<StackPanel>("SummaryTimeline").Children.OfType<HarvestTimeline>().Last();
+                        timeline.InspectDay(0,true);
+                        timeline.InspectDay(182,false);
+                        ui.ChangeHarvestMode(mode);
+                    } else {
+                        Check(headers.Length==3 && headers[0].IsChecked==true && headers[1].IsChecked==false &&
+                            headers[2].IsChecked==true,"individual expanded and collapsed species survive restart: "+mode);
+                    }
+                    Check(File.ReadAllBytes(Path.Combine(folder,"orchard.json")).SequenceEqual(before),
+                        "harvest view changes leave plant records intact");
+                }
+            }
+        }
+
+        static void CheckHarvest(string root,bool create)
+        {
+            string folder=Path.Combine(root,"harvest");
+            using(var store=new Store(folder)) {
+                var ui=new App(store);
+                Action<Button> press=b=>b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Action<string> click=name=>press(ui.Btn(name));
+                Action<string,int> pick=(grid,index)=>press((Button)ui.UI<Panel>(grid).Children[index-1]);
+                Action save=()=>{ store.Upsert(ui.Draft(),ui.paths); ui.Mode(false); };
+                Func<string,Grid[]> rows=name=>ui.UI<Panel>(name).Children.Cast<Grid>().Where(r=>r.Tag is Tree).ToArray();
+                Action<Grid> edit=row=>press(row.Children.OfType<Button>().Single());
+                if(create) {
+                    for(int i=0;i<366;i++) {
+                        var date=new DateTime(2000,1,1).AddDays(i);
+                        var week=RipeningPeriod.Week(date.Month,date.Day);
+                        if(week.Length!=7 || week.Start!=i || week.End!=(i+6)%366 || !week.IsValid)
+                            throw new Exception("Invalid week for "+date);
+                    }
+                    Check(!new RipeningPeriod{StartMonth=2,StartDay=30,EndMonth=3,EndDay=8}.IsValid,
+                        "all annual week starts and invalid February date");
+                    ui.Edit(null);
+                    ui.Input("SpeciesInput").Text="Apple";
+                    ui.Input("VarietyInput").Text="Gala";
+                    ui.SetDraftDate(new PlantingDate{Year="2020",Month=11});
+                    click("PickRipening");
+                    pick("RipenMonths",7);
+                    pick("FirstDays",13);
+                    Check(ui.pendingRipening.ToString()=="13–19 Jul" && ui.Draft().Ripening==null,"seven inclusive days in the picker only");
+                    pick("FirstDays",26);
+                    Check(ui.pendingRipening.Value.Length==14 && ui.Text("RipenLength").Text=="14 days","extend period to 26 July");
+                    click("RipenConfirm");
+                    Check(ui.Draft().Date.ToString()=="Nov 2020" && ui.Draft().Ripening.ToString()=="13–26 Jul","planting date stays independent");
+                    save();
+                    foreach(var plant in new[]{
+                        new Tree{Species="Pear",Variety="Conference",Ripening=RipeningPeriod.Week(7,13)},
+                        new Tree{Species="Apple",Variety="Alba",Ripening=RipeningPeriod.Week(7,13)},
+                        new Tree{Species="Plum",Variety="Winter",Ripening=RipeningPeriod.Week(1,2)},
+                        new Tree{Species="Mulberry",Status="Planned",Latitude=46.02,Longitude=14.52},new Tree{Species="Medlar"}})
+                        store.Upsert(plant,new string[0]);
+                    ui.Input("Search").Text="Gala";
+                    click("HarvestTab");
+                    Check(rows("HarvestRows").Select(r=>((Tree)r.Tag).Variety).SequenceEqual(new[]{"Winter","Alba","Gala","Conference"}) &&
+                        rows("UndatedRows").Length==2,"overview sorts ties by species and variety and ignores plant filters");
+                    edit(rows("UndatedRows")[1]);
+                    Check(ui.original.Species=="Mulberry" && !ui.Draft().Ripening.HasValue,"edit correct planned plant without a date");
+                    click("PickRipening");
+                    pick("RipenMonths",12);
+                    pick("FirstDays",29);
+                    Check(ui.pendingRipening.ToString()=="29 Dec – 4 Jan","seven days across New Year");
+                    pick("SecondDays",12);
+                    click("RipenConfirm");
+                    save();
+                    Check(ui.OnHarvest && rows("HarvestRows").Length==5 && rows("UndatedRows").Length==1,"saved range moves into overview");
+                    edit(rows("UndatedRows")[0]);
+                    click("PickRipening");
+                    pick("RipenMonths",4);
+                    pick("FirstDays",29);
+                    click("RipenConfirm");
+                    Check(ui.Draft().Ripening.ToString()=="29 Apr – 5 May","month boundary");
+                    save();
+                    store.Export(Path.Combine(root,"harvest.zip"));
+                    return;
+                }
+                click("HarvestTab");
+                ui.mapPath=TestMap(root);
+                click("MapTab");
+                Check(!ui.OnHarvest && ui.mapImage.Source!=null && ui.Btn("MapTab").Tag as string=="active","Harvest to Orchard Map");
+                click("HarvestTab");
+                Check(ui.OnHarvest && ui.UI<Border>("MapPage").Visibility==Visibility.Collapsed && !ui.online,"Orchard Map to Harvest");
+                var dated=rows("HarvestRows");
+                Check(dated.Length==6 && !rows("UndatedRows").Any(),"every saved plant present on restart");
+                var last=dated.Last();
+                var period=((Tree)last.Tag).Ripening.Value;
+                Check(((Tree)last.Tag).Latitude==46.02 && ((Tree)last.Tag).Longitude==14.52 && !((Tree)last.Tag).E.HasValue,
+                    "editing ripening preserves original coordinates");
+                Check(period.ToString()=="29 Dec – 12 Jan" && period.Length==15 && period.Contains(0) && !period.Contains(12),
+                    "extended New Year period after restart");
+                var winter=last.Children.OfType<HarvestTimeline>().Single();
+                var july=dated[3].Children.OfType<HarvestTimeline>().Single();
+                foreach(int width in new[]{300,976}) {
+                    foreach(var timeline in new[]{winter,july}) {
+                        timeline.Measure(new Size(width,42));
+                        timeline.Arrange(new Rect(0,0,width,42));
+                        timeline.UpdateLayout();
+                    }
+                    Func<HarvestTimeline,int,bool> hit=(timeline,index)=>
+                        VisualTreeHelper.HitTest(timeline,new Point((index+.5)*width/366,21))!=null;
+                    Check(Enumerable.Range(0,366).All(i=>hit(winter,i)==(i<12 || i>=363)) &&
+                        Enumerable.Range(0,366).All(i=>hit(july,i)==(i>=194 && i<208)),
+                        "weekly grid keeps exact day hit targets across New Year and July at width "+width);
+                    Check(VisualTreeHelper.HitTest(july,new Point(200.5*width/366,4))==null,
+                        "no tooltip above the green band at width "+width);
+                }
+                Check((string)winter.ToolTip=="29 Dec – 12 Jan · 15 days" && (string)july.ToolTip=="13 Jul – 26 Jul · 14 days",
+                    "harvest tooltips show both dates and inclusive duration");
+                CheckHarvestGroups(ui);
+                edit(rows("HarvestRows")[3]);
+                click("PickRipening");
+                Check(ui.pendingRipening.ToString()=="13–26 Jul" && ui.draftDate.ToString()=="Nov 2020","reopen extended range without altering planting month");
+                pick("FirstDays",31);
+                click("RipenCancel");
+                Check(ui.Draft().Ripening.ToString()=="13–26 Jul","cancel preserves saved range");
+                click("PickLocation");
+                click("CancelPick");
+                Check(ui.editing && !ui.picking && ui.Draft().Ripening.ToString()=="13–26 Jul" &&
+                    ui.Draft().Date.ToString()=="Nov 2020","map cancel preserves both dates in Harvest edit");
+                click("PickRipening");
+                click("RipenClear");
+                save();
+                ui.ChangeHarvestMode(HarvestMode.Species);
+                var remaining=ui.UI<Panel>("HarvestRows").Children.OfType<System.Windows.Controls.Primitives.ToggleButton>()
+                    .Select(b=>(HarvestGroup)b.Tag).Single(g=>g.Species=="Apple");
+                Check(remaining.Range.ToString()=="13–19 Jul" && remaining.Plants.Length==1 && rows("UndatedRows").Length==1,
+                    "undated plant excluded from its species range");
+                ui.ChangeHarvestMode(HarvestMode.Individual);
+                Check(ui.OnHarvest && rows("HarvestRows").Length==5 && ((Tree)rows("UndatedRows").Single().Tag).Variety=="Gala",
+                    "clear moves plant back to missing dates");
+                click("TreesTab");
+                Check(!ui.OnHarvest && ui.list.Items.Count==6,"Plants tab remains available");
+            }
+            if(!create) using(var reopened=new Store(folder)) {
+                Check(!reopened.Trees.Single(t=>t.Variety=="Gala").Ripening.HasValue,"cleared range stays empty on disk");
+                reopened.Restore(Path.Combine(root,"harvest.zip"));
+                Check(reopened.Trees.Single(t=>t.Variety=="Gala").Ripening.ToString()=="13–26 Jul","backup restores full range");
+            }
+        }
+
         static void CheckPlantingDates(string root,bool create)
         {
             string folder=Path.Combine(root,"planting-dates");
@@ -446,6 +680,8 @@ namespace Orchard
                     CheckRootstock(ui,root);
                     CheckChanceSeedling(root,args[0]=="create");
                     CheckPlantingDates(root,args[0]=="create");
+                    CheckHarvest(root,args[0]=="create");
+                    CheckHarvestView(root,args[0]=="create");
                     CheckPlantSort(root);
                     var types=catalog.Search("","S","");
                     Check(types.All(x=>!String.IsNullOrWhiteSpace(x.ScientificName)) &&

@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0](https://github.com/Fey142/My-Orchard/releases/tag/0.3.0)
+
+### Harvest Overview
+
+- Set an optional **Ripening period** in **Add plant** or **Edit plant**. Choose a start day to highlight seven consecutive days, extend the end date or clear the period. Ranges can cross months and New Year. The app stores the day and month separately from **Planting Date**.
+- **Individual plants** lists plants in ripening order with the full date range, species, variety and location. Weekly divisions and hover details help you read the annual timeline.
+- **Group by species** lets you expand and collapse each species. **Group everything** combines the whole orchard in one row. Green marks recorded periods, dark green shows overlapping varieties and gaps stay empty.
+- Move the pointer across the combined timeline to see which plants ripen on a given day. Click to pin the date or use the left and right arrow keys. The app remembers the view, expanded species and pinned day after a restart.
+- Edit plants directly from the overview. Saving refreshes the calendar and the **No ripening date** list. Existing records from 0.2.2 appear there until you enter a period.
+
+### Layout and data preservation
+
+- The navigation tabs move to a second row in narrow windows.
+- Editing a plant preserves its original latitude and longitude when the map position has not changed. Orchard backups include the new ripening periods.
+
 ## [0.2.2](https://github.com/Fey142/My-Orchard/releases/tag/0.2.2)
 
 ### Plant records

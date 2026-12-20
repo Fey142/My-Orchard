@@ -48,6 +48,35 @@
   <SolidColorBrush x:Key="Green" Color="#21563E"/>
   <SolidColorBrush x:Key="Muted" Color="#637269"/>
   <SolidColorBrush x:Key="Line" Color="#DFE5DC"/>
+  <SolidColorBrush x:Key="HarvestOverlap" Color="#103C2C"/>
+  <SolidColorBrush x:Key="HarvestActive" Color="#347650"/>
+  <Style TargetType="ToggleButton" x:Key="HarvestGroupButton">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ToggleButton">
+      <Border x:Name="GroupBox" Background="#F7FAF4">
+       <ContentPresenter HorizontalAlignment="Stretch"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="GroupBox" Property="Background" Value="#EDF4E9"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="GroupBox" Property="Background" Value="#E2EEDD"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="Path" x:Key="HarvestChevron">
+   <Setter Property="Data" Value="M2,1 L7,6 L2,11"/>
+   <Setter Property="Stroke" Value="{StaticResource Green}"/>
+   <Setter Property="StrokeThickness" Value="1.7"/>
+   <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Value="True">
+     <Setter Property="RenderTransform"><Setter.Value><RotateTransform Angle="90"/></Setter.Value></Setter>
+    </DataTrigger>
+   </Style.Triggers>
+  </Style>
   <Style TargetType="Button">
    <Setter Property="Background" Value="White"/>
    <Setter Property="BorderBrush" Value="#D6DFD6"/>
@@ -109,6 +138,26 @@
   <Style x:Key="Label" TargetType="TextBlock"><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,6"/><Setter Property="Foreground" Value="#43594A"/></Style>
   <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="{StaticResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="16"/></Style>
   <Style x:Key="Rule" TargetType="Border"><Setter Property="Height" Value="1"/><Setter Property="Background" Value="{StaticResource Line}"/></Style>
+  <Style x:Key="CalendarField" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Height" Value="40"/>
+   <Setter Property="BorderBrush" Value="#D4DCD2"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="DateBox" CornerRadius="8" Padding="11,0" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
+       <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Glyph}" Margin="5,0,0,0" Text="&#xE787;"/>
+        <ContentPresenter VerticalAlignment="Center" TextElement.FontWeight="Normal" TextElement.Foreground="#1D382C"/>
+       </DockPanel>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="DateBox" Property="BorderBrush" Value="#79A783"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="DateBox" Property="BorderBrush" Value="#357C53"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <Style x:Key="DateCell" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
    <Setter Property="Padding" Value="0"/>
    <Setter Property="Margin" Value="2"/>
@@ -132,11 +181,16 @@
  </Window.Resources>
  <Grid>
   <Grid x:Name="Workspace">
-   <Grid.RowDefinitions><RowDefinition Height="78"/><RowDefinition/></Grid.RowDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
    <Border x:Name="Header" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Line}" Background="#FFFEFA" Padding="30,0">
-    <DockPanel>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <Grid.RowDefinitions><RowDefinition Height="78"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
      <Image x:Name="Logo" Width="43" Height="43" Margin="0,0,13,0"/>
      <TextBlock Text="My Orchard" VerticalAlignment="Center" FontFamily="Georgia" FontSize="27" FontWeight="Bold" Foreground="#214B38"/>
+     </StackPanel>
+     <DockPanel Grid.Column="2" LastChildFill="False">
      <Button x:Name="New" DockPanel.Dock="Right" Style="{StaticResource Primary}" VerticalAlignment="Center" Margin="12,0,0,0" Height="41" Padding="19,7">
       <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE710;"/> <TextBlock Text="Add plant"/></StackPanel>
      </Button>
@@ -146,14 +200,73 @@
      <Button x:Name="References" DockPanel.Dock="Right" VerticalAlignment="Center" Height="41" Margin="0,0,12,0">
       <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE736;"/><TextBlock Text="References"/></StackPanel>
      </Button>
-     <Border x:Name="Tabs" Background="#F1F4EE" CornerRadius="10" Padding="2" VerticalAlignment="Center" HorizontalAlignment="Center">
+     </DockPanel>
+     <Border x:Name="Tabs" Grid.Column="1" Background="#F1F4EE" CornerRadius="10" Padding="2" VerticalAlignment="Center" HorizontalAlignment="Center">
       <StackPanel Orientation="Horizontal">
        <Button x:Name="TreesTab" Style="{StaticResource Chip}" Tag="active" Content="Plants"/>
        <Button x:Name="MapTab" Style="{StaticResource Chip}" Content="Orchard Map"/>
+       <Button x:Name="HarvestTab" Style="{StaticResource Chip}" Content="Harvest Overview"/>
       </StackPanel>
      </Border>
-    </DockPanel>
+    </Grid>
    </Border>
+   <ScrollViewer x:Name="HarvestPage" Grid.Row="1" Visibility="Collapsed" Margin="24,18,12,16"
+                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="2,0,12,10">
+     <DockPanel Margin="1,0,0,15">
+      <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="14" Background="#E2EEDD" Padding="13,5">
+       <TextBlock x:Name="HarvestCount" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Green}"/>
+      </Border>
+      <TextBlock Text="Harvest Overview" FontFamily="Georgia" FontSize="26" Foreground="{StaticResource Green}"/>
+     </DockPanel>
+     <DockPanel Margin="2,0,2,12">
+      <StackPanel x:Name="HarvestLegend" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
+       <Border Background="{StaticResource HarvestActive}" Width="20" Height="10" CornerRadius="3"/>
+       <TextBlock Text="Ripening" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}" Margin="6,0,18,0"/>
+       <Border Background="{StaticResource HarvestOverlap}" Width="20" Height="10" CornerRadius="3"/>
+       <TextBlock Text="Overlapping varieties" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}" Margin="6,0,0,0"/>
+      </StackPanel>
+      <Border CornerRadius="10" Background="#E8EEE3" HorizontalAlignment="Left" Padding="2">
+       <StackPanel Orientation="Horizontal">
+        <Button x:Name="IndividualHarvest" Style="{StaticResource Chip}" Content="Individual plants"/>
+        <Button x:Name="GroupHarvest" Style="{StaticResource Chip}" Content="Group by species"/>
+        <Button x:Name="AllHarvest" Style="{StaticResource Chip}" Content="Group everything"/>
+       </StackPanel>
+      </Border>
+     </DockPanel>
+     <Border Style="{StaticResource Card}" Padding="8">
+      <StackPanel>
+       <StackPanel x:Name="HarvestSummary" Visibility="Collapsed">
+        <DockPanel Margin="6,4,6,12">
+         <TextBlock x:Name="SummaryRange" DockPanel.Dock="Right" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+         <TextBlock Text="All plants" Foreground="{StaticResource Green}" FontSize="16" FontWeight="SemiBold"/>
+         <TextBlock x:Name="SummaryCounts" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}"/>
+        </DockPanel>
+        <StackPanel x:Name="SummaryTimeline"/>
+        <Border Style="{StaticResource Rule}"/>
+        <DockPanel Margin="6,8,6,2">
+         <TextBlock x:Name="SummaryDate" MinWidth="62" Margin="0,6,0,0" FontWeight="SemiBold" Foreground="{StaticResource Green}"/>
+         <WrapPanel x:Name="SummaryPlants" MinHeight="32"/>
+        </DockPanel>
+       </StackPanel>
+       <StackPanel x:Name="HarvestRows"/>
+       <TextBlock x:Name="HarvestEmpty" Foreground="{StaticResource Muted}" Margin="12,26" HorizontalAlignment="Center"/>
+      </StackPanel>
+     </Border>
+     <StackPanel Orientation="Horizontal" Margin="2,23,0,11">
+      <TextBlock Text="No ripening date" Style="{StaticResource Heading}"/>
+      <Border Margin="11,0,0,0" Background="#E4EBDF" Padding="10,3" CornerRadius="12">
+       <TextBlock x:Name="UndatedCount" Foreground="{StaticResource Green}" FontWeight="SemiBold" FontSize="13"/>
+      </Border>
+     </StackPanel>
+     <Border Style="{StaticResource Card}" Padding="8">
+      <StackPanel>
+       <StackPanel x:Name="UndatedRows"/>
+       <TextBlock x:Name="UndatedEmpty" Text="No plants without a ripening period." Foreground="{StaticResource Muted}" Margin="12,14"/>
+      </StackPanel>
+     </Border>
+    </StackPanel>
+   </ScrollViewer>
    <Border x:Name="MapPage" Grid.Row="1" Visibility="Collapsed" Style="{StaticResource Card}" Margin="26,24,26,26" Padding="15">
     <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
@@ -393,22 +506,7 @@
           <StackPanel x:Name="RootstockSection" Grid.Row="2" Margin="0,13,0,0"><TextBlock Style="{StaticResource Label}" Text="Rootstock"/><TextBox x:Name="RootInput" MaxLength="150" Tag="e.g. M9" AutomationProperties.Name="Rootstock"/></StackPanel>
           <StackPanel x:Name="YearSection" Grid.Row="2" Grid.Column="2" Margin="0,13,0,0">
            <TextBlock Style="{StaticResource Label}" Text="Planting Date"/>
-           <Button x:Name="PickDate" Height="40" Background="White" BorderBrush="#D4DCD2" AutomationProperties.Name="Planting Date" ToolTip="Choose a year, month or exact date">
-            <Button.Template>
-             <ControlTemplate TargetType="Button">
-              <Border x:Name="DateBox" CornerRadius="8" Padding="11,0" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
-               <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Glyph}" Margin="5,0,0,0" Text="&#xE787;"/>
-                <ContentPresenter VerticalAlignment="Center" TextElement.FontWeight="Normal" TextElement.Foreground="#1D382C"/>
-               </DockPanel>
-              </Border>
-              <ControlTemplate.Triggers>
-               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="DateBox" Property="BorderBrush" Value="#79A783"/></Trigger>
-               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="DateBox" Property="BorderBrush" Value="#357C53"/></Trigger>
-              </ControlTemplate.Triggers>
-             </ControlTemplate>
-            </Button.Template>
-           </Button>
+           <Button x:Name="PickDate" Style="{StaticResource CalendarField}" AutomationProperties.Name="Planting Date" ToolTip="Choose a year, month or exact date"/>
           </StackPanel>
           <StackPanel Grid.Row="3" Margin="0,13,0,0">
            <TextBlock Style="{StaticResource Label}" Text="Location"/>
@@ -427,6 +525,8 @@
            </UniformGrid></Border>
           </StackPanel>
          </Grid>
+         <TextBlock Style="{StaticResource Label}" Text="Ripening period" Margin="0,13,0,6"/>
+         <Button x:Name="PickRipening" Style="{StaticResource CalendarField}" AutomationProperties.Name="Ripening period" ToolTip="Choose a start day and an optional later end day"/>
          <TextBlock Style="{StaticResource Label}" Text="Notes" Margin="0,13,0,6"/>
          <TextBox x:Name="NotesInput" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" MaxLength="100000" Height="87" VerticalScrollBarVisibility="Auto" Tag="Add observations, care notes or reminders..." AutomationProperties.Name="Notes"/>
          <TextBlock Style="{StaticResource Label}" Text="Photos" Margin="0,13,0,6"/>
@@ -510,6 +610,48 @@
      </Border>
     </StackPanel>
     </ScrollViewer>
+   </Border>
+  </Grid>
+  <Grid x:Name="RipeningPanel" Background="#650E2B1D" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+   <Border Style="{StaticResource Card}" Width="662" Padding="22,18" VerticalAlignment="Center">
+    <StackPanel>
+     <DockPanel>
+      <TextBlock x:Name="RipenLength" DockPanel.Dock="Right" Foreground="{StaticResource Green}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <TextBlock Text="Ripening period" FontFamily="Georgia" FontSize="25"/>
+     </DockPanel>
+     <TextBlock x:Name="RipenHint" Foreground="{StaticResource Muted}" Margin="0,6,0,12"/>
+     <Border Background="#EFF3EB" CornerRadius="10" Padding="2">
+      <UniformGrid Rows="1">
+       <Button x:Name="RipenStart" Style="{StaticResource Chip}"/>
+       <Button x:Name="RipenEnd" Style="{StaticResource Chip}"/>
+      </UniformGrid>
+     </Border>
+     <UniformGrid x:Name="RipenMonths" Columns="12" Rows="1" Margin="0,12,0,9"/>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Border Grid.Column="1" Background="{StaticResource Line}" Width="1" Margin="0,6"/>
+      <StackPanel>
+       <Grid>
+        <Button x:Name="RipenPrev" ToolTip="Previous month" AutomationProperties.Name="Previous month" Content="‹" FontSize="20" Padding="0" Width="34" MinHeight="30" HorizontalAlignment="Left"/>
+        <TextBlock x:Name="FirstMonth" Style="{StaticResource Heading}" FontSize="16" HorizontalAlignment="Center"/>
+       </Grid>
+       <UniformGrid x:Name="FirstDays" Columns="7" Rows="5" Margin="0,7,0,0"/>
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+       <Grid>
+        <Button x:Name="RipenNext" ToolTip="Next month" AutomationProperties.Name="Next month" Content="›" FontSize="20" Padding="0" Width="34" MinHeight="30" HorizontalAlignment="Right"/>
+        <TextBlock x:Name="SecondMonth" Style="{StaticResource Heading}" FontSize="16" HorizontalAlignment="Center"/>
+       </Grid>
+       <UniformGrid x:Name="SecondDays" Columns="7" Rows="5" Margin="0,7,0,0"/>
+      </StackPanel>
+     </Grid>
+     <Border Style="{StaticResource Rule}" Margin="0,13,0,12"/>
+     <DockPanel LastChildFill="False">
+      <Button x:Name="RipenClear" Content="Clear" BorderBrush="Transparent" Padding="8,4"/>
+      <Button x:Name="RipenConfirm" Content="Confirm" DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="9,0,0,0"/>
+      <Button x:Name="RipenCancel" Content="Cancel" DockPanel.Dock="Right"/>
+     </DockPanel>
+    </StackPanel>
    </Border>
   </Grid>
   <Grid x:Name="DatePickerPanel" Background="#650E2B1D" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
