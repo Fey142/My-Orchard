@@ -177,6 +177,11 @@ namespace Orchard
 
         void SetupSettings()
         {
+            Lang.Code=db.LoadLanguage();
+            ShowLanguage();
+            Click("English",()=>ChangeLanguage("en"));
+            Click("Slovenian",()=>ChangeLanguage("sl"));
+            Click("German",()=>ChangeLanguage("de"));
             var saved=db.LoadPalette();
             theme.Apply(saved);
             win.SourceInitialized+=(s,e)=>UpdateCaption();
@@ -189,7 +194,7 @@ namespace Orchard
                     theme.Apply(choice);
                     UpdateCaption();
                     PaintHeader();
-                    if(!db.SavePalette(choice)) Message("Could not save the color palette for the next launch.",true);
+                    if(!db.SavePalette(choice)) Message(Lang.T("Could not save the color palette for the next launch."),true);
                 };
             }
             Click("Settings",()=>{

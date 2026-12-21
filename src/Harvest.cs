@@ -33,11 +33,11 @@ namespace Orchard
             return new RipeningPeriod {StartMonth=month,StartDay=day,EndMonth=end.Month,EndDay=end.Day};
         }
         internal bool Contains(int index) { return (index-Start+Days)%Days<Length; }
-        internal string First { get { return StartDay+" "+PlantingDate.MonthName(StartMonth); } }
-        internal string Last { get { return EndDay+" "+PlantingDate.MonthName(EndMonth); } }
+        internal string First { get { return Lang.Day(StartDay)+PlantingDate.MonthName(StartMonth); } }
+        internal string Last { get { return Lang.Day(EndDay)+PlantingDate.MonthName(EndMonth); } }
         public override string ToString()
         {
-            return StartMonth==EndMonth && StartDay<=EndDay ? StartDay+"–"+Last : First+" – "+Last;
+            return StartMonth==EndMonth && StartDay<=EndDay ? StartDay+(Lang.Translated?".–":"–")+Last : First+" – "+Last;
         }
     }
 
@@ -92,7 +92,7 @@ namespace Orchard
                         Overlap[day]=true;
                 }
             }
-            CountLabel=Plants.Length+(varieties.Count==Plants.Length?(Plants.Length==1?" variety":" varieties"):(Plants.Length==1?" plant":" plants"));
+            CountLabel=varieties.Count==Plants.Length?Lang.Count(Plants.Length,"variety","varieties","sorta","sorti","sorte","sort"):Lang.Plants(Plants.Length);
             int first=Array.IndexOf(Active,true),last=Array.LastIndexOf(Active,true);
             // A December–January period covers both edges of the calendar.
             // Cut the annual cycle in the longest empty gap, not at New Year.
@@ -114,10 +114,10 @@ namespace Orchard
         {
             if(!Active[day]) return "";
             var date=new DateTime(2000,1,1).AddDays(day);
-            var text=Species+" · "+date.ToString("d MMM",CultureInfo.InvariantCulture)+
-                (Overlap[day]?" · Overlapping varieties":"");
+            var text=Species+" · "+Lang.Date(date)+
+                (Overlap[day]?Lang.T(" · Overlapping varieties"):"");
             return text+"\n"+String.Join("\n",Plants.Where(t=>t.Ripening.Value.Contains(day)).Select(t=>
-                (String.IsNullOrWhiteSpace(t.Variety)?t.Species:t.Variety)+" · "+t.Ripening.Value.ToString()));
+                (String.IsNullOrWhiteSpace(t.Variety)?Lang.Fruit(t.Species):Lang.Variety(t.Variety))+" · "+t.Ripening.Value.ToString()));
         }
     }
 
@@ -227,21 +227,21 @@ namespace Orchard
             calendarMonth=month;
             var range=pendingRipening.GetValueOrDefault();
             bool selected=pendingRipening.HasValue;
-            Btn("RipenStart").Content="Start    "+(selected?range.First:"—");
-            Btn("RipenEnd").Content="End    "+(selected?range.Last:"—");
+            Btn("RipenStart").Content=Lang.T("Start    ")+(selected?range.First:"—");
+            Btn("RipenEnd").Content=Lang.T("End    ")+(selected?range.Last:"—");
             Btn("RipenStart").Tag=choosingEnd?null:"active";
             Btn("RipenEnd").Tag=choosingEnd?"active":null;
             Btn("RipenEnd").IsEnabled=Btn("RipenClear").IsEnabled=selected;
             Btn("RipenConfirm").IsEnabled=selected && !RipeningTooLong;
-            Text("RipenLength").Text=selected?range.Length+" days"+(range.End<range.Start?"  ·  Next year":""):"";
+            Text("RipenLength").Text=selected?Lang.Days(range.Length)+(range.End<range.Start?Lang.T("  ·  Next year"):""):"";
             var hint=Text("RipenHint");
             hint.SetResourceReference(TextBlock.ForegroundProperty,RipeningTooLong?"Danger":choosingEnd && ripeningSwapped?"Green":"Muted");
             if(RipeningTooLong)
-                hint.Text="Maximum "+MaxRipeningDays+" days. Choose a closer end date or select Start to begin again.";
+                hint.Text=Lang.T("Maximum ")+MaxRipeningDays+Lang.T(" days. Choose a closer end date or select Start to begin again.");
             else if(!choosingEnd)
-                hint.Text="Choose the first day. The next six days will be included automatically.";
+                hint.Text=Lang.T("Choose the first day. The next six days will be included automatically.");
             else
-                hint.Text=ripeningSwapped?"Start and end dates swapped.":"Choose a later end date to extend the range, or select Start to begin again.";
+                hint.Text=ripeningSwapped?Lang.T("Start and end dates swapped."):Lang.T("Choose a later end date to extend the range, or select Start to begin again.");
             var months=UI<UniformGrid>("RipenMonths");
             for(int i=0;i<12;i++) ((Button)months.Children[i]).Tag=i+1==month?"active":null;
             DrawMonth("First",month==1?12:month-1);
@@ -251,14 +251,14 @@ namespace Orchard
 
         void DrawMonth(string key,int month)
         {
-            Text(key+"Month").Text=CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(month);
+            Text(key+"Month").Text=Lang.Culture.DateTimeFormat.GetMonthName(month);
             var grid=UI<UniformGrid>(key+"Days");
             grid.Children.Clear();
             for(int i=1;i<=RipeningPeriod.MonthLength(month);i++) {
                 int day=i;
                 int index=RipeningPeriod.Index(month,day);
                 var cell=DateButton(day.ToString(CultureInfo.InvariantCulture));
-                System.Windows.Automation.AutomationProperties.SetName(cell,day+" "+PlantingDate.MonthName(month));
+                System.Windows.Automation.AutomationProperties.SetName(cell,Lang.Day(day)+PlantingDate.MonthName(month));
                 if(pendingRipening.HasValue) {
                     var range=pendingRipening.Value;
                     if(index==range.Start || index==range.End) cell.Tag="active";
@@ -305,7 +305,7 @@ namespace Orchard
             UI<WrapPanel>("SummaryPlants").Children.Clear();
             if(!combined) dated.Children.Add(HarvestRow(null,true));
             if(combined) {
-                if(withDates.Count>0) RenderSummary(new HarvestGroup(catalog,"All plants",withDates));
+                if(withDates.Count>0) RenderSummary(new HarvestGroup(catalog,Lang.T("All plants"),withDates));
             } else if(grouped) {
                 var groups=withDates.GroupBy(t=>catalog.SpeciesSortName(t.Species),StringComparer.OrdinalIgnoreCase)
                     .Select(g=>new HarvestGroup(catalog,g.Key,g)).OrderBy(g=>g.Range.Start).ThenBy(g=>g.Species,names);
@@ -315,11 +315,11 @@ namespace Orchard
             }
             foreach(var tree in all.Where(t=>!t.Ripening.HasValue)) AddHarvestPlant(missing,tree,revealId);
             int count=withDates.Count;
-            Text("HarvestCount").Text=count+" of "+db.Trees.Count+" plants with a ripening period";
+            Text("HarvestCount").Text=Lang.Translated?Lang.T("With ripening period")+": "+count+Lang.T(" of ")+db.Trees.Count:count+" of "+db.Trees.Count+" plants with a ripening period";
             Text("UndatedCount").Text=missing.Children.Count.ToString(CultureInfo.InvariantCulture);
             Show("HarvestEmpty",count==0);
-            Text("HarvestEmpty").Text=db.Trees.Count==0?"Add a plant to start your harvest calendar.":
-                "Edit a plant below to add its ripening period.";
+            Text("HarvestEmpty").Text=db.Trees.Count==0?Lang.T("Add a plant to start your harvest calendar."):
+                Lang.T("Edit a plant below to add its ripening period.");
             Show("UndatedEmpty",missing.Children.Count==0);
             if(missing.Children.Count>0) missing.Children.Insert(0,HarvestRow(null,false));
         }
@@ -328,7 +328,7 @@ namespace Orchard
         {
             int species=group.Plants.Select(t=>catalog.HarvestSpeciesKey(t.Species)).Distinct(StringComparer.OrdinalIgnoreCase).Count();
             int count=group.Plants.Length;
-            Text("SummaryCounts").Text=count+(count==1?" plant":" plants")+" · "+species+" species";
+            Text("SummaryCounts").Text=Lang.Plants(count)+" · "+Lang.Count(species,"species","species","vrsta","vrsti","vrste","vrst");
             Text("SummaryRange").Text=group.Range.ToString();
             var timeline=UI<StackPanel>("SummaryTimeline");
             timeline.Children.Add(new HarvestTimeline(theme,null));
@@ -349,11 +349,11 @@ namespace Orchard
 
         void ShowRipeningPlants(HarvestGroup group,int day)
         {
-            Text("SummaryDate").Text=new DateTime(2000,1,1).AddDays(day).ToString("d MMM",CultureInfo.InvariantCulture);
+            Text("SummaryDate").Text=Lang.Date(new DateTime(2000,1,1).AddDays(day));
             var items=UI<WrapPanel>("SummaryPlants");
             items.Children.Clear();
             if(!group.Active[day]) {
-                items.Children.Add(new TextBlock{Text="No plants ripening",Foreground=theme["TableHint"],Margin=new Thickness(0,6,0,0)});
+                items.Children.Add(new TextBlock{Text=Lang.T("No plants ripening"),Foreground=theme["TableHint"],Margin=new Thickness(0,6,0,0)});
                 return;
             }
             foreach(var plant in group.Plants.Where(t=>t.Ripening.Value.Contains(day))) {
@@ -361,7 +361,7 @@ namespace Orchard
                 var item=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,4,16,4),
                     ToolTip=species+" · "+plant.Ripening.Value.ToString()};
                 item.Children.Add(new Image{Source=Art.Fruit(catalog.Icon(plant.Species)),Width=24,Height=24,Stretch=Stretch.Uniform});
-                item.Children.Add(new TextBlock{Text=String.IsNullOrWhiteSpace(plant.Variety)?species:plant.Variety,
+                item.Children.Add(new TextBlock{Text=String.IsNullOrWhiteSpace(plant.Variety)?species:Lang.Variety(plant.Variety),
                     Margin=new Thickness(6,0,0,0),VerticalAlignment=VerticalAlignment.Center,MaxWidth=260,
                     FontSize=13,TextWrapping=TextWrapping.Wrap});
                 items.Children.Add(item);
@@ -413,7 +413,7 @@ namespace Orchard
             foreach(double weight in new[]{1.25,1.0,1.0})
                 row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(weight,GridUnitType.Star)});
             if(dated) row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(3.9,GridUnitType.Star),MinWidth=300});
-            row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(64)});
+            row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(Lang.Code=="de"?94:64)});
             int col=0;
             Action<FrameworkElement> add=element=>{ Grid.SetColumn(element,col++); row.Children.Add(element); };
             Func<string,TextBlock> label=value=>new TextBlock{
@@ -423,11 +423,11 @@ namespace Orchard
                 Margin=new Thickness(7,8,3,8),TextWrapping=TextWrapping.Wrap
             };
             if(dated) {
-                var period=label(heading?"Ripening period":group!=null?group.Range.ToString():plant.Ripening.Value.ToString());
+                var period=label(heading?Lang.T("Ripening period"):group!=null?group.Range.ToString():plant.Ripening.Value.ToString());
                 period.FontWeight=FontWeights.SemiBold;
                 add(period);
             }
-            if(heading) add(label("Fruit species"));
+            if(heading) add(label(Lang.T("Fruit species")));
             else {
                 var fruit=new DockPanel{VerticalAlignment=VerticalAlignment.Center};
                 if(group!=null)
@@ -457,12 +457,12 @@ namespace Orchard
                 col++;
                 add(new HarvestTimeline(theme,group.Range,group));
             } else {
-                add(label(heading?"Variety":Value(plant.Variety)));
-                add(label(heading?"Location":Value(plant.Location)));
+                add(label(heading?Lang.T("Variety"):Value(Lang.Variety(plant.Variety))));
+                add(label(heading?Lang.T("Location"):Value(plant.Location)));
                 if(dated) add(new HarvestTimeline(theme,heading?null:plant.Ripening));
             }
             if(!heading && group==null) {
-                var edit=new Button{Content="Edit",Margin=new Thickness(9,6,9,6),Padding=new Thickness(5,2,5,2),
+                var edit=new Button{Content=Lang.T("Edit"),Margin=new Thickness(9,6,9,6),Padding=new Thickness(5,2,5,2),
                     MinHeight=30,VerticalAlignment=VerticalAlignment.Center,FontSize=13};
                 edit.Click+=(s,e)=>Edit(plant);
                 add(edit);
@@ -513,7 +513,7 @@ namespace Orchard
             if(interactive) {
                 Focusable=true;
                 Cursor=Cursors.Cross;
-                System.Windows.Automation.AutomationProperties.SetName(this,"Inspect ripening by day");
+                System.Windows.Automation.AutomationProperties.SetName(this,Lang.T("Inspect ripening by day"));
                 MouseMove+=(s,e)=>InspectDay(DayAt(e.GetPosition(this).X),false);
                 MouseLeave+=(s,e)=>InspectDay(restingDay,false);
                 MouseLeftButtonDown+=(s,e)=>{
@@ -540,7 +540,7 @@ namespace Orchard
             Height=interactive?62:period.HasValue?42:48;
             if(period.HasValue) {
                 var range=period.Value;
-                if(group==null) ToolTip=range.First+" – "+range.Last+" · "+range.Length+" days";
+                if(group==null) ToolTip=range.First+" – "+range.Last+" · "+Lang.Days(range.Length);
                 ToolTipService.SetPlacement(this,PlacementMode.MousePoint);
                 ToolTipService.SetInitialShowDelay(this,250);
             }

@@ -17,6 +17,12 @@ namespace Orchard
         static readonly Suggestion seedling=new Suggestion(ChanceSeedling){Category="No named variety"};
         static readonly Suggestion allSpecies=new Suggestion("All fruit species"){Category="All plants"};
         readonly TextBox field,species;
+        readonly Button arrow;
+        internal void Translate()
+        {
+            arrow.ToolTip=Lang.T("Browse suggestions (Alt+Down)");
+            System.Windows.Automation.AutomationProperties.SetName(arrow,Lang.T(kind=="S"?"Browse species":kind=="V"?"Browse varieties":"Browse rootstocks"));
+        }
         readonly string kind;
         readonly Catalog catalog;
         readonly Popup popup=new Popup{Placement=PlacementMode.Bottom,AllowsTransparency=true,StaysOpen=true,VerticalOffset=3};
@@ -35,11 +41,11 @@ namespace Orchard
             parent.Children.Insert(index,container);
             input.Padding=new Thickness(11,8,input.Name=="SpeciesFilter"?62:35,8);
             container.Children.Add(input);
-            var arrow=new Button{Focusable=false,HorizontalAlignment=HorizontalAlignment.Right,Width=31,MinHeight=22,
+            arrow=new Button{Focusable=false,HorizontalAlignment=HorizontalAlignment.Right,Width=31,MinHeight=22,
                 Margin=new Thickness(0,4,4,4),BorderThickness=new Thickness(0),Padding=new Thickness(0),Background=Brushes.Transparent,
                 Content=new TextBlock{FontFamily=new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),Text="\uE70D",FontSize=13},
                 ToolTip="Browse suggestions (Alt+Down)"};
-            System.Windows.Automation.AutomationProperties.SetName(arrow,"Browse "+(type=="S"?"species":type=="V"?"varieties":"rootstocks"));
+            Translate();
             container.Children.Add(arrow);
             var body=new DockPanel();
             DockPanel.SetDock(hint,Dock.Bottom); body.Children.Add(hint); body.Children.Add(menu);
@@ -97,7 +103,7 @@ namespace Orchard
         internal void Accept(Suggestion choice)
         {
             ignore=true;
-            try { Close(); field.Text=choice==allSpecies?"":choice.Name; field.Focus(); field.CaretIndex=field.Text.Length; }
+            try { Close(); field.Text=choice==allSpecies?"":choice.DisplayName; field.Focus(); field.CaretIndex=field.Text.Length; }
             finally { ignore=false; }
         }
         internal List<Suggestion> Suggestions(string text)
@@ -120,13 +126,13 @@ namespace Orchard
             var results=Suggestions(text);
             if(kind=="S" && field.Name!="SpeciesFilter" && String.IsNullOrWhiteSpace(text)) {
                 var grouped=new ListCollectionView(results);
-                grouped.GroupDescriptions.Add(new PropertyGroupDescription("Category"));
+                grouped.GroupDescriptions.Add(new PropertyGroupDescription("DisplayCategory"));
                 menu.ItemsSource=grouped;
             } else menu.ItemsSource=results;
             menu.SelectedIndex=-1;
             menu.Visibility=results.Count>0?Visibility.Visible:Visibility.Collapsed;
-            hint.Text=results.Count==0 ? (field.Name=="SpeciesFilter"?"No matching species.":kind!="S" && !catalog.Known(species.Text)?"Select a listed species for suggestions, or type your own value.":"No matches. You can keep your own text.")
-                :results.Count+" "+(results.Count==1?"result":"results")+"   ·   ↑ ↓  Browse    Enter  Select    Esc  Close";
+            hint.Text=results.Count==0 ? (field.Name=="SpeciesFilter"?Lang.T("No matching species."):kind!="S" && !catalog.Known(species.Text)?Lang.T("Select a listed species for suggestions, or type your own value."):Lang.T("No matches. You can keep your own text."))
+                :Lang.Count(results.Count,"result","results","zadetek","zadetka","zadetki","zadetkov")+Lang.T("   ·   ↑ ↓  Browse    Enter  Select    Esc  Close");
             popup.Width=Math.Max(325,field.ActualWidth);
             popup.IsOpen=true;
             if(results.Count>0) {
@@ -163,7 +169,7 @@ namespace Orchard
                 int year=edition;
                 Click("Open"+year,()=>OpenPDF(year));
             }
-            if(catalog.UsingFallback) win.Loaded+=(s,e)=>Message("The local catalog could not be read. The built-in catalog is in use.",true);
+            if(catalog.UsingFallback) win.Loaded+=(s,e)=>Message(Lang.T("The local catalog could not be read. The built-in catalog is in use."),true);
         }
         void References(bool show)
         {

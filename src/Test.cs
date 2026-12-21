@@ -300,7 +300,7 @@ namespace Orchard
                 var cards=app.UI<StackPanel>("PaletteChoices").Children.Cast<RadioButton>().ToArray();
                 Check(cards.Length==3 && app.win.FindName("DarkMode")==null &&
                     app.UI<Grid>("SettingsPanel").Visibility==Visibility.Visible &&
-                    !app.Text("Language").IsEnabled && !app.Text("Language").Focusable,"three palettes, language inactive");
+                    app.Btn("English").IsEnabled && app.Btn("Slovenian").IsEnabled,"three palettes, language selection");
                 var live=app.theme["Text"];
                 foreach(var card in cards) {
                     card.IsChecked=true;
@@ -316,6 +316,141 @@ namespace Orchard
                 Check(app.editing && app.Text("EditTitle").Text=="Add plant" && app.UI<Grid>("Workspace").IsEnabled,
                     "sidebar Add plant opens editor");
             }
+        }
+
+        static void CheckGerman(string root,bool create)
+        {
+            string folder=Path.Combine(root,"german");
+            using(var store=new Store(folder)) {
+                if(create) store.Upsert(new Tree{Species="Apple",Variety="Beličnik",Notes="Planned",Location="Apple",
+                    Rootstock="M9",Year="2025",PlantingMonth=7,PlantingDay=13,Ripening=RipeningPeriod.Week(7,13)},new string[0]);
+                string file=Path.Combine(folder,"orchard.json");
+                var originalBytes=File.ReadAllBytes(file);
+                var ui=new App(store);
+                Action<string> click=name=>ui.Btn(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if(create) {
+                    ui.Input("SpeciesFilter").Text="Apple";
+                    click("Settings"); click("German");
+                    Check(ui.Input("SpeciesFilter").Text=="Apfel","German species filter");
+                    click("CloseSettings");
+                }
+                Check(Lang.Code=="de" && store.LoadLanguage()=="de" && (string)ui.Btn("German").Tag=="active" &&
+                    ui.Text("Language").Text=="Sprache" && (string)ui.Btn("TreesTab").Content=="Pflanzen" &&
+                    (string)ui.Btn("Settings").ToolTip=="Einstellungen",create?"German live":"German restart");
+                var fruits=ui.boxes[1].Suggestions("");
+                Check(fruits.Count==74 && fruits.Select(x=>x.DisplayName).Distinct().Count()==74 &&
+                    fruits.All(x=>ui.catalog.StoredFruit(x.DisplayName)==x.Name &&
+                        ui.catalog.Icon(x.DisplayName)==ui.catalog.Icon(x.Name) &&
+                        ui.catalog.ShowsRootstock(x.Name)==ui.catalog.ShowsRootstock(x.DisplayName)),
+                    "German 74 species, stable keys, icons and rootstock rules");
+                var summaries=new[]{@"..\Catalog\descriptions.tsv",@"..\Catalog\saskatoon-details.tsv"}
+                    .SelectMany(path=>File.ReadLines(path).Skip(1)).Select(line=>line.Split('\t').Last()).Distinct().ToList();
+                Check(summaries.Count>0 && summaries.All(s=>Lang.Summary(s)!=s && !String.IsNullOrWhiteSpace(Lang.Summary(s))) &&
+                    Lang.Summary("Private description")=="Private description","German descriptions including Saskatoon");
+                Check(ui.UI<StackPanel>("SavedVariety").Children.OfType<TextBlock>().Any(x=>x.Text.StartsWith("Reift 55 Tage")) &&
+                    ui.Text("Title").Text=="Apfel" && ui.Text("Notes").Text=="Planned" && ui.Text("Status").Text=="Gepflanzt" &&
+                    ui.catalog.Matches(ui.current,"apfel") && ui.boxes[0].Suggestions("").First().DisplayName=="Alle Obstarten",
+                    "German card, search and filter");
+                click("Edit");
+                Check(ui.Input("SpeciesInput").Text=="Apfel" && ui.Draft().Species=="Apple" &&
+                    ui.boxes[2].Suggestions("belicnik").Any(n=>n.Name=="Beličnik") && ui.Draft().Location=="Apple",
+                    "German editor, canonical species and original variety");
+                click("PickRipening");
+                Check(ui.Text("SecondMonth").Text=="Juli" && ui.Text("RipenLength").Text=="7 Tage","German calendar");
+                click("RipenCancel");
+                ui.Input("NotesInput").Text="Eigene Notiz";
+                ui.boxes[2].Accept(ui.boxes[2].Suggestions("zufallssamling").Single());
+                Check(ui.Input("RootInput").Text=="Zufallssämling" && ui.Draft().AutomaticSeedlingRootstock,"German seedling");
+                ui.ChangeLanguage("sl");
+                Check(ui.Input("SpeciesInput").Text=="Jablana" && ui.Input("RootInput").Text=="Naključni sejanec","German to Slovenian");
+                ui.ChangeLanguage("en");
+                Check(ui.Draft().Notes=="Eigene Notiz" && ui.Draft().Species=="Apple" &&
+                    ui.Draft().Rootstock=="Chance seedling" && ui.Draft().AutomaticSeedlingRootstock,"English draft preserved");
+                ui.ChangeLanguage("de");
+                ui.Mode(false);
+                ui.ShowHarvest();
+                Check(ui.Text("HarvestCount").Text.Contains("1 von 1") && Lang.Plants(2)=="2 Pflanzen","German harvest");
+                ui.Edit(null);
+                ui.boxes[1].Accept(fruits.Single(x=>x.Name=="Black currant"));
+                Check(ui.Draft().Species=="Black currant" && ui.Input("SpeciesInput").Text=="Schwarze Johannisbeere" &&
+                    ui.UI<StackPanel>("RootstockSection").Visibility==Visibility.Collapsed,"German Add plant and currant");
+                Check(File.ReadAllBytes(file).SequenceEqual(originalBytes),"German preserves original records");
+            }
+            Lang.Code="en";
+        }
+
+        static void CheckLanguage(string root,bool create)
+        {
+            string folder=Path.Combine(root,"language");
+            using(var store=new Store(folder)) {
+                if(create) store.Upsert(new Tree{Species="Apple",Variety="Beličnik",Notes="Planned",Location="Apple",
+                    Rootstock="M9",Year="2025",PlantingMonth=7,PlantingDay=13,Ripening=RipeningPeriod.Week(7,13)},new string[0]);
+                var file=Path.Combine(folder,"orchard.json");
+                var originalBytes=File.ReadAllBytes(file);
+                var ui=new App(store);
+                Action<string> click=name=>ui.Btn(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if(create) {
+                    Check(Lang.Code=="en" && (string)ui.Btn("SetPlanted").Content=="Planted","English default");
+                    ui.Input("SpeciesFilter").Text="Apple";
+                    click("Settings"); click("Slovenian");
+                }
+                Check(Lang.Code=="sl" && store.LoadLanguage()=="sl" && (string)ui.Btn("TreesTab").Content=="Rastline" &&
+                    ui.Text("Language").Text=="Jezik" && (string)ui.Btn("Settings").ToolTip=="Nastavitve" &&
+                    (string)ui.Btn("SetPlanted").Content=="Posajena",create?"live Slovenian switch":"Slovenian after process restart");
+                if(create) {
+                    Check(ui.Input("SpeciesFilter").Text=="Jablana","translate active filter");
+                    click("CloseSettings");
+                }
+                var catalogText=new[]{@"..\Catalog\descriptions.tsv",@"..\Catalog\saskatoon-details.tsv"}
+                    .SelectMany(path=>File.ReadLines(path).Skip(1)).Select(line=>line.Split('\t').Last()).Distinct().ToList();
+                Check(catalogText.Count>0 && catalogText.All(s=>Lang.Summary(s)!=s && !String.IsNullOrWhiteSpace(Lang.Summary(s))) &&
+                    Lang.Summary("Private description")=="Private description","all bundled descriptions translated, custom text unchanged");
+                Check(ui.UI<StackPanel>("SavedVariety").Children.OfType<TextBlock>().Any(x=>x.Text.StartsWith("Zori 55 dni")),"Slovenian Beličnik card");
+                Check(ui.Text("Title").Text=="Jablana" && ui.Text("Kind").Text=="Beličnik" &&
+                    ui.Text("Notes").Text=="Planned" && ui.Text("Status").Text=="Posajena" &&
+                    ui.boxes[0].Suggestions("").First().DisplayName=="Vse sadne vrste","localized card and filter, literal notes");
+                var fruits=ui.boxes[1].Suggestions("");
+                Check(fruits.Count==74 && fruits.All(x=>ui.catalog.StoredFruit(x.DisplayName)==x.Name &&
+                    ui.catalog.Icon(x.DisplayName)==ui.catalog.Icon(x.Name) && ui.catalog.ShowsRootstock(x.Name)==ui.catalog.ShowsRootstock(x.DisplayName)),
+                    "74 translated species map back to original catalog");
+                click("Edit");
+                Check(ui.Draft().Species=="Apple" && ui.Draft().Location=="Apple" && ui.Draft().Variety=="Beličnik" &&
+                    ui.Input("SpeciesInput").Text=="Jablana" && ui.Text("EditTitle").Text=="Uredi rastlino" &&
+                    ui.boxes[2].Suggestions("belicnik").Any(n=>n.Name=="Beličnik"),"Slovenian editor and variety lookup");
+                click("PickRipening");
+                Check(ui.Text("SecondMonth").Text=="julij" && ui.Text("RipenLength").Text=="7 dni","translated month and range");
+                click("RipenCancel");
+                ui.Input("NotesInput").Text="Neshranjeni zapiski";
+                click("Settings"); click("English");
+                Check(Lang.Code=="en" && ui.Text("EditTitle").Text=="Edit plant" && ui.Input("SpeciesInput").Text=="Apple" &&
+                    ui.Draft().Notes=="Neshranjeni zapiski" && ui.Draft().Date.ToString()=="13 Jul 2025" &&
+                    ui.Draft().Ripening.ToString()=="13–19 Jul","live English switch preserves draft and dates");
+                click("Slovenian"); click("CloseSettings");
+                ui.Mode(false);
+                ui.ShowHarvest();
+                Check(ui.Text("HarvestCount").Text.Contains("1 od 1") && (string)ui.Btn("AllHarvest").Content=="Združi vse","Slovenian harvest");
+                ui.Edit(null);
+                ui.boxes[1].Accept(fruits.Single(x=>x.Name=="Apple"));
+                ui.boxes[2].Accept(ui.boxes[2].Suggestions("nakljucni").First(x=>x.Name==SuggestBox.ChanceSeedling));
+                Check(ui.Input("RootInput").Text=="Naključni sejanec" && ui.Draft().Species=="Apple" &&
+                    ui.Draft().Variety=="Chance seedling" && ui.Draft().Rootstock=="Chance seedling" &&
+                    ui.Draft().AutomaticSeedlingRootstock,"Slovenian seedling maps to stable data");
+                ui.boxes[1].Accept(fruits.Single(x=>x.Name=="Black currant"));
+                Check(ui.Draft().Rootstock=="" && ui.Input("SpeciesInput").Text=="Črni ribez","translated currant hides rootstock");
+                ui.Input("VarietyInput").Text="  Moja sorta ";
+                ui.Input("SpeciesInput").Text="Moja vrsta";
+                ui.Input("RootInput").Text="  Moj izbor ";
+                ui.ChangeLanguage("en");
+                Check(ui.Input("VarietyInput").Text=="  Moja sorta " && ui.Input("SpeciesInput").Text=="Moja vrsta" &&
+                    ui.Input("RootInput").Text=="  Moj izbor ","manual draft text preserved exactly");
+                ui.ChangeLanguage("sl");
+                Check(File.ReadAllBytes(file).SequenceEqual(originalBytes),"language switching leaves saved orchard untouched");
+                if(!create) {
+                    ui.ChangeLanguage("en");
+                    Check(new App(store).db.LoadLanguage()=="en","return to English persists");
+                }
+            }
+            Lang.Code="en";
         }
 
         static void CheckRipeningPicker(string root,bool create)
@@ -896,6 +1031,8 @@ namespace Orchard
                         "citation pages in seven local PDF editions");
                     CheckHarvestView(root,args[0]=="create");
                     CheckSettings(root,args[0]=="create");
+                    CheckLanguage(root,args[0]=="create");
+                    CheckGerman(root,args[0]=="create");
                     CheckPhotoUndo(root,args[0]=="create");
                     CheckPlantSort(root);
                     var types=catalog.Search("","S","");

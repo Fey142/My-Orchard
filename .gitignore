@@ -29,6 +29,11 @@
 /src/*
 !/src/App.cs
 !/src/Theme.cs
+!/src/Language.cs
+!/src/Slovenian.tsv
+!/src/German.tsv
+!/src/Descriptions.de.tsv
+!/src/Descriptions.sl.tsv
 !/src/PlantingDate.cs
 !/src/Harvest.cs
 !/src/Art.cs

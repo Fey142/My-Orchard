@@ -98,7 +98,7 @@ namespace Orchard
             Text("PdfTitle").Text=year==1923?"Praktični sadjar (1923)":
                 year==1928?"Sadni izbor za Slovenijo (1928)":Library.Title(year);
             Text("PdfTitle").ToolTip=year==1923?Text("PdfTitle").Text:Library.Title(year);
-            Text("PdfMessage").Text="Opening PDF…";
+            Text("PdfMessage").Text=Lang.T("Opening PDF…");
             UI<StackPanel>("PdfTools").IsEnabled=false;
             Input("PdfNumber").Clear();
             Text("PdfCount").Text="";
@@ -107,7 +107,7 @@ namespace Orchard
             try {
                 string path=Library.Document(year,AppDomain.CurrentDomain.BaseDirectory);
                 if(!File.Exists(path)) {
-                    Text("PdfMessage").Text="PDF unavailable. Restore "+Path.GetFileName(path)+" in the references folder.";
+                    Text("PdfMessage").Text=Lang.T("PDF unavailable. Restore ")+Path.GetFileName(path)+Lang.T(" in the references folder.");
                     return;
                 }
                 var file=await ReadPdfAsync(StorageFile.GetFileFromPathAsync(path));
@@ -120,13 +120,13 @@ namespace Orchard
                 pdfAspect=ratios;
                 pdf=document;
                 pdfZoom=1;
-                Text("PdfCount").Text="of "+pdf.PageCount;
+                Text("PdfCount").Text=Lang.T("of ")+pdf.PageCount;
                 UI<StackPanel>("PdfTools").IsEnabled=true;
                 SizePdf();
                 ShowPdfPage(page>=1 && page<=pdf.PageCount?page:1);
                 PreparePdfSearch(year,path);
             } catch(Exception) {
-                if(session==pdfSession) Text("PdfMessage").Text="Could not open this PDF. Check the file in the references folder.";
+                if(session==pdfSession) Text("PdfMessage").Text=Lang.T("Could not open this PDF. Check the file in the references folder.");
             }
         }
 
@@ -187,7 +187,7 @@ namespace Orchard
                 if(!pdfImages.TryGetValue(i,out image)) {
                     image=new PdfSheet{Owner=this,Index=i,Tag=i+1};
                     System.Windows.Media.RenderOptions.SetBitmapScalingMode(image,System.Windows.Media.BitmapScalingMode.HighQuality);
-                    System.Windows.Automation.AutomationProperties.SetName(image,"Page "+(i+1));
+                    System.Windows.Automation.AutomationProperties.SetName(image,Lang.T("Page ")+(i+1));
                     pdfImages.Add(i,image);
                     canvas.Children.Add(image);
                 }
@@ -198,8 +198,8 @@ namespace Orchard
                 if(image.Source==null && image.ToolTip==null && (next<0 || Math.Abs(i-current)<Math.Abs(next-current))) next=i;
             }
             var visible=pdfImages[current];
-            Text("PdfMessage").Text=visible.ToolTip!=null?"Could not display this page. Try another page.":
-                visible.Source==null?"Loading page…":"";
+            Text("PdfMessage").Text=visible.ToolTip!=null?Lang.T("Could not display this page. Try another page."):
+                visible.Source==null?Lang.T("Loading page…"):"";
             if(!pdfRendering && next>=0) RenderNearbyPage(next);
         }
 
@@ -212,7 +212,7 @@ namespace Orchard
                 var bitmap=await Task.Run(()=>ReadPageImage(document,index));
                 if(session==pdfSession && pdfImages.ContainsKey(index)) pdfImages[index].Source=bitmap;
             } catch(Exception) {
-                if(session==pdfSession && pdfImages.ContainsKey(index)) pdfImages[index].ToolTip="Page unavailable";
+                if(session==pdfSession && pdfImages.ContainsKey(index)) pdfImages[index].ToolTip=Lang.T("Page unavailable");
             } finally {
                 if(session==pdfSession) {
                     pdfRendering=false;
@@ -264,7 +264,7 @@ namespace Orchard
             if(pdfFullScreen) frame.CornerRadius=new CornerRadius(0);
             else frame.ClearValue(Border.CornerRadiusProperty);
             var button=Btn("PdfFullScreen");
-            string label=pdfFullScreen?"Exit full screen":"Full screen";
+            string label=pdfFullScreen?Lang.T("Exit full screen"):Lang.T("Full screen");
             button.ToolTip=label+" (F11)";
             System.Windows.Automation.AutomationProperties.SetName(button,label);
             UI<System.Windows.Shapes.Path>("PdfCorners").Data=System.Windows.Media.Geometry.Parse(pdfFullScreen?

@@ -85,7 +85,7 @@ namespace Orchard
                 Btn("AddHere").IsEnabled=!picking && visible;
                 Btn("ConfirmPick").IsEnabled=picking && visible;
                 if(visible) ShowPoint(selected.Value);
-                else Text("Coordinates").Text=picking?"Click the tree trunk":"Click to choose a location";
+                else Text("Coordinates").Text=picking?Lang.T("Click the tree trunk"):Lang.T("Click to choose a location");
                 if(returning) SetView(focus.Value.Geo,satellite?14:19);
                 else if(!CanNavigate(center)) FitOnline();
                 else SetView(center,level);
@@ -99,7 +99,7 @@ namespace Orchard
             Show("SatelliteCredit",satellite || automatic);
             Show("DetailCredit",false);
             Show("StreetCredit",layer==Layer.Streets);
-            UI<System.Windows.Documents.Run>("AirDate").Text="Service as accessed "+DateTime.Today.ToString("yyyy-MM-dd",Inv)+" · ";
+            UI<System.Windows.Documents.Run>("AirDate").Text=Lang.T("Service as accessed ")+DateTime.Today.ToString("yyyy-MM-dd",Inv)+" · ";
         }
         void ChooseMap(bool useOnline) {
             preferOnline=useOnline;
@@ -125,7 +125,7 @@ namespace Orchard
             Show("AddHere",!picking);
             Btn("AddHere").IsEnabled=false;
             Btn("ConfirmPick").IsEnabled=picking && candidate.HasValue && OnLayer(candidate.Value);
-            Text("Coordinates").Text=picking?"Click the tree trunk":"Click to choose a location";
+            Text("Coordinates").Text=picking?Lang.T("Click the tree trunk"):Lang.T("Click to choose a location");
             if(picking && candidate.HasValue && OnLayer(candidate.Value)) ShowPoint(candidate.Value);
             markers.Children.Clear();
             if(!available) return;
@@ -285,7 +285,7 @@ namespace Orchard
             if(!online || requests==null) return;
             var cancel=requests.Token;
             Show("RetryTiles",false);
-            Text("TileStatus").Text="Loading map…";
+            Text("TileStatus").Text=Lang.T("Loading map…");
             var batch=visibleTiles.Where(p=>p.Value.Source==null && !loading.Contains(p.Value))
                 .OrderBy(p=>Panel.GetZIndex(p.Value)).ThenBy(p=>Math.Abs(Canvas.GetLeft(p.Value)+p.Value.Width/2-Mid.X)+
                             Math.Abs(Canvas.GetTop(p.Value)+p.Value.Height/2-Mid.Y)).ToArray();
@@ -303,7 +303,7 @@ namespace Orchard
                     noDetailOverview=true;
                     return;
                 }
-                Text("TileStatus").Text=automatic?AutoStatus(pending,failed):aerial && visibleTiles.Count==0?"Outside coverage. Use Fit to view.":pending?"Loading map…":failed?"Map incomplete. Check your connection.":satellite?"2016–17 · 10 m/pixel · Use coordinates for trees":aerial?"Source: 25 cm/pixel · aerial photo":"Scroll to zoom · Drag to pan";
+                Text("TileStatus").Text=automatic?AutoStatus(pending,failed):aerial && visibleTiles.Count==0?Lang.T("Outside coverage. Use Fit to view."):pending?Lang.T("Loading map…"):failed?Lang.T("Map incomplete. Check your connection."):satellite?Lang.T("2016–17 · 10 m/pixel · Use coordinates for trees"):aerial?Lang.T("Source: 25 cm/pixel · aerial photo"):Lang.T("Scroll to zoom · Drag to pan");
                 Show("RetryTiles",failed);
             }
         }

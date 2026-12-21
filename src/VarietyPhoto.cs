@@ -67,14 +67,14 @@ namespace Orchard
                     headerImage=photo;
                     if(speciesImage) {
                         portraitSpecies=photo.Width<photo.Height;
-                        host.ToolTip="Species photo · "+row[1]+"\n"+
+                        host.ToolTip=Lang.T("Species photo · ")+Lang.Fruit(row[1])+"\n"+
                             (row[6].StartsWith("https://") ?
                                 (row[6].StartsWith("https://commons.wikimedia.org/")?"Wikimedia Commons":"iNaturalist")+
                                 " · "+row[3]+" · "+row[4]+"\n"+row[6] :
-                                row[6]+" · "+row[4]+" (as supplied)")+"\n"+row[5];
+                                row[6]+" · "+row[4]+Lang.T(" (as supplied)"))+"\n"+row[5];
                     } else host.ToolTip=row[1]+" · "+row[3]+"\n"+row[4]+
                         (row[7].Contains("commons.wikimedia.org")?" · Wikimedia Commons":"")+"\n"+
-                        (row[5].StartsWith("Open Government")?"Contains public sector information licensed under the ":"")+
+                        (row[5].StartsWith("Open Government")?Lang.T("Contains public sector information licensed under the "):"")+
                         row[5]+"\n"+row[6]+"\n"+row[7];
                 }
             }

@@ -24,13 +24,13 @@ namespace Orchard
 
         public static string MonthName(int month)
         {
-            return CultureInfo.InvariantCulture.DateTimeFormat.GetAbbreviatedMonthName(month);
+            return Lang.Culture.DateTimeFormat.GetAbbreviatedMonthName(month);
         }
 
         public override string ToString()
         {
             if(!Month.HasValue) return Year ?? "";
-            return (Day.HasValue ? Day.Value.ToString(CultureInfo.InvariantCulture)+" " : "")+
+            return (Day.HasValue ? Lang.Day(Day.Value) : "")+
                 MonthName(Month.Value)+" "+Year;
         }
     }

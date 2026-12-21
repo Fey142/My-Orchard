@@ -82,17 +82,17 @@ namespace Orchard
             return visibleTiles.Values.Any(i=>Panel.GetZIndex(i)==1 && i.Source!=null && i.Source!=MapTiles.Empty);
         }
         string AutoStatus(bool pending,bool failed) {
-            if(pending) return "Loading map…";
-            if(failed) return "Some images unavailable. Retry or use another layer.";
+            if(pending) return Lang.T("Loading map…");
+            if(failed) return Lang.T("Some images unavailable. Retry or use another layer.");
             if(HasDetail()) {
                 switch(detail) {
-                    case Detail.Slovenia: return "Auto · GURS DOF025 · Slovenia";
-                    case Detail.Austria: return "Auto · basemap.at · Austria";
-                    case Detail.Switzerland: return "Auto · SWISSIMAGE · Switzerland";
-                    default: return "Auto · OpenAerialMap where available";
+                    case Detail.Slovenia: return Lang.T("Auto · GURS DOF025 · Slovenia");
+                    case Detail.Austria: return Lang.T("Auto · basemap.at · Austria");
+                    case Detail.Switzerland: return Lang.T("Auto · SWISSIMAGE · Switzerland");
+                    default: return Lang.T("Auto · OpenAerialMap where available");
                 }
             }
-            return !noDetailOverview && detail==Detail.None?"Sentinel-2 · Zoom in for local imagery":"Sentinel-2 · 2016–17 · No local detail here";
+            return !noDetailOverview && detail==Detail.None?Lang.T("Sentinel-2 · Zoom in for local imagery"):Lang.T("Sentinel-2 · 2016–17 · No local detail here");
         }
 
         // Keep the entire Auto canvas in Web Mercator. Place native GURS
@@ -137,7 +137,7 @@ namespace Orchard
         }
         void OpenGoogleSatellite() {
             Point geo=GooglePoint();
-            if(!MapProjection.OnWorldMap(geo)) {Message("Select a location on the map first.");return;}
+            if(!MapProjection.OnWorldMap(geo)) {Message(Lang.T("Select a location on the map first."));return;}
             bool selected=picking?(candidate??draftPoint).HasValue:clickedPoint.HasValue;
             OpenLink(GoogleUrl(geo,online && !selected?level:19));
         }

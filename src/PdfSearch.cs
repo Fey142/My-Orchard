@@ -118,7 +118,7 @@ namespace Orchard
             } catch(Exception) {
                 if(session!=pdfSession) return;
                 Input("PdfFind").IsEnabled=false;
-                Text("PdfMatches").Text="Search unavailable for this PDF";
+                Text("PdfMatches").Text=Lang.T("Search unavailable for this PDF");
             }
         }
 
@@ -162,7 +162,7 @@ namespace Orchard
             Btn("PdfFindPrev").IsEnabled=Btn("PdfFindNext").IsEnabled=pdfHits.Count>0;
             if(pdfHits.Count>0) SelectPdfHit(Math.Max(0,activeHit));
             else {
-                Text("PdfMatches").Text=query.Length==0?"":searchPages==null?"Searching…":"No matches";
+                Text("PdfMatches").Text=query.Length==0?"":searchPages==null?Lang.T("Searching…"):Lang.T("No matches");
                 foreach(var image in pdfImages.Values) image.InvalidateVisual();
             }
         }
@@ -175,7 +175,7 @@ namespace Orchard
         void SelectPdfHit(int index)
         {
             activeHit=index;
-            Text("PdfMatches").Text=(index+1)+" of "+pdfHits.Count;
+            Text("PdfMatches").Text=(index+1)+Lang.T(" of ")+pdfHits.Count;
             var hit=pdfHits[index];
             var scroll=UI<ScrollViewer>("PdfScroll");
             var box=searchPages[hit.Page].Box(hit.Start,pdfWidth,pdfWidth*pdfAspect[hit.Page]);

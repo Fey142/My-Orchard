@@ -80,7 +80,7 @@ namespace Orchard
                 Width=34,Height=34,MinHeight=0,Padding=new Thickness(3),
                 BorderThickness=new Thickness(2),BorderBrush=color,Background=Brushes.White,
                 Content=new Image { Source=Art.Fruit(catalog.Icon(tree.Species)),Width=24,Height=24 },
-                ToolTip=tree.Species+(String.IsNullOrEmpty(tree.Variety)?"":" · "+tree.Variety)
+                ToolTip=Lang.Fruit(tree.Species)+(String.IsNullOrEmpty(tree.Variety)?"":" · "+Lang.Variety(tree.Variety))
             };
             button.Click+=(s,e)=>OpenTree(tree.Id);
             marker.Children.Add(button);
@@ -186,7 +186,7 @@ namespace Orchard
             if(online) {
                 var geo=FromScreen(position);
                 if(!CanNavigate(geo)) {
-                    Text("Coordinates").Text=aerial?"Choose a point in Slovenia":"Choose a point on the map";
+                    Text("Coordinates").Text=aerial?Lang.T("Choose a point in Slovenia"):Lang.T("Choose a point on the map");
                     ClearSelection();
                 } else SelectGround(aerial?MapLocation.FromGrid(AerialGround(position)):MapLocation.FromGeo(geo));
                 return;
@@ -195,7 +195,7 @@ namespace Orchard
             inverse.Invert();
             Point pixel=inverse.Transform(position);
             if(pixel.X<0 || pixel.Y<0 || pixel.X>=mapImage.Width || pixel.Y>=mapImage.Height) {
-                if(!picking) { clickedPoint=null; Btn("AddHere").IsEnabled=false; DrawMarkers(); Text("Coordinates").Text="Click for coordinates"; }
+                if(!picking) { clickedPoint=null; Btn("AddHere").IsEnabled=false; DrawMarkers(); Text("Coordinates").Text=Lang.T("Click for coordinates"); }
                 return;
             }
             SelectGround(MapLocation.FromGrid(pixelToGround.Transform(pixel)));

@@ -8,9 +8,9 @@
 
 [Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Harvest Overview](#harvest-overview) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **My Orchard 0.4.0** · [What changed](CHANGELOG.md) · [Latest Windows release](https://github.com/Fey142/My-Orchard/releases/latest)
+> **My Orchard 0.5.0** · [What changed](CHANGELOG.md) · [Build 0.5.0 from source](#build-and-run-from-source)
 >
-> [Download My Orchard 0.4.0 for Windows](https://github.com/Fey142/My-Orchard/releases/download/0.4.0/My-Orchard-0.4.0-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.4.0/SHA256SUMS.txt)
+> [Latest published Windows ZIP and SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/latest) · Check the release number before downloading.
 >
 > Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -26,8 +26,7 @@ The project has a particular interest in Slovenian and Central European fruit gr
 
 ## Key features
 
-The following features are implemented in the desktop application.
-
+- Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface, all 74 species names and 472 distinct cultivar summaries are available offline.
 - Plan the harvest with a [ripening calendar](#harvest-overview) for individual plants, each species or the whole orchard.
 - Search plants by text, status and species. **All fruit species** offers one choice per species in your orchard, including planned plants. **Add plant** and **Edit plant** still offer the full catalog.
 - Sort by species and variety, planting year or ripening time. The app remembers the last sort order.
@@ -57,7 +56,7 @@ Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.
 
 Choose **Apple** and type `Belicnik` to find **Beličnik**. Searching for **Cigančica** also finds **Rdeči jesenski kalvil** through a documented synonym. Use the arrow keys to navigate suggestions and **Enter** to select one.
 
-The species picker groups the English name, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 52 mulberry cultivars. **Saskatoon** groups 46 cultivars with [offline summaries](Catalog/saskatoon-details.tsv). **Open source** opens the cited website in your browser.
+The species picker groups the name in your chosen language, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 52 mulberry cultivars. **Saskatoon** groups 46 cultivars with [offline summaries](Catalog/saskatoon-details.tsv). **Open source** opens the cited website in your browser.
 
 Both **Variety** and **Rootstock** accept custom entries. Rootstock suggestions are filtered by fruit species and do not establish graft compatibility with a cultivar.
 
@@ -123,7 +122,7 @@ The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog ph
 
 The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on 64-bit Windows 11. The executable is unsigned. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Orchard using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.3.0 or earlier?** Use **Backups → Export backup** in your current app. Extract 0.4.0 to a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
+**Upgrading from 0.4.0 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
 
 ### Reference books
 
@@ -143,7 +142,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\src\build.ps1
 & ".\My Orchard.exe"
 ```
 
-The [build script](src/build.ps1) embeds the catalog and images. For subsequent launches, double-click **My Orchard.exe**.
+The [build script](src/build.ps1) embeds the catalog, translations and images. For subsequent launches, double-click **My Orchard.exe**.
 
 To add a single book, place it in the **references** subfolder next to the executable with the exact manifest filename. To verify and copy the complete set from a local folder, use the [restore script](src/restore-books.ps1). Replace the example path with your own. The script checks SHA-256 hashes, skips existing matching books and never downloads files.
 
@@ -195,6 +194,8 @@ The current map reader targets Slovenian GURS DOF025 imagery. It expects a GeoTI
 A compatible orthophoto opens automatically before you load online imagery. Search for a place or coordinates to switch to the online view. Without a compatible image the app goes straight to the online map.
 
 ## Getting started
+
+English is the default. In 0.5.0, open the gear icon and choose **Settings → Language**. You can change back at any time under **Nastavitve → Jezik** or **Einstellungen → Sprache**. My Orchard saves your choice in `Data/language.txt`. Cultivar names, notes and the original reference books stay in their original language.
 
 1. Click **Add plant** and choose **Apple** under **Fruit species**.
 2. Search for **Beličnik** in **Variety** and review **Variety details**.

@@ -13,23 +13,40 @@ namespace Orchard
     {
         public string Name { get; private set; }
         public string Category {get;set;}
+        public string DisplayCategory { get { return Lang.T(Category); } }
+        public string DisplayName { get {
+            if(Category=="All plants" || Category=="No named variety" || Priority<0) return Lang.T(Name);
+            return ScientificName!=""?Lang.Fruit(Name):Name;
+        } }
+        public string DisplayPicker { get { return Lang.Translated?DisplayName:PickerName; } }
+        public string DisplayAliases { get {
+            if(!Lang.Translated || DisplayPicker==PickerName) return OtherNames;
+            return String.Join(" · ",new[]{PickerName}.Concat(OtherNames.Split(new[]{" · "},StringSplitOptions.RemoveEmptyEntries))
+                .Where(a=>!String.Equals(a,DisplayPicker,StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase));
+        } }
         public bool Selection {get;private set;}
-        public string SearchNote {get;private set;}
+        string searchPhrase;
+        public string SearchNote { get { return searchPhrase==null?null:Lang.T("Also searchable as ")+searchPhrase+Lang.T(" (ambiguous search term only)."); } }
+        public void AddSearchKey(string label)
+        {
+            string key=Catalog.Fold(label);
+            if(!keys.Contains(key)) keys.Add(key);
+        }
         public void SearchAlso(string phrase) {
             if(String.IsNullOrWhiteSpace(phrase)) return;
             keys.Add(Catalog.Fold(phrase));
-            SearchNote="Also searchable as "+phrase+" (ambiguous search term only).";
+            searchPhrase=phrase;
         }
         public string HistoricalPage {get;set;}
         string AliasText { get { return String.Join(" · ",aliases); } }
         public string Subtitle { get {
-            if(HistoricalPage!=null) return "Historical reference · p. "+HistoricalPage+
+            if(HistoricalPage!=null) return Lang.T("Historical reference · p. ")+HistoricalPage+
                 (Selection?" · "+Editions:"")+(aliases.Count==0?"":" · "+AliasText);
-            if(Category!=null) return aliases.Count==0 ? Category : AliasText;
+            if(Category!=null) return aliases.Count==0 ? DisplayCategory : (Lang.Translated?DisplayAliases:AliasText);
             if(Selection) return Editions+(aliases.Count==0?"":" · "+AliasText);
-            return aliases.Count==0 ? Source : AliasText;
+            return aliases.Count==0 ? Lang.T(Source) : AliasText;
         } }
-        public string Detail { get { return Name + (aliases.Count==0?"":"\n"+AliasText)+(SearchNote==null?"":"\n"+SearchNote)+(citations.Count==0?"":"\n\n"+String.Join("\n",citations)); } }
+        public string Detail { get { return DisplayName + (aliases.Count==0?"":"\n"+AliasText)+(SearchNote==null?"":"\n"+SearchNote)+(citations.Count==0?"":"\n\n"+String.Join("\n",citations.Select(Lang.Citation))); } }
         public string Source { get { return String.Join(" · ",sources); } }
         string Editions {get {return String.Join(" · ",sources.Where(s=>s.StartsWith("SI ")).OrderByDescending(s=>s,StringComparer.Ordinal));}}
         readonly List<string> aliases=new List<string>(), citations=new List<string>(), sources=new List<string>();
@@ -70,6 +87,11 @@ namespace Orchard
         {
             if(q=="") return 0;
             int best=99;
+            if(Lang.Translated && DisplayName!=Name) {
+                string display=Catalog.Fold(DisplayName);
+                if(display==q) return 0;
+                if(display.Contains(q)) best=display.StartsWith(q)?2:4;
+            }
             for(int i=0;i<keys.Count;i++) {
                 int pos=keys[i].IndexOf(q,StringComparison.Ordinal);
                 if(pos<0) continue;
@@ -146,6 +168,11 @@ namespace Orchard
                 if(String.IsNullOrWhiteSpace(alias)) continue;
                 item.Add(alias); species[Fold(alias)]=name;
             }
+            string german=Lang.GermanFruit(name);
+            if(german!=null) {
+                species[Fold(german)]=name;
+                item.AddSearchKey(german);
+            }
             item.SearchAlso(searchOnly);
             item.SetSpeciesLabels(botanicalNames);
         }
@@ -155,10 +182,16 @@ namespace Orchard
             return !species.TryGetValue(Fold(fruit),out name) ||
                    !speciesIds.TryGetValue(name,out id) || !withoutRootstock.Contains(id);
         }
+        public string StoredFruit(string value)
+        {
+            string canonical;
+            return Lang.Translated && species.TryGetValue(Fold(value),out canonical) &&
+                   Lang.Fruit(canonical)==value ? canonical : value;
+        }
         public string SpeciesSortName(string fruit)
         {
             string name;
-            return species.TryGetValue(Fold(fruit),out name) ? choices.First(x=>x.Name==name).PickerName : fruit;
+            return species.TryGetValue(Fold(fruit),out name) ? choices.First(x=>x.Name==name).DisplayPicker : fruit;
         }
         public string Icon(string fruit)
         {
@@ -348,6 +381,11 @@ namespace Orchard
             if(t.Matches(text)) return true;
             string spec;
             var tokens=new List<string>{Fold(t.Species),Fold(t.Variety),Fold(t.Rootstock),Fold(t.Location),Fold(t.Notes),t.Year,Fold(t.Status)};
+            if(Lang.Translated) {
+                tokens.Add(Fold(Lang.Status(t.Status)));
+                tokens.Add(Fold(Lang.Variety(t.Variety)));
+                tokens.Add(Fold(Lang.Special(t.Rootstock)));
+            }
             if(species.TryGetValue(tokens[0],out spec)) {
                 tokens.AddRange(choices.First(x=>x.Name==spec).Keys);
                 Suggestion item;

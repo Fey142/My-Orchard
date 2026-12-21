@@ -1,0 +1,378 @@
+Resource	English	German
+UiSettings	Settings	Einstellungen
+UiBackups	Backups	Sicherungen
+UiReferences	References	Quellen
+UiPlants	Plants	Pflanzen
+UiOrchardMap	Orchard Map	Obstgartenkarte
+UiHarvestOverview	Harvest Overview	Reifeübersicht
+UiRipening	Ripening	Reifezeit
+UiOverlappingVarieties	Overlapping varieties	Überlappende Sorten
+UiIndividualPlants	Individual plants	Einzelne Pflanzen
+UiGroupBySpecies	Group by species	Nach Obstart
+UiGroupEverything	Group everything	Alle zusammen
+UiAllPlants	All plants	Alle Pflanzen
+UiNoRipeningDate	No ripening date	Ohne Reifezeit
+UiNoPlantsWithoutARipeningPeriod	No plants without a ripening period.	Für alle Pflanzen ist eine Reifezeit eingetragen.
+UiCancel	Cancel	Abbrechen
+UiZoomOut	Zoom out	Verkleinern
+UiZoomIn	Zoom in	Vergrößern
+UiEnterATownATownAndCountryOrLatitudeLongitu	Enter a town, a town and country, or latitude, longitude. Press Enter to search.	Ort, Ort und Land oder Breiten- und Längengrad eingeben. Mit Enter suchen.
+UiSearchForAPlaceOrCoordinates	Search for a place or coordinates	Ort oder Koordinaten suchen
+UiSearchPlacesOrCoordinates	Search places or coordinates	Orte oder Koordinaten suchen
+UiSearch	Search	Suchen
+UiFindAPlaceOrMarkEnteredCoordinates	Find a place or mark entered coordinates	Ort suchen oder Koordinaten markieren
+UiOpenInGoogleSatellite	Open in Google Satellite	Google-Satellitenbild öffnen
+UiOpensGoogleMapsInYourBrowserAndSharesTheSe	Opens Google Maps in your browser and shares the selected coordinates or map center with Google.	Öffnet Google Maps im Browser und übermittelt die gewählten Koordinaten oder die Kartenmitte an Google.
+UiOrchardMapUnavailable	Orchard map unavailable	Obstgartenkarte nicht verfügbar
+UiFitToView	Fit to view	Alles anzeigen
+UiAddTreeHere	Add tree here	Hier pflanzen
+UiConfirmLocation	Confirm location	Standort bestätigen
+UiClickForCoordinates	Click for coordinates	Für Koordinaten klicken
+UiRetry	Retry	Erneut versuchen
+UiAddPlant	Add plant	Pflanze hinzufügen
+UiSearchPlants	Search plants…	Pflanzen suchen …
+UiSearchTrees	Search trees	Pflanzen suchen
+UiClearSearch	Clear search	Suche löschen
+UiSortBy	Sort by	Sortieren nach
+UiAZ	A–Z	A–Z
+UiPlantingYearNewestFirst	Planting year: newest first	Pflanzjahr, neueste zuerst
+UiPlantingYearOldestFirst	Planting year: oldest first	Pflanzjahr, älteste zuerst
+UiRipeningTime	Ripening time	Reifezeit
+UiAllFruitSpecies	All fruit species	Alle Obstarten
+UiFilterByFruitSpecies	Filter by fruit species	Nach Obstart filtern
+UiClearSpeciesFilter	Clear species filter	Artfilter zurücksetzen
+UiAll	All	Alle
+UiPlanted	Planted	Gepflanzt
+UiPlanned	Planned	Geplant
+UiSavedOnThisDevice	Saved on this device	Auf diesem Gerät gespeichert
+UiEditPlant	Edit plant	Pflanze bearbeiten
+UiWelcomeToMyOrchard	Welcome to My Orchard	Willkommen bei My Orchard
+UiAddPhotos	Add photos	Fotos hinzufügen
+UiPhotos	Photos	Fotos
+UiNotes	Notes	Notizen
+UiDelete	Delete	Löschen
+UiSaveTree	Save tree	Pflanze speichern
+UiFruitSpecies	Fruit species *	Obstart *
+UiChooseOrTypeYourOwn	Choose or type your own	Auswählen oder selbst eingeben
+UiFruitSpeciesAlt	Fruit species	Obstart
+UiVariety	Variety	Sorte
+UieGGala	e.g. Gala	z. B. Gala
+UiRootstock	Rootstock	Unterlage
+UieGM9	e.g. M9	z. B. M9
+UiPlantingDate	Planting Date	Pflanzdatum
+UiChooseAYearMonthOrExactDate	Choose a year, month or exact date	Jahr, Monat oder genaues Datum wählen
+UiLocation	Location	Standort
+UieGRow1NearTheGate	e.g. Row 1, near the gate	z. B. erste Reihe am Tor
+UiPickLocationOnMap	Pick location on map	Standort auf der Karte wählen
+UiStatus	Status	Status
+UiRipeningPeriod	Ripening period	Reifezeit
+UiChooseAStartDayAndAnOptionalLaterEndDay	Choose a start day and an optional later end day	Ersten Tag und bei Bedarf einen späteren Endtermin wählen
+UiAddObservationsCareNotesOrReminders	Add observations, care notes or reminders...	Beobachtungen, Pflegehinweise oder Erinnerungen eintragen …
+UiCloseSettings	Close settings	Einstellungen schließen
+UiLanguage	Language	Sprache
+UiColorPalette	Color Palette	Farbpalette
+UiCloseReferences	Close references	Quellen schließen
+UiSlovenianFruitSelection	Slovenian Fruit Selection	Slowenische Obstsortenauswahl
+UiSlovenianPDFsOpenFromTheLocalReferencesFol	Slovenian PDFs   ·   Open from the local references folder	Slowenische PDFs   ·   Aus dem lokalen Ordner references
+UiOpenPDF	Open PDF	PDF öffnen
+Ui2026ElectronicEdition155Pages	2026   ·   Electronic edition   ·   155 pages	2026   ·   Digitale Ausgabe   ·   155 Seiten
+Ui2022ElectronicVersion159Pages	2022   ·   Electronic version   ·   159 pages	2022   ·   Digitale Fassung   ·   159 Seiten
+Ui2018Published2019148Pages	2018   ·   Published 2019   ·   148 pages	2018   ·   Erschienen 2019   ·   148 Seiten
+Ui2014Published201574Pages	2014   ·   Published 2015   ·   74 pages	2014   ·   Erschienen 2015   ·   74 Seiten
+Ui2010Published2011110Pages	2010   ·   Published 2011   ·   110 pages	2010   ·   Erschienen 2011   ·   110 Seiten
+Ui1928MHumekNUKDLibSi122Pages	1928   ·   M. Humek   ·   NUK / dLib.si   ·   122 pages	1928   ·   M. Humek   ·   NUK / dLib.si   ·   122 Seiten
+UiHistoricalReference	Historical reference	Historische Quelle
+UiPDFsOpenLocallyHistoricalNamesFollowTheOri	PDFs open locally. Historical names follow the original spelling. The catalog is incomplete and does not check graft compatibility.	PDFs werden lokal geöffnet. Historische Namen behalten ihre Schreibweise. Der Katalog ist unvollständig und prüft die Veredelungsverträglichkeit nicht.
+UiPreviousMonth	Previous month	Voriger Monat
+UiNextMonth	Next month	Nächster Monat
+UiClear	Clear	Löschen
+UiConfirm	Confirm	Bestätigen
+UiYear	Year	Jahr
+UiSelectAYear	Select a year	Jahr wählen
+UiMonthAndDayAreOptional	Month and day are optional.	Monat und Tag sind optional.
+UiYearOnly	Year only	Nur Jahr
+UiMonthOptional	Month (optional)	Monat (optional)
+UiConfirmTheYearOrChooseAMonth	Confirm the year or choose a month.	Jahr bestätigen oder Monat wählen.
+UiMonthOnly	Month only	Nur Monat
+UiDayOptional	Day (optional)	Tag (optional)
+UiMo	Mo	Mo
+UiTu	Tu	Di
+UiWe	We	Mi
+UiTh	Th	Do
+UiFr	Fr	Fr
+UiSa	Sa	Sa
+UiSu	Su	So
+UiCloseBackups	Close backups	Sicherungen schließen
+UiExportYourOrchard	Export your orchard	Obstgarten sichern
+UiSaveAllTreesNotesAndPhotosTogetherInAZIPFi	Save all trees, notes and photos together in a ZIP file.	Alle Pflanzen, Notizen und Fotos in einer ZIP-Datei speichern.
+UiExportBackup	Export backup	Sicherung exportieren
+UiRestoreFromABackup	Restore from a backup	Sicherung einspielen
+UiReplaceThisOrchardWithASavedZIPFileACopyOf	Replace this orchard with a saved ZIP file. A copy of your current orchard will be kept in the Data folder.	Diesen Obstgarten durch den Inhalt einer ZIP-Datei ersetzen. Eine Kopie des bisherigen Obstgartens bleibt im Ordner Data erhalten.
+UiRestoreBackup	Restore backup	Wiederherstellen
+UiClosePDF	Close PDF	PDF schließen
+UiClosePDFEsc	Close PDF (Esc)	PDF schließen (Esc)
+UiFullScreenF11	Full screen (F11)	Vollbild (F11)
+UiFullScreen	Full screen	Vollbild
+UiPreviousPage	Previous page	Vorige Seite
+UiPreviousPagePageUp	Previous page (Page Up)	Vorige Seite (Bild auf)
+UiPDFPage	PDF page	PDF-Seite
+UiEnterAPageNumberAndPressEnter	Enter a page number and press Enter	Seitenzahl eingeben und Enter drücken
+UiNextPage	Next page	Nächste Seite
+UiNextPagePageDown	Next page (Page Down)	Nächste Seite (Bild ab)
+UiFitPage	Fit page	Seite einpassen
+UiNext	Next	Weiter
+UiNextMatch	Next match	Nächster Treffer
+UiNextMatchEnterOrF3	Next match (Enter or F3)	Nächster Treffer (Enter oder F3)
+UiPrevious	Previous	Zurück
+UiPreviousMatch	Previous match	Voriger Treffer
+UiPreviousMatchShiftEnterOrShiftF3	Previous match (Shift + Enter or Shift + F3)	Voriger Treffer (Umschalt + Enter oder Umschalt + F3)
+UiSearchThisPDF	Search this PDF…	PDF durchsuchen …
+UiSearchThisPDFCtrlF	Search this PDF (Ctrl + F)	PDF durchsuchen (Strg + F)
+UiSearchThisPDFAlt	Search this PDF	PDF durchsuchen
+UiClose	Close	Schließen
+UiPlantedStatus	Planted status	Gepflanzt
+UiPlannedStatus	Planned status	Geplant
+UiDaylightBlaze	Daylight Blaze	Tageslicht
+UiMossyMidnight	Mossy Midnight	Moosgrüne Nacht
+UiCharcoalGrove	Charcoal Grove	Graphitgrau
+UiOpenPDF2026	Open PDF 2026	PDF 2026 öffnen
+UiOpenPDF2022	Open PDF 2022	PDF 2022 öffnen
+UiOpenPDF2018	Open PDF 2018	PDF 2018 öffnen
+UiOpenPDF2014	Open PDF 2014	PDF 2014 öffnen
+UiOpenPDF2010	Open PDF 2010	PDF 2010 öffnen
+UiOpenPDF1928	Open PDF 1928	PDF 1928 öffnen
+UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadjar 1923 öffnen
+-	Your trees will appear here.	Hier erscheinen Ihre Pflanzen.
+-	No matching trees.	Keine passenden Pflanzen.
+-	No matching trees	Keine passenden Pflanzen
+-	Keep photos, planting details and notes for every tree in your orchard. Add a tree to get started.	Speichern Sie Fotos, Pflanzdaten und Notizen zu jeder Pflanze. Fügen Sie zuerst eine Pflanze hinzu.
+-	Try a different search or clear the filters to see all your trees.	Ändern Sie die Suche oder setzen Sie die Filter zurück, um alle Pflanzen zu sehen.
+-	+   Add your first tree	+   Erste Pflanze hinzufügen
+-	Clear filters	Filter zurücksetzen
+-	No notes yet.	Noch keine Notizen.
+-	Photo removed	Foto entfernt
+-	Undo	Rückgängig
+-	Photo removed. Undo	Foto entfernt. Rückgängig machen
+-	Could not update photos.\n\n	Fotos konnten nicht aktualisiert werden.\n\n
+-	View photo	Foto ansehen
+-	Unavailable	Nicht verfügbar
+-	Remove photo	Foto entfernen
+-	Add more	Weitere hinzufügen
+-	Choose photos or drop them here	Fotos auswählen oder hier ablegen
+-	Add the first photo of this tree	Erstes Foto der Pflanze hinzufügen
+-	My Orchard   ·   Photo\s	My Orchard   ·   Foto\s
+-	\sof\s	\svon\s
+-	Photo unavailable	Foto nicht verfügbar
+-	Choose a JPG, PNG, GIF or BMP photo.	Wählen Sie ein Foto im Format JPG, PNG, GIF oder BMP.
+-	Could not add these photos.\n\n	Fotos konnten nicht hinzugefügt werden.\n\n
+-	Editing tree	Pflanze wird bearbeitet
+-	Save changes	Änderungen speichern
+-	Discard unsaved changes?	Ungespeicherte Änderungen verwerfen?
+-	Delete\s	Pflanze „
+-	\sand its photos from this orchard?	“ und ihre Fotos aus dem Obstgarten löschen?
+-	Could not delete the tree.\n\n	Pflanze konnte nicht gelöscht werden.\n\n
+-	My Orchard   ·   Working...	My Orchard   ·   Bitte warten …
+-	Enter the fruit species.	Geben Sie die Obstart ein.
+-	Could not save this tree.\n\n	Pflanze konnte nicht gespeichert werden.\n\n
+-	Backup exported to\n	Sicherung exportiert nach\n
+-	Could not export a backup.\n\n	Sicherung konnte nicht exportiert werden.\n\n
+-	Replace all current trees and photos with the contents of\s	Alle Pflanzen und Fotos durch den Inhalt dieser Datei ersetzen?\n
+-	?\n\nA copy of your current orchard will be kept in the Data folder.	\n\nEine Kopie des bisherigen Obstgartens bleibt im Ordner Data erhalten.
+-	Backup restored. Trees in this orchard:\s	Sicherung wiederhergestellt. Anzahl der Pflanzen:\s
+-	\n\nPrevious orchard saved to\n	\n\nBisheriger Obstgarten gesichert unter\n
+-	Could not restore this backup.\n\n	Sicherung konnte nicht wiederhergestellt werden.\n\n
+-	The local tree file could not be read. Restore from a My Orchard backup? The unreadable file will be kept in the Data folder.	Die lokale Pflanzendatei ist nicht lesbar. Eine Sicherung von My Orchard wiederherstellen? Die unlesbare Datei bleibt im Ordner Data erhalten.
+-	Could not open My Orchard.\n\n	My Orchard konnte nicht geöffnet werden.\n\n
+-	My Orchard backup (*.zip)	My Orchard-Sicherung (*.zip)
+-	Loading map…	Karte wird geladen …
+-	Some images unavailable. Retry or use another layer.	Einige Bilder sind nicht verfügbar. Bitte erneut versuchen.
+-	Auto · GURS DOF025 · Slovenia	Automatisch · GURS DOF025 · Slowenien
+-	Auto · basemap.at · Austria	Automatisch · basemap.at · Österreich
+-	Auto · SWISSIMAGE · Switzerland	Automatisch · SWISSIMAGE · Schweiz
+-	Auto · OpenAerialMap where available	Automatisch · OpenAerialMap, falls verfügbar
+-	Sentinel-2 · Zoom in for local imagery	Sentinel-2 · Für lokale Aufnahmen vergrößern
+-	Sentinel-2 · 2016–17 · No local detail here	Sentinel-2 · 2016–17 · Keine lokalen Detailbilder
+-	Select a location on the map first.	Wählen Sie zuerst einen Standort auf der Karte.
+-	Choose a point in Slovenia	Punkt in Slowenien wählen
+-	Choose a point on the map	Punkt auf der Karte wählen
+-	Click the tree trunk	Auf den Stamm klicken
+-	Click to choose a location	Standort per Klick wählen
+-	Service as accessed\s	Dienst abgerufen am\s
+-	Outside coverage. Use Fit to view.	Außerhalb des Kartenbereichs. Wählen Sie „Alles anzeigen“.
+-	Map incomplete. Check your connection.	Karte unvollständig. Prüfen Sie Ihre Verbindung.
+-	2016–17 · 10 m/pixel · Use coordinates for trees	2016–17 · 10 m/Pixel · Für Bäume Koordinaten verwenden
+-	Source: 25 cm/pixel · aerial photo	Luftbild · 25 cm/Pixel
+-	Scroll to zoom · Drag to pan	Mausrad zum Zoomen · Ziehen zum Verschieben
+-	Use latitude (±85.05), longitude (±180)	Breitengrad (±85.05), Längengrad (±180) eingeben
+-	Enter a place or latitude, longitude	Ort oder Breiten- und Längengrad eingeben
+-	Place not found. Try a nearby town or coordinates.	Ort nicht gefunden. Nachbarort oder Koordinaten versuchen.
+-	Place search unavailable. Enter coordinates.	Ortssuche nicht verfügbar. Koordinaten eingeben.
+-	Place names © GeoNames · CC BY 4.0	Ortsnamen © GeoNames · CC BY 4.0
+-	Search unavailable for this PDF	PDF-Suche nicht verfügbar
+-	Searching…	Suche läuft …
+-	No matches	Keine Treffer
+-	Opening PDF…	PDF wird geöffnet …
+-	PDF unavailable. Restore\s	PDF nicht verfügbar. Legen Sie die Datei\s
+-	\sin the references folder.	\swieder im Ordner references ab.
+-	of\s	von\s
+-	Could not open this PDF. Check the file in the references folder.	PDF konnte nicht geöffnet werden. Prüfen Sie die Datei im Ordner references.
+-	Page\s	Seite\s
+-	Could not display this page. Try another page.	Seite kann nicht angezeigt werden. Versuchen Sie eine andere Seite.
+-	Loading page…	Seite wird geladen …
+-	Page unavailable	Seite nicht verfügbar
+-	Exit full screen	Vollbild verlassen
+-	My Orchard may already be open. Close the other window and try again.	My Orchard ist möglicherweise bereits geöffnet. Schließen Sie das andere Fenster und versuchen Sie es erneut.
+-	Missing tree list.	Pflanzenliste fehlt.
+-	The orchard contains an invalid tree or photo reference.	Der Obstgarten enthält einen ungültigen Pflanzeneintrag oder Fotoverweis.
+-	Unsupported backup version.	Nicht unterstützte Sicherungsversion.
+-	The plant has changed.	Die Pflanze wurde geändert.
+-	Restore a valid backup before saving changes.	Stellen Sie vor dem Speichern eine gültige Sicherung wieder her.
+-	Tree data exceeds 64 MB.	Pflanzendaten überschreiten 64 MB.
+-	Choose a photo smaller than 64 MB.	Wählen Sie ein Foto unter 64 MB.
+-	Choose a photo under 100 megapixels.	Wählen Sie ein Foto mit weniger als 100 Megapixeln.
+-	Photo exceeds 64 MB.	Foto überschreitet 64 MB.
+-	A photo in this backup is damaged.	Ein Foto in dieser Sicherung ist beschädigt.
+-	Use a .zip file name.	Verwenden Sie einen Dateinamen mit der Endung .zip.
+-	A photo for\s	Ein Foto von\s
+-	\sis missing or damaged. Remove or replace it in Edit tree before exporting.	\sfehlt oder ist beschädigt. Entfernen oder ersetzen Sie es vor dem Export unter „Pflanze bearbeiten“.
+-	This is not a valid My Orchard backup.	Dies ist keine gültige My Orchard-Sicherung.
+-	A photo is missing or too large.	Ein Foto fehlt oder ist zu groß.
+-	Could not save the color palette for the next launch.	Die Farbpalette konnte nicht für den nächsten Start gespeichert werden.
+-	Could not save language.	Die Sprache konnte nicht gespeichert werden.
+-	Variety details	Sortendetails
+-	No description available in the references	In den Quellen ist keine Beschreibung verfügbar.
+-	Open source	Quelle öffnen
+-	Could not open this source in your browser.	Die Quelle konnte nicht im Browser geöffnet werden.
+-	Earlier references	Ältere Quellen
+-	Species photo ·\s	Foto der Obstart ·\s
+-	\s(published\s	\s(erschienen\s
+-	\s· p.\s	\s· S.\s
+-	Historical reference · p.\s	Historische Quelle · S.\s
+-	\s· printed p.\s	\s· Druckseite\s
+-	\s· PDF p.\s	\s· PDF-Seite\s
+-	Also searchable as\s	Auch auffindbar unter\s
+-	\s(ambiguous search term only).	\s(nur als mehrdeutiger Suchbegriff).
+-	Pome fruit	Kernobst
+-	Stone fruit	Steinobst
+-	Berries	Beerenobst
+-	Nuts	Schalenobst
+-	Other fruit	Sonstiges Obst
+-	My species	Eigene Obstarten
+-	Unknown	Unbekannt
+-	Rootstock not known	Unterlage unbekannt
+-	Use when the rootstock is not known.	Wählen, wenn die Unterlage unbekannt ist.
+-	Chance seedling	Zufallssämling
+-	No named variety	Keine benannte Sorte
+-	Browse suggestions (Alt+Down)	Vorschläge anzeigen (Alt+↓)
+-	Browse species	Obstarten anzeigen
+-	Browse varieties	Sorten anzeigen
+-	Browse rootstocks	Unterlagen anzeigen
+-	No matching species.	Keine passende Obstart.
+-	Select a listed species for suggestions, or type your own value.	Für Vorschläge eine Obstart wählen oder einen eigenen Wert eingeben.
+-	No matches. You can keep your own text.	Keine Treffer. Eigene Eingabe möglich.
+-	\s\s\s·   ↑ ↓  Browse    Enter  Select    Esc  Close	\s\s\s·   ↑ ↓  Blättern    Enter  Wählen    Esc  Schließen
+-	The local catalog could not be read. The built-in catalog is in use.	Lokaler Katalog nicht lesbar. Der integrierte Katalog wird verwendet.
+-	\s· Overlapping varieties	\s· Überlappende Sorten
+-	Start\s\s\s\s	Beginn\s\s\s\s
+-	End\s\s\s\s	Ende\s\s\s\s
+-	\s\s·  Next year	\s\s·  Nächstes Jahr
+-	Maximum\s	Höchstens\s
+-	\sdays. Choose a closer end date or select Start to begin again.	\sTage. Wählen Sie einen früheren Endtermin oder beginnen Sie mit „Beginn“ neu.
+-	Choose the first day. The next six days will be included automatically.	Wählen Sie den ersten Tag. Die nächsten sechs Tage werden automatisch einbezogen.
+-	Start and end dates swapped.	Anfangs- und Enddatum wurden vertauscht.
+-	Choose a later end date to extend the range, or select Start to begin again.	Wählen Sie ein späteres Ende zum Verlängern oder „Beginn“ für einen neuen Zeitraum.
+-	Add a plant to start your harvest calendar.	Fügen Sie eine Pflanze hinzu, um den Reifekalender zu nutzen.
+-	Edit a plant below to add its ripening period.	Bearbeiten Sie unten eine Pflanze, um die Reifezeit einzutragen.
+-	No plants ripening	Keine reifenden Pflanzen
+-	Edit	Bearbeiten
+-	Inspect ripening by day	Reifezeiten nach Tagen anzeigen
+-	\s(as supplied)	\s(wie bereitgestellt)
+-	Contains public sector information licensed under the\s	Enthält Informationen des öffentlichen Sektors unter folgender Lizenz:\s
+-	Slovenian variety list 2025	Slowenische Sortenliste 2025
+fruit.apple	Apple	Apfel
+fruit.crabapple	European crabapple	Holzapfel
+fruit.japanese-quince	Japanese quince	Japanische Zierquitte
+fruit.loquat	Loquat	Japanische Wollmispel
+fruit.medlar	Medlar	Mispel
+fruit.nashi	Nashi	Nashi-Birne
+fruit.pear	Pear	Birne
+fruit.quince	Quince	Quitte
+fruit.rowan	Rowan	Eberesche
+fruit.serviceberry	Saskatoon	Felsenbirne
+fruit.service-tree	Service tree	Speierling
+fruit.apricot	Apricot	Aprikose
+fruit.sweet-cherry	Cherry	Süßkirsche
+fruit.cherry-plum	Cherry plum	Kirschpflaume
+fruit.cornelian-cherry	Cornelian cherry	Kornelkirsche
+fruit.flat-peach	Flat peach	Plattpfirsich
+fruit.nanking-cherry	Nanking cherry	Filzkirsche
+fruit.nectarine	Nectarine	Nektarine
+fruit.peach	Peach	Pfirsich
+fruit.plum	Plum	Pflaume
+fruit.sloe	Sloe	Schlehe
+fruit.sour-cherry	Sour cherry	Sauerkirsche
+fruit.aronia	Aronia	Apfelbeere
+fruit.autumn-olive	Autumn olive	Doldige Ölweide
+fruit.bilberry	Bilberry	Waldheidelbeere
+fruit.blackcurrant	Black currant	Schwarze Johannisbeere
+fruit.blackberry	Blackberry	Brombeere
+fruit.blueberry	Blueberry	Kulturheidelbeere
+fruit.boysenberry	Boysenberry	Boysenbeere
+fruit.cranberry	Cranberry	Großfrüchtige Moosbeere
+fruit.elderberry	Elderberry	Holunder
+fruit.goji	Goji	Gojibeere
+fruit.gooseberry	Gooseberry	Stachelbeere
+fruit.haskap	Haskap	Honigbeere
+fruit.japanese-wineberry	Japanese wineberry	Japanische Weinbeere
+fruit.jostaberry	Jostaberry	Jostabeere
+fruit.lingonberry	Lingonberry	Preiselbeere
+fruit.loganberry	Loganberry	Loganbeere
+fruit.mulberry	Mulberry	Maulbeere
+fruit.raspberry	Raspberry	Himbeere
+fruit.redcurrant	Red currant	Rote Johannisbeere
+fruit.rosehip	Rose hip	Hagebutte
+fruit.schisandra	Schisandra	Schisandra
+fruit.sea-buckthorn	Sea buckthorn	Sanddorn
+fruit.strawberry	Strawberry	Erdbeere
+fruit.tayberry	Tayberry	Taybeere
+fruit.whitecurrant	White currant	Weiße Johannisbeere
+fruit.almond	Almond	Mandel
+fruit.chestnut	Chestnut	Esskastanie
+fruit.hazelnut	Hazelnut	Haselnuss
+fruit.pecan	Pecan	Pekannuss
+fruit.pistachio	Pistachio	Pistazie
+fruit.walnut	Walnut	Walnuss
+fruit.akebia	Akebia	Akebie
+fruit.carob	Carob	Johannisbrotbaum
+fruit.feijoa	Feijoa	Ananasguave
+fruit.fig	Fig	Feige
+fruit.grapefruit	Grapefruit	Grapefruit
+fruit.guava	Guava	Guave
+fruit.jujube	Jujube	Jujube
+fruit.kiwi	Kiwi	Kiwi
+fruit.kiwiberry	Kiwiberry	Minikiwi
+fruit.kumquat	Kumquat	Kumquat
+fruit.lemon	Lemon	Zitrone
+fruit.lime	Lime	Limette
+fruit.mandarin	Mandarin	Mandarine
+fruit.olive	Olive	Olive
+fruit.orange	Orange	Orange
+fruit.passionfruit	Passionfruit	Passionsfrucht
+fruit.pawpaw	Pawpaw (Asimina triloba)	Indianerbanane
+fruit.persimmon	Persimmon	Kaki
+fruit.pomegranate	Pomegranate	Granatapfel
+fruit.strawberry-tree	Strawberry tree	Erdbeerbaum
+fruit.grape	Table grape	Tafeltraube
+-	Add	Hinzufügen
+-	Selected	Ausgewählt
+-	plant	Pflanze
+-	plants	Pflanzen
+-	variety	Sorte
+-	varieties	Sorten
+-	species (one)	Obstart
+-	species	Obstarten
+-	result	Treffer
+-	results	Treffer
+-	day	Tag
+-	days	Tage
+-	With ripening period	Mit Reifezeit

@@ -81,7 +81,7 @@ namespace Orchard
             photos=Path.Combine(root,"Photos");
             Directory.CreateDirectory(photos);
             try { session=new FileStream(Path.Combine(root,"session.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None,1,FileOptions.DeleteOnClose); }
-            catch(IOException) { throw new IOException("My Orchard may already be open. Close the other window and try again."); }
+            catch(IOException) { throw new IOException(Lang.T("My Orchard may already be open. Close the other window and try again.")); }
             try {
                 Trees=new List<Tree>();
                 if(File.Exists(manifest)) using(var f=File.OpenRead(manifest)) {
@@ -99,7 +99,7 @@ namespace Orchard
         static void Validate(List<Tree> list)
         {
             var ids=new HashSet<string>();
-            if(list==null) throw new InvalidDataException("Missing tree list.");
+            if(list==null) throw new InvalidDataException(Lang.T("Missing tree list."));
             foreach(Tree t in list) {
                 Guid id;
                 if(t==null || !Guid.TryParseExact(t.Id,"N",out id) || !ids.Add(t.Id) ||
@@ -113,14 +113,14 @@ namespace Orchard
                    (t.Ripening.HasValue && !t.Ripening.Value.IsValid) ||
                    !t.Date.IsValid || (t.Status!="Planted" && t.Status!="Planned") || t.Photos==null ||
                    t.Photos.Any(p=>p==null || !Regex.IsMatch(p,@"\A[a-f0-9]{64}\.(jpg|png|gif|bmp)\z")))
-                    throw new InvalidDataException("The orchard contains an invalid tree or photo reference.");
+                    throw new InvalidDataException(Lang.T("The orchard contains an invalid tree or photo reference."));
             }
         }
         static bool Finite(double value) { return !Double.IsNaN(value) && !Double.IsInfinity(value); }
         static List<Tree> Read(Stream s)
         {
             var obj=(OrchardFile)new DataContractJsonSerializer(typeof(OrchardFile)).ReadObject(s);
-            if(obj==null || obj.Version!=1) throw new InvalidDataException("Unsupported backup version.");
+            if(obj==null || obj.Version!=1) throw new InvalidDataException(Lang.T("Unsupported backup version."));
             Validate(obj.Trees);
             return obj.Trees;
         }
@@ -172,12 +172,22 @@ namespace Orchard
             } catch(IOException) {} catch(UnauthorizedAccessException) {}
             return ColorPalette.DaylightBlaze;
         }
-        internal bool SavePalette(ColorPalette choice)
+        internal string LoadLanguage()
+        {
+            try {
+                var file=new FileInfo(Path.Combine(root,"language.txt"));
+                string code=file.Exists && file.Length<=16?File.ReadAllText(file.FullName).Trim():"en";
+                return code=="sl" || code=="de"?code:"en";
+            } catch(IOException) { return "en"; } catch(UnauthorizedAccessException) { return "en"; }
+        }
+        internal bool SaveLanguage(string code) { return SavePreference(Path.Combine(root,"language.txt"),code); }
+        internal bool SavePalette(ColorPalette choice) { return SavePreference(ThemePath,choice.ToString()); }
+        bool SavePreference(string path,string value)
         {
             string temp=Path.Combine(root,Guid.NewGuid().ToString("N")+".tmp");
             try {
-                File.WriteAllText(temp,choice.ToString());
-                Replace(temp,ThemePath);
+                File.WriteAllText(temp,value);
+                Replace(temp,path);
                 return true;
             } catch(IOException) {} catch(UnauthorizedAccessException) {}
             finally { Cleanup(temp); }
@@ -223,7 +233,7 @@ namespace Orchard
         {
             var next=new List<Tree>(Trees);
             int index=next.IndexOf(tree);
-            if(index<0) throw new InvalidOperationException("The plant has changed.");
+            if(index<0) throw new InvalidOperationException(Lang.T("The plant has changed."));
             next[index]=tree.WithPhotos(photos);
             var held=tree.Photos.Except(photos).Where(retainedPhotos.Add).ToList();
             try { Save(next); }
@@ -239,14 +249,14 @@ namespace Orchard
 
         public void Save(List<Tree> next)
         {
-            if(NeedsRecovery) throw new InvalidDataException("Restore a valid backup before saving changes.");
+            if(NeedsRecovery) throw new InvalidDataException(Lang.T("Restore a valid backup before saving changes."));
             Validate(next);
             var unused=Names(Trees).Except(Names(next)).ToList();
             string tmp=Path.Combine(root,Guid.NewGuid().ToString("N")+".tmp");
             try {
                 using(var f=File.Create(tmp)) {
                     Write(f,next);
-                    if(f.Length>Limit) throw new InvalidDataException("Tree data exceeds 64 MB.");
+                    if(f.Length>Limit) throw new InvalidDataException(Lang.T("Tree data exceeds 64 MB."));
                     f.Flush(true);
                 }
                 Replace(tmp,manifest);
@@ -262,10 +272,10 @@ namespace Orchard
         public static BitmapSource Picture(string path,int width)
         {
             using(var file=File.OpenRead(path)) {
-                if(file.Length>Limit) throw new InvalidDataException("Choose a photo smaller than 64 MB.");
+                if(file.Length>Limit) throw new InvalidDataException(Lang.T("Choose a photo smaller than 64 MB."));
                 var decoder=BitmapDecoder.Create(file,BitmapCreateOptions.DelayCreation,BitmapCacheOption.None);
                 var frame=decoder.Frames[0];
-                if((long)frame.PixelWidth*frame.PixelHeight>100000000) throw new InvalidDataException("Choose a photo under 100 megapixels.");
+                if((long)frame.PixelWidth*frame.PixelHeight>100000000) throw new InvalidDataException(Lang.T("Choose a photo under 100 megapixels."));
                 int orientation=1;
                 if(decoder is JpegBitmapDecoder) {
                     try {
@@ -296,12 +306,12 @@ namespace Orchard
                     byte[] buffer=new byte[81920];
                     int n;
                     while((n=input.Read(buffer,0,buffer.Length))>0) {
-                        if(dest.Length+n>Limit) throw new InvalidDataException("Photo exceeds 64 MB.");
+                        if(dest.Length+n>Limit) throw new InvalidDataException(Lang.T("Photo exceeds 64 MB."));
                         dest.Write(buffer,0,n);
                     }
                 }
                 string digest=Hash(tmp), name=digest+extension;
-                if(expected!=null && expected!=name) throw new InvalidDataException("A photo in this backup is damaged.");
+                if(expected!=null && expected!=name) throw new InvalidDataException(Lang.T("A photo in this backup is damaged."));
                 Picture(tmp,240);
                 string target=Photo(name);
                 if(!File.Exists(target) || Hash(target)!=digest) Replace(tmp,target);
@@ -322,7 +332,7 @@ namespace Orchard
                     if(!existing.Contains(name) || !String.Equals(path,Photo(name),StringComparison.OrdinalIgnoreCase)) {
                         string ext=Path.GetExtension(path).ToLowerInvariant();
                         if(ext==".jpeg") ext=".jpg";
-                        if(!new[]{".jpg",".png",".gif",".bmp"}.Contains(ext)) throw new InvalidDataException("Choose a JPG, PNG, GIF or BMP photo.");
+                        if(!new[]{".jpg",".png",".gif",".bmp"}.Contains(ext)) throw new InvalidDataException(Lang.T("Choose a JPG, PNG, GIF or BMP photo."));
                         using(var f=File.OpenRead(path)) name=Import(f,ext,null);
                         if(!existing.Contains(name)) added.Add(name);
                     }
@@ -334,7 +344,7 @@ namespace Orchard
         }
         public void Export(string file)
         {
-            if(!file.EndsWith(".zip",StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Use a .zip file name.");
+            if(!file.EndsWith(".zip",StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException(Lang.T("Use a .zip file name."));
             string temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
             try {
                 using(var stream=File.Create(temp))
@@ -344,7 +354,7 @@ namespace Orchard
                         string path=Photo(name);
                         if(!File.Exists(path) || !name.StartsWith(Hash(path),StringComparison.Ordinal)) {
                             var tree=Trees.First(t=>t.Photos.Contains(name));
-                            throw new InvalidDataException("A photo for "+tree.Title+" is missing or damaged. Remove or replace it in Edit tree before exporting.");
+                            throw new InvalidDataException(Lang.T("A photo for ")+tree.Title+Lang.T(" is missing or damaged. Remove or replace it in Edit tree before exporting."));
                         }
                         using(var s=zip.CreateEntry("Photos/"+name,CompressionLevel.NoCompression).Open())
                         using(var input=File.OpenRead(path)) input.CopyTo(s);
@@ -363,11 +373,11 @@ namespace Orchard
                 using(var stream=File.OpenRead(file))
                 using(var zip=new ZipArchive(stream,ZipArchiveMode.Read)) {
                     var item=zip.GetEntry("orchard.json");
-                    if(item==null || item.Length>Limit) throw new InvalidDataException("This is not a valid My Orchard backup.");
+                    if(item==null || item.Length>Limit) throw new InvalidDataException(Lang.T("This is not a valid My Orchard backup."));
                     using(var s=item.Open()) next=Read(s);
                     foreach(string name in Names(next)) {
                         var photo=zip.GetEntry("Photos/"+name);
-                        if(photo==null || photo.Length>Limit) throw new InvalidDataException("A photo is missing or too large.");
+                        if(photo==null || photo.Length>Limit) throw new InvalidDataException(Lang.T("A photo is missing or too large."));
                         using(var s=photo.Open()) Import(s,Path.GetExtension(name),name);
                         if(!existing.Contains(name)) imported.Add(name);
                     }

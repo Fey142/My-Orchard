@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0
+
+### Language settings
+
+- Choose **English**, **Slovenščina** or **Deutsch** under **Settings → Language**. The interface updates immediately and keeps unsaved plant edits. English remains the default. My Orchard remembers the choice after restart.
+- Translated the plant list and forms, calendars, orchard map controls, Harvest Overview, reference and PDF controls, backup dialogs and messages. Adjusted narrow layouts for longer labels.
+
+### Species and variety details
+
+- Added Slovenian and German names for all 74 fruit species. Search by a translated name to find the same catalog entry, varieties and rootstocks.
+- Added offline Slovenian and German translations of 472 distinct cultivar summaries, including Saskatoon. Each summary retains its source and edition information. New or edited summaries fall back to English until a translation is available.
+- Language changes preserve stored plant records, cultivar names, personal notes and original reference documents.
+
 ## [0.4.0](https://github.com/Fey142/My-Orchard/releases/tag/0.4.0)
 
 ### Plants and photos

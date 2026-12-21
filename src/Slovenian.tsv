@@ -1,0 +1,378 @@
+Resource	English	Slovenian
+UiSettings	Settings	Nastavitve
+UiBackups	Backups	Varnostne kopije
+UiReferences	References	Viri
+UiPlants	Plants	Rastline
+UiOrchardMap	Orchard Map	Zemljevid sadovnjaka
+UiHarvestOverview	Harvest Overview	Pregled zorenja
+UiRipening	Ripening	Zorenje
+UiOverlappingVarieties	Overlapping varieties	Prekrivanje sort
+UiIndividualPlants	Individual plants	Posamezne rastline
+UiGroupBySpecies	Group by species	Združi po vrstah
+UiGroupEverything	Group everything	Združi vse
+UiAllPlants	All plants	Vse rastline
+UiNoRipeningDate	No ripening date	Brez obdobja zorenja
+UiNoPlantsWithoutARipeningPeriod	No plants without a ripening period.	Vse rastline imajo določeno obdobje zorenja.
+UiCancel	Cancel	Prekliči
+UiZoomOut	Zoom out	Pomanjšaj
+UiZoomIn	Zoom in	Povečaj
+UiEnterATownATownAndCountryOrLatitudeLongitu	Enter a town, a town and country, or latitude, longitude. Press Enter to search.	Vnesite kraj, kraj in državo ali zemljepisno širino in dolžino. Za iskanje pritisnite Enter.
+UiSearchForAPlaceOrCoordinates	Search for a place or coordinates	Poišči kraj ali koordinate
+UiSearchPlacesOrCoordinates	Search places or coordinates	Iskanje krajev ali koordinat
+UiSearch	Search	Išči
+UiFindAPlaceOrMarkEnteredCoordinates	Find a place or mark entered coordinates	Poišči kraj ali označi vnesene koordinate
+UiOpenInGoogleSatellite	Open in Google Satellite	Odpri satelitski pogled v Googlu
+UiOpensGoogleMapsInYourBrowserAndSharesTheSe	Opens Google Maps in your browser and shares the selected coordinates or map center with Google.	Odpre Google Zemljevide v brskalniku in Googlu posreduje izbrane koordinate ali središče zemljevida.
+UiOrchardMapUnavailable	Orchard map unavailable	Zemljevid sadovnjaka ni na voljo
+UiFitToView	Fit to view	Prikaži vse
+UiAddTreeHere	Add tree here	Dodaj rastlino tu
+UiConfirmLocation	Confirm location	Potrdi lokacijo
+UiClickForCoordinates	Click for coordinates	Kliknite za koordinate
+UiRetry	Retry	Poskusi znova
+UiAddPlant	Add plant	Dodaj rastlino
+UiSearchPlants	Search plants…	Išči rastline …
+UiSearchTrees	Search trees	Iskanje rastlin
+UiClearSearch	Clear search	Počisti iskanje
+UiSortBy	Sort by	Razvrsti po
+UiAZ	A–Z	A–Ž
+UiPlantingYearNewestFirst	Planting year: newest first	Leto sajenja, najprej novejše
+UiPlantingYearOldestFirst	Planting year: oldest first	Leto sajenja, najprej starejše
+UiRipeningTime	Ripening time	Čas zorenja
+UiAllFruitSpecies	All fruit species	Vse sadne vrste
+UiFilterByFruitSpecies	Filter by fruit species	Filtriraj po sadni vrsti
+UiClearSpeciesFilter	Clear species filter	Počisti filter sadnih vrst
+UiAll	All	Vse
+UiPlanted	Planted	Posajene
+UiPlanned	Planned	Načrtovane
+UiSavedOnThisDevice	Saved on this device	Shranjeno v tej napravi
+UiEditPlant	Edit plant	Uredi rastlino
+UiWelcomeToMyOrchard	Welcome to My Orchard	Dobrodošli v My Orchard
+UiAddPhotos	Add photos	Dodaj fotografije
+UiPhotos	Photos	Fotografije
+UiNotes	Notes	Zapiski
+UiDelete	Delete	Izbriši
+UiSaveTree	Save tree	Shrani rastlino
+UiFruitSpecies	Fruit species *	Sadna vrsta *
+UiChooseOrTypeYourOwn	Choose or type your own	Izberite ali vpišite svojo
+UiFruitSpeciesAlt	Fruit species	Sadna vrsta
+UiVariety	Variety	Sorta
+UieGGala	e.g. Gala	npr. Gala
+UiRootstock	Rootstock	Podlaga
+UieGM9	e.g. M9	npr. M9
+UiPlantingDate	Planting Date	Datum sajenja
+UiChooseAYearMonthOrExactDate	Choose a year, month or exact date	Izberite leto, mesec ali točen datum
+UiLocation	Location	Lokacija
+UieGRow1NearTheGate	e.g. Row 1, near the gate	npr. prva vrsta pri vhodu
+UiPickLocationOnMap	Pick location on map	Izberi lokacijo na zemljevidu
+UiStatus	Status	Stanje
+UiRipeningPeriod	Ripening period	Obdobje zorenja
+UiChooseAStartDayAndAnOptionalLaterEndDay	Choose a start day and an optional later end day	Izberite začetni dan in po želji poznejši končni dan
+UiAddObservationsCareNotesOrReminders	Add observations, care notes or reminders...	Dodajte opažanja, zapiske o negi ali opomnike …
+UiCloseSettings	Close settings	Zapri nastavitve
+UiLanguage	Language	Jezik
+UiColorPalette	Color Palette	Barvna paleta
+UiCloseReferences	Close references	Zapri vire
+UiSlovenianFruitSelection	Slovenian Fruit Selection	Slovenski sadni izbor
+UiSlovenianPDFsOpenFromTheLocalReferencesFol	Slovenian PDFs   ·   Open from the local references folder	Slovenski dokumenti PDF   ·   Iz lokalne mape references
+UiOpenPDF	Open PDF	Odpri PDF
+Ui2026ElectronicEdition155Pages	2026   ·   Electronic edition   ·   155 pages	2026   ·   Elektronska izdaja   ·   155 strani
+Ui2022ElectronicVersion159Pages	2022   ·   Electronic version   ·   159 pages	2022   ·   Elektronska različica   ·   159 strani
+Ui2018Published2019148Pages	2018   ·   Published 2019   ·   148 pages	2018   ·   Izšlo leta 2019   ·   148 strani
+Ui2014Published201574Pages	2014   ·   Published 2015   ·   74 pages	2014   ·   Izšlo leta 2015   ·   74 strani
+Ui2010Published2011110Pages	2010   ·   Published 2011   ·   110 pages	2010   ·   Izšlo leta 2011   ·   110 strani
+Ui1928MHumekNUKDLibSi122Pages	1928   ·   M. Humek   ·   NUK / dLib.si   ·   122 pages	1928   ·   M. Humek   ·   NUK / dLib.si   ·   122 strani
+UiHistoricalReference	Historical reference	Zgodovinski vir
+UiPDFsOpenLocallyHistoricalNamesFollowTheOri	PDFs open locally. Historical names follow the original spelling. The catalog is incomplete and does not check graft compatibility.	Dokumenti PDF se odprejo lokalno. Zgodovinska imena ohranjajo izvirni zapis. Katalog ni popoln in ne preverja skladnosti sorte s podlago.
+UiPreviousMonth	Previous month	Prejšnji mesec
+UiNextMonth	Next month	Naslednji mesec
+UiClear	Clear	Počisti
+UiConfirm	Confirm	Potrdi
+UiYear	Year	Leto
+UiSelectAYear	Select a year	Izberite leto
+UiMonthAndDayAreOptional	Month and day are optional.	Mesec in dan sta neobvezna.
+UiYearOnly	Year only	Samo leto
+UiMonthOptional	Month (optional)	Mesec (neobvezno)
+UiConfirmTheYearOrChooseAMonth	Confirm the year or choose a month.	Potrdite leto ali izberite mesec.
+UiMonthOnly	Month only	Samo mesec
+UiDayOptional	Day (optional)	Dan (neobvezno)
+UiMo	Mo	Po
+UiTu	Tu	To
+UiWe	We	Sr
+UiTh	Th	Če
+UiFr	Fr	Pe
+UiSa	Sa	So
+UiSu	Su	Ne
+UiCloseBackups	Close backups	Zapri varnostne kopije
+UiExportYourOrchard	Export your orchard	Izvoz sadovnjaka
+UiSaveAllTreesNotesAndPhotosTogetherInAZIPFi	Save all trees, notes and photos together in a ZIP file.	Shranite vse rastline, zapiske in fotografije v datoteko ZIP.
+UiExportBackup	Export backup	Izvozi varnostno kopijo
+UiRestoreFromABackup	Restore from a backup	Obnovitev iz varnostne kopije
+UiReplaceThisOrchardWithASavedZIPFileACopyOf	Replace this orchard with a saved ZIP file. A copy of your current orchard will be kept in the Data folder.	Podatke zamenjajte z vsebino datoteke ZIP. Kopija trenutnega sadovnjaka bo shranjena v mapi Data.
+UiRestoreBackup	Restore backup	Obnovi iz kopije
+UiClosePDF	Close PDF	Zapri PDF
+UiClosePDFEsc	Close PDF (Esc)	Zapri PDF (Esc)
+UiFullScreenF11	Full screen (F11)	Celoten zaslon (F11)
+UiFullScreen	Full screen	Celoten zaslon
+UiPreviousPage	Previous page	Prejšnja stran
+UiPreviousPagePageUp	Previous page (Page Up)	Prejšnja stran (Page Up)
+UiPDFPage	PDF page	Stran v PDF-ju
+UiEnterAPageNumberAndPressEnter	Enter a page number and press Enter	Vnesite številko strani in pritisnite Enter
+UiNextPage	Next page	Naslednja stran
+UiNextPagePageDown	Next page (Page Down)	Naslednja stran (Page Down)
+UiFitPage	Fit page	Prilagodi stran
+UiNext	Next	Naprej
+UiNextMatch	Next match	Naslednji zadetek
+UiNextMatchEnterOrF3	Next match (Enter or F3)	Naslednji zadetek (Enter ali F3)
+UiPrevious	Previous	Nazaj
+UiPreviousMatch	Previous match	Prejšnji zadetek
+UiPreviousMatchShiftEnterOrShiftF3	Previous match (Shift + Enter or Shift + F3)	Prejšnji zadetek (Shift + Enter ali Shift + F3)
+UiSearchThisPDF	Search this PDF…	Išči v PDF-ju …
+UiSearchThisPDFCtrlF	Search this PDF (Ctrl + F)	Išči v PDF-ju (Ctrl + F)
+UiSearchThisPDFAlt	Search this PDF	Išči v PDF-ju
+UiClose	Close	Zapri
+UiPlantedStatus	Planted status	Posajena
+UiPlannedStatus	Planned status	Načrtovana
+UiDaylightBlaze	Daylight Blaze	Svetel dan
+UiMossyMidnight	Mossy Midnight	Polnočni mah
+UiCharcoalGrove	Charcoal Grove	Grafitni gaj
+UiOpenPDF2026	Open PDF 2026	Odpri PDF 2026
+UiOpenPDF2022	Open PDF 2022	Odpri PDF 2022
+UiOpenPDF2018	Open PDF 2018	Odpri PDF 2018
+UiOpenPDF2014	Open PDF 2014	Odpri PDF 2014
+UiOpenPDF2010	Open PDF 2010	Odpri PDF 2010
+UiOpenPDF1928	Open PDF 1928	Odpri PDF 1928
+UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični sadjar 1923
+-	Your trees will appear here.	Tu bodo prikazane vaše rastline.
+-	No matching trees.	Ni ustreznih rastlin.
+-	No matching trees	Ni ustreznih rastlin
+-	Keep photos, planting details and notes for every tree in your orchard. Add a tree to get started.	Za vsako rastlino shranite fotografije, podatke o sajenju in zapiske. Za začetek dodajte prvo rastlino.
+-	Try a different search or clear the filters to see all your trees.	Poskusite z drugim iskalnim izrazom ali počistite filtre za prikaz vseh rastlin.
+-	+   Add your first tree	+   Dodaj prvo rastlino
+-	Clear filters	Počisti filtre
+-	No notes yet.	Za zdaj ni zapiskov.
+-	Photo removed	Odstranjeno
+-	Undo	Razveljavi
+-	Photo removed. Undo	Fotografija odstranjena. Razveljavi
+-	Could not update photos.\n\n	Fotografij ni bilo mogoče posodobiti.\n\n
+-	View photo	Prikaži fotografijo
+-	Unavailable	Ni na voljo
+-	Remove photo	Odstrani fotografijo
+-	Add more	Dodaj še
+-	Choose photos or drop them here	Izberite ali spustite fotografije
+-	Add the first photo of this tree	Dodaj prvo fotografijo rastline
+-	My Orchard   ·   Photo\s	My Orchard   ·   Fotografija\s
+-	\sof\s	\sod\s
+-	Photo unavailable	Fotografija ni na voljo
+-	Choose a JPG, PNG, GIF or BMP photo.	Izberite fotografijo JPG, PNG, GIF ali BMP.
+-	Could not add these photos.\n\n	Fotografij ni bilo mogoče dodati.\n\n
+-	Editing tree	Urejanje rastline
+-	Save changes	Shrani spremembe
+-	Discard unsaved changes?	Želite zavreči neshranjene spremembe?
+-	Delete\s	Želite izbrisati rastlino\s
+-	\sand its photos from this orchard?	\sin njene fotografije iz sadovnjaka?
+-	Could not delete the tree.\n\n	Rastline ni bilo mogoče izbrisati.\n\n
+-	My Orchard   ·   Working...	My Orchard   ·   Obdelovanje …
+-	Enter the fruit species.	Vnesite sadno vrsto.
+-	Could not save this tree.\n\n	Rastline ni bilo mogoče shraniti.\n\n
+-	Backup exported to\n	Varnostna kopija je shranjena v\n
+-	Could not export a backup.\n\n	Varnostne kopije ni bilo mogoče izvoziti.\n\n
+-	Replace all current trees and photos with the contents of\s	Želite zamenjati vse trenutne rastline in fotografije z vsebino datoteke\s
+-	?\n\nA copy of your current orchard will be kept in the Data folder.	?\n\nKopija trenutnega sadovnjaka bo shranjena v mapi Data.
+-	Backup restored. Trees in this orchard:\s	Obnovitev je uspela. Število rastlin v sadovnjaku:\s
+-	\n\nPrevious orchard saved to\n	\n\nPrejšnji sadovnjak je shranjen v\n
+-	Could not restore this backup.\n\n	Varnostne kopije ni bilo mogoče obnoviti.\n\n
+-	The local tree file could not be read. Restore from a My Orchard backup? The unreadable file will be kept in the Data folder.	Datoteke z rastlinami ni bilo mogoče prebrati. Želite obnoviti varnostno kopijo My Orchard? Neberljiva datoteka bo ostala v mapi Data.
+-	Could not open My Orchard.\n\n	Aplikacije My Orchard ni bilo mogoče odpreti.\n\n
+-	My Orchard backup (*.zip)	Varnostna kopija My Orchard (*.zip)
+-	Loading map…	Nalaganje zemljevida …
+-	Some images unavailable. Retry or use another layer.	Nekateri posnetki niso na voljo. Poskusite znova.
+-	Auto · GURS DOF025 · Slovenia	Samodejno · GURS DOF025 · Slovenija
+-	Auto · basemap.at · Austria	Samodejno · basemap.at · Avstrija
+-	Auto · SWISSIMAGE · Switzerland	Samodejno · SWISSIMAGE · Švica
+-	Auto · OpenAerialMap where available	Samodejno · OpenAerialMap, kjer je na voljo
+-	Sentinel-2 · Zoom in for local imagery	Sentinel-2 · Povečajte za lokalne posnetke
+-	Sentinel-2 · 2016–17 · No local detail here	Sentinel-2 · 2016–17 · Brez podrobnejših posnetkov
+-	Select a location on the map first.	Najprej izberite lokacijo na zemljevidu.
+-	Choose a point in Slovenia	Izberite točko v Sloveniji
+-	Choose a point on the map	Izberite točko na zemljevidu
+-	Click the tree trunk	Kliknite na deblo
+-	Click to choose a location	Kliknite za izbiro lokacije
+-	Service as accessed\s	Dostop do storitve\s
+-	Outside coverage. Use Fit to view.	Zunaj območja. Izberite Prikaži vse.
+-	Map incomplete. Check your connection.	Zemljevid je nepopoln. Preverite povezavo.
+-	2016–17 · 10 m/pixel · Use coordinates for trees	2016–17 · 10 m/piksel · Za rastline uporabite koordinate
+-	Source: 25 cm/pixel · aerial photo	Letalski posnetek · 25 cm/piksel
+-	Scroll to zoom · Drag to pan	Povečava s koleščkom · Premik s potegom
+-	Use latitude (±85.05), longitude (±180)	Vnesite širino (±85.05) in dolžino (±180)
+-	Enter a place or latitude, longitude	Vnesite kraj ali zemljepisno širino in dolžino
+-	Place not found. Try a nearby town or coordinates.	Kraja ni mogoče najti. Poskusite z bližnjim krajem ali koordinatami.
+-	Place search unavailable. Enter coordinates.	Iskanje krajev ni na voljo. Vnesite koordinate.
+-	Place names © GeoNames · CC BY 4.0	Imena krajev © GeoNames · CC BY 4.0
+-	Search unavailable for this PDF	Iskanje v tem PDF-ju ni na voljo
+-	Searching…	Iskanje …
+-	No matches	Ni zadetkov
+-	Opening PDF…	Odpiranje PDF-ja …
+-	PDF unavailable. Restore\s	PDF ni na voljo. Vrnite datoteko\s
+-	\sin the references folder.	\sv mapo references.
+-	of\s	od\s
+-	Could not open this PDF. Check the file in the references folder.	PDF-ja ni bilo mogoče odpreti. Preverite datoteko v mapi references.
+-	Page\s	Stran\s
+-	Could not display this page. Try another page.	Strani ni bilo mogoče prikazati. Poskusite z drugo stranjo.
+-	Loading page…	Nalaganje strani …
+-	Page unavailable	Stran ni na voljo
+-	Exit full screen	Zapusti celozaslonski prikaz
+-	My Orchard may already be open. Close the other window and try again.	My Orchard je morda že odprt. Zaprite drugo okno in poskusite znova.
+-	Missing tree list.	Manjka seznam rastlin.
+-	The orchard contains an invalid tree or photo reference.	Sadovnjak vsebuje neveljaven zapis rastline ali sklic na fotografijo.
+-	Unsupported backup version.	Nepodprta različica varnostne kopije.
+-	The plant has changed.	Podatki o rastlini so se spremenili.
+-	Restore a valid backup before saving changes.	Pred shranjevanjem sprememb obnovite veljavno varnostno kopijo.
+-	Tree data exceeds 64 MB.	Podatki o rastlinah presegajo 64 MB.
+-	Choose a photo smaller than 64 MB.	Izberite fotografijo, manjšo od 64 MB.
+-	Choose a photo under 100 megapixels.	Izberite fotografijo z manj kot 100 milijoni pikslov.
+-	Photo exceeds 64 MB.	Fotografija presega 64 MB.
+-	A photo in this backup is damaged.	Fotografija v varnostni kopiji je poškodovana.
+-	Use a .zip file name.	Uporabite ime datoteke s končnico .zip.
+-	A photo for\s	Fotografija rastline\s
+-	\sis missing or damaged. Remove or replace it in Edit tree before exporting.	\smanjka ali je poškodovana. Pred izvozom jo odstranite ali zamenjajte v obrazcu Uredi rastlino.
+-	This is not a valid My Orchard backup.	To ni veljavna varnostna kopija aplikacije My Orchard.
+-	A photo is missing or too large.	Fotografija manjka ali je prevelika.
+-	Could not save the color palette for the next launch.	Izbire barvne palete ni bilo mogoče shraniti.
+-	Could not save language.	Izbire jezika ni bilo mogoče shraniti.
+-	Variety details	Podatki o sorti
+-	No description available in the references	V virih ni opisa sorte
+-	Open source	Odpri vir
+-	Could not open this source in your browser.	Vira ni bilo mogoče odpreti v brskalniku.
+-	Earlier references	Starejši viri
+-	Species photo ·\s	Fotografija vrste ·\s
+-	\s(published\s	\s(izšlo\s
+-	\s· p.\s	\s· str.\s
+-	Historical reference · p.\s	Zgodovinski vir · str.\s
+-	\s· printed p.\s	\s· tiskana str.\s
+-	\s· PDF p.\s	\s· str. PDF\s
+-	Also searchable as\s	Iskanje tudi po izrazu\s
+-	\s(ambiguous search term only).	\s(večpomenski izraz).
+-	Pome fruit	Pečkarji
+-	Stone fruit	Koščičarji
+-	Berries	Jagodičje
+-	Nuts	Lupinarji
+-	Other fruit	Druge sadne vrste
+-	My species	Moje vrste
+-	Unknown	Neznana
+-	Rootstock not known	Podlaga ni znana
+-	Use when the rootstock is not known.	Izberite, če ne poznate podlage.
+-	Chance seedling	Naključni sejanec
+-	No named variety	Brez poimenovane sorte
+-	Browse suggestions (Alt+Down)	Prikaži predloge (Alt+↓)
+-	Browse species	Prikaži vrste
+-	Browse varieties	Prikaži sorte
+-	Browse rootstocks	Prikaži podlage
+-	No matching species.	Ni ustreznih vrst.
+-	Select a listed species for suggestions, or type your own value.	Za predloge izberite vrsto s seznama ali vnesite svojo vrednost.
+-	No matches. You can keep your own text.	Ni zadetkov. Svoj vnos lahko ohranite.
+-	\s\s\s·   ↑ ↓  Browse    Enter  Select    Esc  Close	\s\s\s·   ↑ ↓  Premik    Enter  Izberi    Esc  Zapri
+-	The local catalog could not be read. The built-in catalog is in use.	Lokalnega kataloga ni bilo mogoče prebrati. Uporabljen je vgrajeni katalog.
+-	\s· Overlapping varieties	\s· Prekrivanje sort
+-	Start\s\s\s\s	Začetek\s\s\s\s
+-	End\s\s\s\s	Konec\s\s\s\s
+-	\s\s·  Next year	\s\s·  Naslednje leto
+-	Maximum\s	Največ\s
+-	\sdays. Choose a closer end date or select Start to begin again.	\sdni. Izberite bližji končni datum ali nov začetek.
+-	Choose the first day. The next six days will be included automatically.	Izberite prvi dan. Naslednjih šest dni bo vključenih samodejno.
+-	Start and end dates swapped.	Začetni in končni datum sta zamenjana.
+-	Choose a later end date to extend the range, or select Start to begin again.	Za podaljšanje izberite poznejši datum ali določite nov začetek.
+-	Add a plant to start your harvest calendar.	Za prikaz koledarja zorenja dodajte rastlino.
+-	Edit a plant below to add its ripening period.	Spodaj izberite Uredi in vnesite obdobje zorenja.
+-	No plants ripening	Nobena rastlina ne zori
+-	Edit	Uredi
+-	Inspect ripening by day	Pregled zorenja po dnevih
+-	\s(as supplied)	\s(kot je bilo predloženo)
+-	Contains public sector information licensed under the\s	Vsebuje informacije javnega sektorja z licenco\s
+-	Slovenian variety list 2025	Slovenska sortna lista 2025
+fruit.apple	Apple	Jablana
+fruit.crabapple	European crabapple	Lesnika
+fruit.japanese-quince	Japanese quince	Japonska kutina
+fruit.loquat	Loquat	Japonska nešplja
+fruit.medlar	Medlar	Nešplja
+fruit.nashi	Nashi	Azijska hruška
+fruit.pear	Pear	Hruška
+fruit.quince	Quince	Kutina
+fruit.rowan	Rowan	Jerebika
+fruit.serviceberry	Saskatoon	Šmarna hrušica
+fruit.service-tree	Service tree	Skorš
+fruit.apricot	Apricot	Marelica
+fruit.sweet-cherry	Cherry	Češnja
+fruit.cherry-plum	Cherry plum	Češnjeva sliva
+fruit.cornelian-cherry	Cornelian cherry	Debeloplodni dren
+fruit.flat-peach	Flat peach	Kitajska breskev
+fruit.nanking-cherry	Nanking cherry	Korejska češnja
+fruit.nectarine	Nectarine	Nektarina
+fruit.peach	Peach	Breskev
+fruit.plum	Plum	Sliva
+fruit.sloe	Sloe	Črni trn
+fruit.sour-cherry	Sour cherry	Višnja
+fruit.aronia	Aronia	Aronija
+fruit.autumn-olive	Autumn olive	Kobulasta oljčica
+fruit.bilberry	Bilberry	Gozdna borovnica
+fruit.blackcurrant	Black currant	Črni ribez
+fruit.blackberry	Blackberry	Robida
+fruit.blueberry	Blueberry	Ameriška borovnica
+fruit.boysenberry	Boysenberry	Boysenova robida
+fruit.cranberry	Cranberry	Ameriška brusnica
+fruit.elderberry	Elderberry	Bezeg
+fruit.goji	Goji	Goji jagoda
+fruit.gooseberry	Gooseberry	Kosmulja
+fruit.haskap	Haskap	Sibirska borovnica
+fruit.japanese-wineberry	Japanese wineberry	Japonska malina
+fruit.jostaberry	Jostaberry	Josta
+fruit.lingonberry	Lingonberry	Brusnica
+fruit.loganberry	Loganberry	Loganova robida
+fruit.mulberry	Mulberry	Murva
+fruit.raspberry	Raspberry	Malina
+fruit.redcurrant	Red currant	Rdeči ribez
+fruit.rosehip	Rose hip	Šipek
+fruit.schisandra	Schisandra	Šisandra
+fruit.sea-buckthorn	Sea buckthorn	Rakitovec
+fruit.strawberry	Strawberry	Jagoda
+fruit.tayberry	Tayberry	Tayberry
+fruit.whitecurrant	White currant	Beli ribez
+fruit.almond	Almond	Mandelj
+fruit.chestnut	Chestnut	Kostanj
+fruit.hazelnut	Hazelnut	Leska
+fruit.pecan	Pecan	Pekan
+fruit.pistachio	Pistachio	Pistacija
+fruit.walnut	Walnut	Oreh
+fruit.akebia	Akebia	Akebija
+fruit.carob	Carob	Rožičevec
+fruit.feijoa	Feijoa	Fejoja
+fruit.fig	Fig	Figa
+fruit.grapefruit	Grapefruit	Grenivka
+fruit.guava	Guava	Guava
+fruit.jujube	Jujube	Žižola
+fruit.kiwi	Kiwi	Kivi
+fruit.kiwiberry	Kiwiberry	Mini kivi
+fruit.kumquat	Kumquat	Kumkvat
+fruit.lemon	Lemon	Limona
+fruit.lime	Lime	Limeta
+fruit.mandarin	Mandarin	Mandarina
+fruit.olive	Olive	Oljka
+fruit.orange	Orange	Pomaranča
+fruit.passionfruit	Passionfruit	Pasijonka
+fruit.pawpaw	Pawpaw (Asimina triloba)	Asimina
+fruit.persimmon	Persimmon	Kaki
+fruit.pomegranate	Pomegranate	Granatno jabolko
+fruit.strawberry-tree	Strawberry tree	Jagodičnica
+fruit.grape	Table grape	Namizno grozdje
+-	Add	Dodaj
+-	Selected	Izbrano
+-	plant	rastlina
+-	plants	rastlin
+-	variety	sorta
+-	varieties	sort
+-	species (one)	vrsta
+-	species	vrst
+-	result	zadetek
+-	results	zadetkov
+-	day	dan
+-	days	dni
+-	With ripening period	Z obdobjem zorenja

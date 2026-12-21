@@ -46,21 +46,21 @@
   </Style>
   <DataTemplate x:Key="Choice">
    <StackPanel Margin="8,4,8,5">
-    <TextBlock Text="{Binding Name}" FontSize="14" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+    <TextBlock Text="{Binding DisplayName}" FontSize="14" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
     <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource ChoiceSub}" TextTrimming="CharacterEllipsis"/>
    </StackPanel>
   </DataTemplate>
   <DataTemplate x:Key="SpeciesChoice">
    <StackPanel Margin="8,4,8,5">
-    <TextBlock Text="{Binding PickerName}" FontSize="15" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding DisplayPicker}" FontSize="15" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
     <TextBlock x:Name="Scientific" Text="{Binding ScientificName}" FontSize="13" FontStyle="Italic" Foreground="{DynamicResource Secondary}" TextWrapping="Wrap"/>
-    <TextBlock x:Name="Other" Text="{Binding OtherNames}" FontSize="12" Foreground="{DynamicResource ChoiceSub}" TextWrapping="Wrap"/>
+    <TextBlock x:Name="Other" Text="{Binding DisplayAliases}" FontSize="12" Foreground="{DynamicResource ChoiceSub}" TextWrapping="Wrap"/>
    </StackPanel>
    <DataTemplate.Triggers>
     <DataTrigger Binding="{Binding ScientificName}" Value="">
      <Setter TargetName="Scientific" Property="Visibility" Value="Collapsed"/>
     </DataTrigger>
-    <DataTrigger Binding="{Binding OtherNames}" Value="">
+    <DataTrigger Binding="{Binding DisplayAliases}" Value="">
      <Setter TargetName="Other" Property="Visibility" Value="Collapsed"/>
     </DataTrigger>
    </DataTemplate.Triggers>
@@ -182,7 +182,7 @@
    <Setter Property="Height" Value="32"/>
    <Setter Property="MinHeight" Value="32"/>
    <Setter Property="Padding" Value="0"/>
-   <Setter Property="ToolTip" Value="Close"/>
+   <Setter Property="ToolTip" Value="{DynamicResource UiClose}"/>
    <Setter Property="ContentTemplate">
     <Setter.Value>
      <DataTemplate>
@@ -325,17 +325,17 @@
      </StackPanel>
      <DockPanel Grid.Column="2" LastChildFill="False">
      <Button x:Name="Settings" DockPanel.Dock="Right" Style="{StaticResource PanelButton}" Tag="{Binding Visibility, ElementName=SettingsPanel}" Margin="12,0,0,0"
-             ToolTip="Settings" AutomationProperties.Name="Settings">
+             ToolTip="{DynamicResource UiSettings}" AutomationProperties.Name="{DynamicResource UiSettings}">
       <TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" FontSize="21" Margin="0"/>
      </Button>
      <Button x:Name="Backups" DockPanel.Dock="Right" Style="{StaticResource PanelButton}" Tag="{Binding Visibility, ElementName=Overlay}"
-             ToolTip="Backups" AutomationProperties.Name="Backups">
+             ToolTip="{DynamicResource UiBackups}" AutomationProperties.Name="{DynamicResource UiBackups}">
       <Path Width="24" Height="24" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
             StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
             Data="M7,11 V2.5 M3.8,5.7 L7,2.5 L10.2,5.7 M17,2.5 V11 M13.8,7.8 L17,11 L20.2,7.8 M4,14 H20 Q22,14 22,16 V19 Q22,21 20,21 H4 Q2,21 2,19 V16 Q2,14 4,14 Z M5.5,17.5 H6 M16,17.5 H18.5"/>
      </Button>
      <Button x:Name="References" DockPanel.Dock="Right" Style="{StaticResource PanelButton}" Tag="{Binding Visibility, ElementName=LibraryPanel}" Margin="0,0,12,0"
-             ToolTip="References" AutomationProperties.Name="References">
+             ToolTip="{DynamicResource UiReferences}" AutomationProperties.Name="{DynamicResource UiReferences}">
       <Path Width="24" Height="24" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
             StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
             Data="M12,6 Q7,3 2,4.5 V19 Q7,17.5 12,20 Q17,17.5 22,19 V4.5 Q17,3 12,6 V20"/>
@@ -343,9 +343,9 @@
      </DockPanel>
      <Border x:Name="Tabs" Grid.Column="1" Background="{DynamicResource PanelStrip}" CornerRadius="10" Padding="2" VerticalAlignment="Center" HorizontalAlignment="Center">
       <StackPanel Orientation="Horizontal">
-       <Button x:Name="TreesTab" Style="{StaticResource Chip}" Tag="active" Content="Plants"/>
-       <Button x:Name="MapTab" Style="{StaticResource Chip}" Content="Orchard Map"/>
-       <Button x:Name="HarvestTab" Style="{StaticResource Chip}" Content="Harvest Overview"/>
+       <Button x:Name="TreesTab" Style="{StaticResource Chip}" Tag="active" Content="{DynamicResource UiPlants}"/>
+       <Button x:Name="MapTab" Style="{StaticResource Chip}" Content="{DynamicResource UiOrchardMap}"/>
+       <Button x:Name="HarvestTab" Style="{StaticResource Chip}" Content="{DynamicResource UiHarvestOverview}"/>
       </StackPanel>
      </Border>
     </Grid>
@@ -357,20 +357,20 @@
       <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="14" Background="{DynamicResource HarvestBadge}" Padding="13,5">
        <TextBlock x:Name="HarvestCount" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Green}"/>
       </Border>
-      <TextBlock Text="Harvest Overview" FontFamily="Georgia" FontSize="26" Foreground="{DynamicResource Green}"/>
+      <TextBlock Text="{DynamicResource UiHarvestOverview}" FontFamily="Georgia" FontSize="26" Foreground="{DynamicResource Green}"/>
      </DockPanel>
      <DockPanel Margin="2,0,2,12">
       <StackPanel x:Name="HarvestLegend" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
        <Border Background="{DynamicResource HarvestActive}" Width="20" Height="10" CornerRadius="3"/>
-       <TextBlock Text="Ripening" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,18,0"/>
+       <TextBlock Text="{DynamicResource UiRipening}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,18,0"/>
        <Border Background="{DynamicResource HarvestOverlap}" Width="20" Height="10" CornerRadius="3"/>
-       <TextBlock Text="Overlapping varieties" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,0,0"/>
+       <TextBlock Text="{DynamicResource UiOverlappingVarieties}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,0,0"/>
       </StackPanel>
       <Border CornerRadius="10" Background="{DynamicResource ViewStrip}" HorizontalAlignment="Left" Padding="2">
        <StackPanel Orientation="Horizontal">
-        <Button x:Name="IndividualHarvest" Style="{StaticResource Chip}" Content="Individual plants"/>
-        <Button x:Name="GroupHarvest" Style="{StaticResource Chip}" Content="Group by species"/>
-        <Button x:Name="AllHarvest" Style="{StaticResource Chip}" Content="Group everything"/>
+        <Button x:Name="IndividualHarvest" Style="{StaticResource Chip}" Content="{DynamicResource UiIndividualPlants}"/>
+        <Button x:Name="GroupHarvest" Style="{StaticResource Chip}" Content="{DynamicResource UiGroupBySpecies}"/>
+        <Button x:Name="AllHarvest" Style="{StaticResource Chip}" Content="{DynamicResource UiGroupEverything}"/>
        </StackPanel>
       </Border>
      </DockPanel>
@@ -379,7 +379,7 @@
        <StackPanel x:Name="HarvestSummary" Visibility="Collapsed">
         <DockPanel Margin="6,4,6,12">
          <TextBlock x:Name="SummaryRange" DockPanel.Dock="Right" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
-         <TextBlock Text="All plants" Foreground="{DynamicResource Green}" FontSize="16" FontWeight="SemiBold"/>
+         <TextBlock Text="{DynamicResource UiAllPlants}" Foreground="{DynamicResource Green}" FontSize="16" FontWeight="SemiBold"/>
          <TextBlock x:Name="SummaryCounts" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}"/>
         </DockPanel>
         <StackPanel x:Name="SummaryTimeline"/>
@@ -394,7 +394,7 @@
       </StackPanel>
      </Border>
      <StackPanel Orientation="Horizontal" Margin="2,23,0,11">
-      <TextBlock Text="No ripening date" Style="{StaticResource Heading}"/>
+      <TextBlock Text="{DynamicResource UiNoRipeningDate}" Style="{StaticResource Heading}"/>
       <Border Margin="11,0,0,0" Background="{DynamicResource MissingBadge}" Padding="10,3" CornerRadius="12">
        <TextBlock x:Name="UndatedCount" Foreground="{DynamicResource Green}" FontWeight="SemiBold" FontSize="13"/>
       </Border>
@@ -402,7 +402,7 @@
      <Border Style="{StaticResource Card}" Padding="8">
       <StackPanel>
        <StackPanel x:Name="UndatedRows"/>
-       <TextBlock x:Name="UndatedEmpty" Text="No plants without a ripening period." Foreground="{DynamicResource Muted}" Margin="12,14"/>
+       <TextBlock x:Name="UndatedEmpty" Text="{DynamicResource UiNoPlantsWithoutARipeningPeriod}" Foreground="{DynamicResource Muted}" Margin="12,14"/>
       </StackPanel>
      </Border>
     </StackPanel>
@@ -411,32 +411,32 @@
     <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
     <WrapPanel Margin="0,0,0,6">
-     <Button x:Name="ExitPick" Content="Cancel" Visibility="Collapsed"/>
+     <Button x:Name="ExitPick" Content="{DynamicResource UiCancel}" Visibility="Collapsed"/>
      <StackPanel Orientation="Horizontal">
      <StackPanel x:Name="OnlineCenter" Orientation="Horizontal" Visibility="Collapsed" DockPanel.Dock="Right" Margin="0,0,0,4">
-      <Button x:Name="ZoomOut" Content="−" Width="36" Padding="0" FontSize="20" ToolTip="Zoom out" AutomationProperties.Name="Zoom out"/>
-      <Button x:Name="ZoomIn" Content="+" Width="36" Padding="0" FontSize="20" ToolTip="Zoom in" AutomationProperties.Name="Zoom in" Margin="4,0,12,0"/>
+      <Button x:Name="ZoomOut" Content="−" Width="36" Padding="0" FontSize="20" ToolTip="{DynamicResource UiZoomOut}" AutomationProperties.Name="{DynamicResource UiZoomOut}"/>
+      <Button x:Name="ZoomIn" Content="+" Width="36" Padding="0" FontSize="20" ToolTip="{DynamicResource UiZoomIn}" AutomationProperties.Name="{DynamicResource UiZoomIn}" Margin="4,0,12,0"/>
       <Grid Width="300">
-       <TextBox x:Name="GoLocation" Padding="34,8,9,8" VerticalContentAlignment="Center" MaxLength="160" ToolTip="Enter a town, a town and country, or latitude, longitude. Press Enter to search." AutomationProperties.Name="Search for a place or coordinates"/>
+       <TextBox x:Name="GoLocation" Padding="34,8,9,8" VerticalContentAlignment="Center" MaxLength="160" ToolTip="{DynamicResource UiEnterATownATownAndCountryOrLatitudeLongitu}" AutomationProperties.Name="{DynamicResource UiSearchForAPlaceOrCoordinates}"/>
        <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" VerticalAlignment="Center" Margin="11,0,0,0" IsHitTestVisible="False" Foreground="{DynamicResource Muted}"/>
-       <TextBlock x:Name="GoHint" Text="Search places or coordinates" Margin="35,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/>
+       <TextBlock x:Name="GoHint" Text="{DynamicResource UiSearchPlacesOrCoordinates}" Margin="35,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/>
       </Grid>
-      <Button x:Name="GoCenter" Margin="6,0,0,0" Content="Search" Style="{StaticResource Primary}" ToolTip="Find a place or mark entered coordinates"/>
+      <Button x:Name="GoCenter" Margin="6,0,0,0" Content="{DynamicResource UiSearch}" Style="{StaticResource Primary}" ToolTip="{DynamicResource UiFindAPlaceOrMarkEnteredCoordinates}"/>
      </StackPanel>
-     <Button x:Name="GoogleSatellite" Visibility="Collapsed" Content="Open in Google Satellite" Padding="10,0" Margin="6,0,0,4" ToolTip="Opens Google Maps in your browser and shares the selected coordinates or map center with Google."/>
+     <Button x:Name="GoogleSatellite" Visibility="Collapsed" Content="{DynamicResource UiOpenInGoogleSatellite}" Padding="10,0" Margin="6,0,0,4" ToolTip="{DynamicResource UiOpensGoogleMapsInYourBrowserAndSharesTheSe}"/>
      </StackPanel>
     </WrapPanel>
-    <TextBlock Grid.Row="1" x:Name="MapUnavailable" Text="Orchard map unavailable" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <TextBlock Grid.Row="1" x:Name="MapUnavailable" Text="{DynamicResource UiOrchardMapUnavailable}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
     <DockPanel Grid.Row="1" x:Name="MapContent" Visibility="Collapsed">
      <DockPanel DockPanel.Dock="Top" Margin="4,0,0,12">
-      <Button x:Name="FitMap" DockPanel.Dock="Right" Content="Fit to view"/>
-      <TextBlock Text="Orchard Map" Style="{StaticResource Heading}" DockPanel.Dock="Left" Margin="0,0,22,0"/>
-      <Button x:Name="AddHere" DockPanel.Dock="Right" Content="Add tree here" Margin="0,0,10,0" Style="{StaticResource Primary}" IsEnabled="False"/>
+      <Button x:Name="FitMap" DockPanel.Dock="Right" Content="{DynamicResource UiFitToView}"/>
+      <TextBlock Text="{DynamicResource UiOrchardMap}" Style="{StaticResource Heading}" DockPanel.Dock="Left" Margin="0,0,22,0"/>
+      <Button x:Name="AddHere" DockPanel.Dock="Right" Content="{DynamicResource UiAddTreeHere}" Margin="0,0,10,0" Style="{StaticResource Primary}" IsEnabled="False"/>
       <StackPanel x:Name="PickActions" Visibility="Collapsed" Orientation="Horizontal" DockPanel.Dock="Right" Margin="0,0,10,0">
-       <Button x:Name="CancelPick" Content="Cancel" Margin="0,0,10,0"/>
-       <Button x:Name="ConfirmPick" Style="{StaticResource Primary}" Content="Confirm location"/>
+       <Button x:Name="CancelPick" Content="{DynamicResource UiCancel}" Margin="0,0,10,0"/>
+       <Button x:Name="ConfirmPick" Style="{StaticResource Primary}" Content="{DynamicResource UiConfirmLocation}"/>
       </StackPanel>
-      <TextBlock x:Name="Coordinates" TextWrapping="Wrap" Text="Click for coordinates" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/>
+      <TextBlock x:Name="Coordinates" TextWrapping="Wrap" Text="{DynamicResource UiClickForCoordinates}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/>
      </DockPanel>
      <TextBlock x:Name="LocalLegend" DockPanel.Dock="Bottom" Margin="4,8,4,0" FontSize="12" Foreground="{DynamicResource Muted}" Text="GURS · DOF025 · D96/TM (EPSG:3794)"/>
      <DockPanel x:Name="OnlineLegend" DockPanel.Dock="Bottom" Margin="4,7,4,0">
@@ -454,7 +454,7 @@
       </TextBlock>
       <TextBlock x:Name="StreetCredit" VerticalAlignment="Center" FontSize="13"><Hyperlink x:Name="Attribution" Foreground="{DynamicResource Link}">© OpenStreetMap contributors</Hyperlink></TextBlock>
       </StackPanel>
-      <Button x:Name="RetryTiles" DockPanel.Dock="Right" Content="Retry" Margin="0,0,12,0" Visibility="Collapsed"/>
+      <Button x:Name="RetryTiles" DockPanel.Dock="Right" Content="{DynamicResource UiRetry}" Margin="0,0,12,0" Visibility="Collapsed"/>
       <TextBlock x:Name="TileStatus" VerticalAlignment="Center" TextWrapping="Wrap"/>
      </DockPanel>
      <Canvas x:Name="MapView" Background="{DynamicResource PanelStrip}" ClipToBounds="True" Cursor="Hand" UseLayoutRounding="False">
@@ -471,19 +471,19 @@
      <DockPanel>
       <StackPanel DockPanel.Dock="Top" Margin="17,19,17,13">
        <DockPanel LastChildFill="False" Margin="1,0,0,14">
-        <Button x:Name="New" DockPanel.Dock="Right" Style="{StaticResource Primary}" MinHeight="34" Padding="10,5" FontSize="13" AutomationProperties.Name="Add plant">
-         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="13" Margin="0,0,6,0" Text="&#xE710;"/><TextBlock Text="Add plant"/></StackPanel>
+        <Button x:Name="New" DockPanel.Dock="Right" Style="{StaticResource Primary}" MinHeight="34" Padding="7,5" FontSize="13" AutomationProperties.Name="{DynamicResource UiAddPlant}">
+         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="13" Margin="0,0,6,0" Text="&#xE710;"/><TextBlock x:Name="NewLabel" Text="{DynamicResource UiAddPlant}"/></StackPanel>
         </Button>
-        <TextBlock Text="Plants" Style="{StaticResource Heading}" FontSize="22"/>
-        <Border Background="{DynamicResource Badge}" CornerRadius="14" Padding="9,2" VerticalAlignment="Center" Margin="10,3,0,0"><TextBlock x:Name="Count" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource BadgeText}"/></Border>
+        <TextBlock x:Name="PlantsHeading" Text="{DynamicResource UiPlants}" Style="{StaticResource Heading}" FontSize="22"/>
+        <Border Background="{DynamicResource Badge}" CornerRadius="14" Padding="6,2" VerticalAlignment="Center" Margin="6,3,0,0"><TextBlock x:Name="Count" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource BadgeText}"/></Border>
        </DockPanel>
        <Grid x:Name="PlantSearchRow" Margin="0,0,0,12">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <TextBox x:Name="Search" Tag="Search plants…" Padding="36,9,32,9" AutomationProperties.Name="Search trees"/>
+        <TextBox x:Name="Search" Tag="{DynamicResource UiSearchPlants}" Padding="36,9,32,9" AutomationProperties.Name="{DynamicResource UiSearchTrees}"/>
         <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" Margin="12,0,0,0" Foreground="{DynamicResource SearchIcon}" IsHitTestVisible="False"/>
-        <Button x:Name="ClearSearch" HorizontalAlignment="Right" Padding="6,3" Width="30" MinHeight="26" Margin="0,4,4,4" Visibility="Collapsed" Background="Transparent" BorderBrush="Transparent" ToolTip="Clear search" Content="×" FontSize="17"/>
-        <ComboBox x:Name="PlantSort" AutomationProperties.Name="Sort by" SelectedValuePath="Tag" SelectedIndex="0"
-                  Grid.Column="1" Margin="8,0,0,0" Width="40" Height="40" ToolTip="Sort by" FontSize="13" Foreground="{DynamicResource Green}" Cursor="Hand">
+        <Button x:Name="ClearSearch" HorizontalAlignment="Right" Padding="6,3" Width="30" MinHeight="26" Margin="0,4,4,4" Visibility="Collapsed" Background="Transparent" BorderBrush="Transparent" ToolTip="{DynamicResource UiClearSearch}" Content="×" FontSize="17"/>
+        <ComboBox x:Name="PlantSort" AutomationProperties.Name="{DynamicResource UiSortBy}" SelectedValuePath="Tag" SelectedIndex="0"
+                  Grid.Column="1" Margin="8,0,0,0" Width="40" Height="40" ToolTip="{DynamicResource UiSortBy}" FontSize="13" Foreground="{DynamicResource Green}" Cursor="Hand">
          <ComboBox.Template>
           <ControlTemplate TargetType="ComboBox">
            <Grid>
@@ -502,7 +502,7 @@
                   Data="M4,6 H16 M6,10 H14 M8.5,14 H11.5" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6"
                   StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
             <Popup x:Name="PART_Popup" Placement="Bottom" PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent},Path=Parent}" VerticalOffset="4" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}">
-             <Border MinWidth="220" Width="{Binding RelativeSource={RelativeSource TemplatedParent},Path=Parent.ActualWidth}" CornerRadius="9" Padding="4,4,4,9" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1">
+             <Border MinWidth="238" Width="{Binding RelativeSource={RelativeSource TemplatedParent},Path=Parent.ActualWidth}" CornerRadius="9" Padding="4,4,4,9" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1">
               <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
              </Border>
             </Popup>
@@ -527,26 +527,26 @@
            </Setter>
           </Style>
          </ComboBox.ItemContainerStyle>
-         <ComboBoxItem Content="A–Z" Tag="Alphabetical"/>
-         <ComboBoxItem Content="Planting year: newest first" Tag="Newest"/>
-         <ComboBoxItem Content="Planting year: oldest first" Tag="Oldest"/>
-         <ComboBoxItem Content="Ripening time" Tag="Ripening"/>
+         <ComboBoxItem Content="{DynamicResource UiAZ}" Tag="Alphabetical"/>
+         <ComboBoxItem Content="{DynamicResource UiPlantingYearNewestFirst}" Tag="Newest"/>
+         <ComboBoxItem Content="{DynamicResource UiPlantingYearOldestFirst}" Tag="Oldest"/>
+         <ComboBoxItem Content="{DynamicResource UiRipeningTime}" Tag="Ripening"/>
         </ComboBox>
        </Grid>
        <Grid Margin="0,0,0,12">
-        <TextBox x:Name="SpeciesFilter" Tag="All fruit species" MaxLength="100" AutomationProperties.Name="Filter by fruit species"/>
-        <Button x:Name="ClearSpecies" HorizontalAlignment="Right" Padding="4,2" Width="26" MinHeight="26" Margin="0,4,34,4" Visibility="Collapsed" Background="Transparent" BorderBrush="Transparent" ToolTip="Clear species filter" Content="×" FontSize="17"/>
+        <TextBox x:Name="SpeciesFilter" Tag="{DynamicResource UiAllFruitSpecies}" MaxLength="100" AutomationProperties.Name="{DynamicResource UiFilterByFruitSpecies}"/>
+        <Button x:Name="ClearSpecies" HorizontalAlignment="Right" Padding="4,2" Width="26" MinHeight="26" Margin="0,4,34,4" Visibility="Collapsed" Background="Transparent" BorderBrush="Transparent" ToolTip="{DynamicResource UiClearSpeciesFilter}" Content="×" FontSize="17"/>
        </Grid>
        <Border Background="{DynamicResource PanelStrip}" CornerRadius="10" Padding="1">
         <UniformGrid Rows="1">
-         <Button x:Name="All" Style="{StaticResource Chip}" Tag="active" Content="All"/>
-         <Button x:Name="Planted" Style="{StaticResource Chip}" Content="Planted"/>
-         <Button x:Name="Planned" Style="{StaticResource Chip}" Content="Planned"/>
+         <Button x:Name="All" Style="{StaticResource Chip}" Padding="2,4" Tag="active" Content="{DynamicResource UiAll}"/>
+         <Button x:Name="Planted" Style="{StaticResource Chip}" Padding="2,4" Content="{DynamicResource UiPlanted}"/>
+         <Button x:Name="Planned" Style="{StaticResource Chip}" Padding="2,4" Content="{DynamicResource UiPlanned}"/>
         </UniformGrid>
        </Border>
       </StackPanel>
       <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="18,14">
-       <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Foreground="{DynamicResource CheckIcon}" Text="&#xE73E;"/><TextBlock x:Name="Foot" Text="Saved on this device" FontSize="13" Foreground="{DynamicResource Muted}"/></StackPanel>
+       <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Foreground="{DynamicResource CheckIcon}" Text="&#xE73E;"/><TextBlock x:Name="Foot" Text="{DynamicResource UiSavedOnThisDevice}" FontSize="13" Foreground="{DynamicResource Muted}"/></StackPanel>
       </Border>
       <Border DockPanel.Dock="Top" Style="{StaticResource Rule}"/>
       <Grid Margin="9,9,9,8">
@@ -599,7 +599,7 @@
         <Border x:Name="Banner" CornerRadius="14,14,0,0" Height="205">
          <Grid Margin="28,20,20,20" x:Name="Hero">
           <Button x:Name="Edit" Padding="13,6" HorizontalAlignment="Right" VerticalAlignment="Top" Background="{DynamicResource HeroButton}" BorderBrush="{DynamicResource HeroBorder}">
-           <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" FontSize="14"/><TextBlock Text="Edit plant"/></StackPanel>
+           <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" FontSize="14"/><TextBlock Text="{DynamicResource UiEditPlant}"/></StackPanel>
           </Button>
           <StackPanel VerticalAlignment="Center" Margin="0,0,130,0" HorizontalAlignment="Left">
            <Border x:Name="Pill" HorizontalAlignment="Left" CornerRadius="14" Padding="10,4">
@@ -611,7 +611,7 @@
          </Grid>
         </Border>
         <StackPanel x:Name="Welcome" Margin="24,33,24,22" HorizontalAlignment="Center">
-         <TextBlock x:Name="Greeting" Text="Welcome to My Orchard" FontFamily="Georgia" FontSize="29" Foreground="{DynamicResource Greeting}" TextAlignment="Center" TextWrapping="Wrap"/>
+         <TextBlock x:Name="Greeting" Text="{DynamicResource UiWelcomeToMyOrchard}" FontFamily="Georgia" FontSize="29" Foreground="{DynamicResource Greeting}" TextAlignment="Center" TextWrapping="Wrap"/>
          <TextBlock x:Name="Prompt" TextAlignment="Center" TextWrapping="Wrap" FontSize="15" Foreground="{DynamicResource Muted}" MaxWidth="430" Margin="0,14,0,25" LineHeight="24"/>
          <Button x:Name="Start" Style="{StaticResource Primary}" HorizontalAlignment="Center" Padding="21,11"/>
         </StackPanel>
@@ -621,13 +621,13 @@
          <Border Style="{StaticResource Rule}"/>
          <DockPanel Margin="0,16,0,13">
           <Button x:Name="AddPhotos" DockPanel.Dock="Right" Padding="11,5" MinHeight="33" FontSize="13">
-           <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="13" Text="&#xE710;"/><TextBlock Text="Add photos"/></StackPanel>
+           <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="13" Text="&#xE710;"/><TextBlock Text="{DynamicResource UiAddPhotos}"/></StackPanel>
           </Button>
-          <TextBlock x:Name="PhotosHeading" Style="{StaticResource Heading}" Text="Photos"/>
+          <TextBlock x:Name="PhotosHeading" Style="{StaticResource Heading}" Text="{DynamicResource UiPhotos}"/>
          </DockPanel>
          <WrapPanel x:Name="Photos"/>
          <Border Style="{StaticResource Rule}" Margin="0,21,0,18"/>
-         <TextBlock Style="{StaticResource Heading}" Text="Notes"/>
+         <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource UiNotes}"/>
          <TextBlock x:Name="Notes" TextWrapping="Wrap" Foreground="{DynamicResource NotesText}" Margin="0,9,0,0" LineHeight="23" FontSize="15"/>
         </StackPanel>
        </StackPanel>
@@ -635,52 +635,52 @@
       <DockPanel x:Name="Editor" Visibility="Collapsed" Margin="23,17,23,17">
        <TextBlock x:Name="EditTitle" DockPanel.Dock="Top" Margin="0,0,0,14" FontFamily="Georgia" FontSize="26"/>
        <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,14,0,0">
-        <Button x:Name="Delete" Foreground="{DynamicResource Danger}" BorderBrush="Transparent" Padding="8,6" AutomationProperties.Name="Delete">
+        <Button x:Name="Delete" Foreground="{DynamicResource Danger}" BorderBrush="Transparent" Padding="8,6" AutomationProperties.Name="{DynamicResource UiDelete}">
          <StackPanel Orientation="Horizontal">
           <Path Width="14" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Stretch="Uniform"
                 Stroke="{DynamicResource Trash}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                 Data="M1,4 H15 M5,4 V2 Q5,1 6,1 H10 Q11,1 11,2 V4 M2.5,4 L3.4,15 Q3.5,16 4.5,16 H11.5 Q12.5,16 12.6,15 L13.5,4 Z M6,7 V13 M10,7 V13"/>
-          <TextBlock Text="Delete" VerticalAlignment="Center"/>
+          <TextBlock Text="{DynamicResource UiDelete}" VerticalAlignment="Center"/>
          </StackPanel>
         </Button>
-        <Button x:Name="Save" DockPanel.Dock="Right" Content="Save tree" Style="{StaticResource Primary}" MinWidth="106" Margin="10,0,0,0"/>
-        <Button x:Name="Cancel" DockPanel.Dock="Right" Content="Cancel"/>
+        <Button x:Name="Save" DockPanel.Dock="Right" Content="{DynamicResource UiSaveTree}" Style="{StaticResource Primary}" MinWidth="106" Margin="10,0,0,0"/>
+        <Button x:Name="Cancel" DockPanel.Dock="Right" Content="{DynamicResource UiCancel}"/>
        </DockPanel>
        <ScrollViewer x:Name="EditScroll" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="1,1,9,2">
          <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="17"/><ColumnDefinition/></Grid.ColumnDefinitions>
           <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-          <StackPanel><TextBlock Style="{StaticResource Label}" Text="Fruit species *"/><TextBox x:Name="SpeciesInput" MaxLength="100" Tag="Choose or type your own" AutomationProperties.Name="Fruit species"/></StackPanel>
-          <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="Variety"/><TextBox x:Name="VarietyInput" MaxLength="150" Tag="e.g. Gala" AutomationProperties.Name="Variety"/></StackPanel>
+          <StackPanel><TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiFruitSpecies}"/><TextBox x:Name="SpeciesInput" MaxLength="100" Tag="{DynamicResource UiChooseOrTypeYourOwn}" AutomationProperties.Name="{DynamicResource UiFruitSpeciesAlt}"/></StackPanel>
+          <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiVariety}"/><TextBox x:Name="VarietyInput" MaxLength="150" Tag="{DynamicResource UieGGala}" AutomationProperties.Name="{DynamicResource UiVariety}"/></StackPanel>
           <StackPanel x:Name="DraftVariety" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,13,0,0" Visibility="Collapsed"/>
-          <StackPanel x:Name="RootstockSection" Grid.Row="2" Margin="0,13,0,0"><TextBlock Style="{StaticResource Label}" Text="Rootstock"/><TextBox x:Name="RootInput" MaxLength="150" Tag="e.g. M9" AutomationProperties.Name="Rootstock"/></StackPanel>
+          <StackPanel x:Name="RootstockSection" Grid.Row="2" Margin="0,13,0,0"><TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiRootstock}"/><TextBox x:Name="RootInput" MaxLength="150" Tag="{DynamicResource UieGM9}" AutomationProperties.Name="{DynamicResource UiRootstock}"/></StackPanel>
           <StackPanel x:Name="YearSection" Grid.Row="2" Grid.Column="2" Margin="0,13,0,0">
-           <TextBlock Style="{StaticResource Label}" Text="Planting Date"/>
-           <Button x:Name="PickDate" Style="{StaticResource CalendarField}" AutomationProperties.Name="Planting Date" ToolTip="Choose a year, month or exact date"/>
+           <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiPlantingDate}"/>
+           <Button x:Name="PickDate" Style="{StaticResource CalendarField}" AutomationProperties.Name="{DynamicResource UiPlantingDate}" ToolTip="{DynamicResource UiChooseAYearMonthOrExactDate}"/>
           </StackPanel>
           <StackPanel Grid.Row="3" Margin="0,13,0,0">
-           <TextBlock Style="{StaticResource Label}" Text="Location"/>
+           <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiLocation}"/>
            <Grid>
-            <TextBox x:Name="PlaceInput" Padding="11,8,39,8" MaxLength="300" Tag="e.g. Row 1, near the gate" AutomationProperties.Name="Location"/>
-            <Button x:Name="PickLocation" HorizontalAlignment="Right" Width="32" MinHeight="32" Margin="0,4,4,4" Padding="0" BorderBrush="Transparent" Background="Transparent" ToolTip="Pick location on map" AutomationProperties.Name="Pick location on map">
+            <TextBox x:Name="PlaceInput" Padding="11,8,39,8" MaxLength="300" Tag="{DynamicResource UieGRow1NearTheGate}" AutomationProperties.Name="{DynamicResource UiLocation}"/>
+            <Button x:Name="PickLocation" HorizontalAlignment="Right" Width="32" MinHeight="32" Margin="0,4,4,4" Padding="0" BorderBrush="Transparent" Background="Transparent" ToolTip="{DynamicResource UiPickLocationOnMap}" AutomationProperties.Name="{DynamicResource UiPickLocationOnMap}">
              <TextBlock Style="{StaticResource Glyph}" Text="&#xE707;" Margin="0" FontSize="17"/>
             </Button>
            </Grid>
           </StackPanel>
           <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,13,0,0">
-           <TextBlock Style="{StaticResource Label}" Text="Status"/>
+           <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiStatus}"/>
            <Border Background="{DynamicResource Segments}" CornerRadius="10" Height="40" Padding="2"><UniformGrid Rows="1">
-            <Button x:Name="SetPlanned" Style="{StaticResource Chip}" Content="Planned"/>
-            <Button x:Name="SetPlanted" Style="{StaticResource Chip}" Content="Planted"/>
+            <Button x:Name="SetPlanned" Style="{StaticResource Chip}" Content="{DynamicResource UiPlannedStatus}"/>
+            <Button x:Name="SetPlanted" Style="{StaticResource Chip}" Content="{DynamicResource UiPlantedStatus}"/>
            </UniformGrid></Border>
           </StackPanel>
          </Grid>
-         <TextBlock Style="{StaticResource Label}" Text="Ripening period" Margin="0,13,0,6"/>
-         <Button x:Name="PickRipening" Style="{StaticResource CalendarField}" AutomationProperties.Name="Ripening period" ToolTip="Choose a start day and an optional later end day"/>
-         <TextBlock Style="{StaticResource Label}" Text="Notes" Margin="0,13,0,6"/>
-         <TextBox x:Name="NotesInput" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" MaxLength="100000" Height="87" VerticalScrollBarVisibility="Auto" Tag="Add observations, care notes or reminders..." AutomationProperties.Name="Notes"/>
-         <TextBlock Style="{StaticResource Label}" Text="Photos" Margin="0,13,0,6"/>
+         <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiRipeningPeriod}" Margin="0,13,0,6"/>
+         <Button x:Name="PickRipening" Style="{StaticResource CalendarField}" AutomationProperties.Name="{DynamicResource UiRipeningPeriod}" ToolTip="{DynamicResource UiChooseAStartDayAndAnOptionalLaterEndDay}"/>
+         <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiNotes}" Margin="0,13,0,6"/>
+         <TextBox x:Name="NotesInput" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" MaxLength="100000" Height="87" VerticalScrollBarVisibility="Auto" Tag="{DynamicResource UiAddObservationsCareNotesOrReminders}" AutomationProperties.Name="{DynamicResource UiNotes}"/>
+         <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiPhotos}" Margin="0,13,0,6"/>
          <WrapPanel x:Name="DraftPhotos" AllowDrop="True" Background="Transparent" MinHeight="75"/>
         </StackPanel>
        </ScrollViewer>
@@ -690,20 +690,27 @@
    </Grid>
   </Grid>
   <Grid x:Name="SettingsPanel" Focusable="True" FocusVisualStyle="{x:Null}" Background="{DynamicResource Shade}" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
-   <Border Style="{StaticResource Card}" Width="398" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="22,18">
+   <Border Style="{StaticResource Card}" Width="436" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="22,18">
     <StackPanel>
      <DockPanel Margin="0,0,0,16">
-      <Button x:Name="CloseSettings" DockPanel.Dock="Right" Style="{StaticResource ClosePanel}" AutomationProperties.Name="Close settings"/>
-      <TextBlock Text="Settings" FontFamily="Georgia" FontSize="24" VerticalAlignment="Center"/>
+      <Button x:Name="CloseSettings" DockPanel.Dock="Right" Style="{StaticResource ClosePanel}" AutomationProperties.Name="{DynamicResource UiCloseSettings}"/>
+      <TextBlock Text="{DynamicResource UiSettings}" FontFamily="Georgia" FontSize="24" VerticalAlignment="Center"/>
      </DockPanel>
      <Border Style="{StaticResource Rule}"/>
-     <TextBlock x:Name="Language" Text="Language" Margin="0,15" IsEnabled="False" Foreground="{DynamicResource Muted}" Opacity=".75"/>
+     <DockPanel Margin="0,12">
+      <UniformGrid DockPanel.Dock="Right" Columns="3" Background="{DynamicResource PanelStrip}">
+       <Button x:Name="English" Content="English" Style="{StaticResource Chip}"/>
+       <Button x:Name="Slovenian" Content="Slovenščina" Style="{StaticResource Chip}"/>
+       <Button x:Name="German" Content="Deutsch" Style="{StaticResource Chip}"/>
+      </UniformGrid>
+      <TextBlock x:Name="Language" Text="{DynamicResource UiLanguage}" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
+     </DockPanel>
      <Border Style="{StaticResource Rule}"/>
-     <TextBlock Text="Color Palette" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,3" Foreground="{DynamicResource Text}"/>
+     <TextBlock Text="{DynamicResource UiColorPalette}" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,3" Foreground="{DynamicResource Text}"/>
      <StackPanel x:Name="PaletteChoices">
-      <RadioButton x:Name="DaylightBlaze" Content="Daylight Blaze" Style="{StaticResource PaletteCard}"/>
-      <RadioButton x:Name="MossyMidnight" Content="Mossy Midnight" Style="{StaticResource PaletteCard}"/>
-      <RadioButton x:Name="CharcoalGrove" Content="Charcoal Grove" Style="{StaticResource PaletteCard}"/>
+      <RadioButton x:Name="DaylightBlaze" Content="{DynamicResource UiDaylightBlaze}" Style="{StaticResource PaletteCard}"/>
+      <RadioButton x:Name="MossyMidnight" Content="{DynamicResource UiMossyMidnight}" Style="{StaticResource PaletteCard}"/>
+      <RadioButton x:Name="CharcoalGrove" Content="{DynamicResource UiCharcoalGrove}" Style="{StaticResource PaletteCard}"/>
      </StackPanel>
     </StackPanel>
    </Border>
@@ -713,70 +720,70 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="0,0,4,0">
      <DockPanel Margin="0,0,0,10">
-      <Button x:Name="CloseLibrary" DockPanel.Dock="Right" Style="{StaticResource ClosePanel}" AutomationProperties.Name="Close references"/>
-      <TextBlock Text="References" Foreground="{DynamicResource CountIcon}" Style="{StaticResource Label}" VerticalAlignment="Center"/>
+      <Button x:Name="CloseLibrary" DockPanel.Dock="Right" Style="{StaticResource ClosePanel}" AutomationProperties.Name="{DynamicResource UiCloseReferences}"/>
+      <TextBlock Text="{DynamicResource UiReferences}" Foreground="{DynamicResource CountIcon}" Style="{StaticResource Label}" VerticalAlignment="Center"/>
      </DockPanel>
-     <TextBlock Text="Slovenian Fruit Selection" FontFamily="Georgia" FontSize="25"/>
-     <TextBlock Text="Slovenian PDFs   ·   Open from the local references folder" Foreground="{DynamicResource Muted}" Margin="0,7,0,20"/>
+     <TextBlock Text="{DynamicResource UiSlovenianFruitSelection}" FontFamily="Georgia" FontSize="25"/>
+     <TextBlock Text="{DynamicResource UiSlovenianPDFsOpenFromTheLocalReferencesFol}" Foreground="{DynamicResource Muted}" Margin="0,7,0,20"/>
      <Border Style="{StaticResource Rule}"/>
      <DockPanel Margin="0,11">
-      <Button x:Name="Open2026" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Open PDF" AutomationProperties.Name="Open PDF 2026"/>
+      <Button x:Name="Open2026" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDF2026}"/>
       <StackPanel>
        <TextBlock Text="Sadni izbor za Slovenijo 2026" FontWeight="SemiBold" FontSize="16"/>
-       <TextBlock Text="2026   ·   Electronic edition   ·   155 pages" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
+       <TextBlock Text="{DynamicResource Ui2026ElectronicEdition155Pages}" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
       </StackPanel>
      </DockPanel>
      <Border Style="{StaticResource Rule}"/>
      <DockPanel Margin="0,11">
-      <Button x:Name="Open2022" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Open PDF" AutomationProperties.Name="Open PDF 2022"/>
+      <Button x:Name="Open2022" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDF2022}"/>
       <StackPanel>
        <TextBlock Text="Sadni izbor za Slovenijo 2022" FontWeight="SemiBold" FontSize="16"/>
-       <TextBlock Text="2022   ·   Electronic version   ·   159 pages" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
+       <TextBlock Text="{DynamicResource Ui2022ElectronicVersion159Pages}" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
       </StackPanel>
      </DockPanel>
      <Border Style="{StaticResource Rule}"/>
      <DockPanel Margin="0,11">
-      <Button x:Name="Open2018" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Open PDF" AutomationProperties.Name="Open PDF 2018"/>
+      <Button x:Name="Open2018" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDF2018}"/>
       <StackPanel Margin="0,0,6,0">
        <TextBlock Text="Sadni izbor za Slovenijo 2018" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
-       <TextBlock Text="2018   ·   Published 2019   ·   148 pages" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
+       <TextBlock Text="{DynamicResource Ui2018Published2019148Pages}" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
       </StackPanel>
      </DockPanel>
      <Border Style="{StaticResource Rule}"/>
      <DockPanel Margin="0,11">
-      <Button x:Name="Open2014" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Open PDF" AutomationProperties.Name="Open PDF 2014"/>
+      <Button x:Name="Open2014" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDF2014}"/>
       <StackPanel Margin="0,0,6,0">
        <TextBlock Text="Sadni izbor za Slovenijo 2014" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
-       <TextBlock Text="2014   ·   Published 2015   ·   74 pages" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
+       <TextBlock Text="{DynamicResource Ui2014Published201574Pages}" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
       </StackPanel>
      </DockPanel>
      <Border Style="{StaticResource Rule}"/>
      <DockPanel Margin="0,11">
-      <Button x:Name="Open2010" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Open PDF" AutomationProperties.Name="Open PDF 2010"/>
+      <Button x:Name="Open2010" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDF2010}"/>
       <StackPanel Margin="0,0,6,0">
        <TextBlock Text="Sadni izbor za Slovenijo 2010" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
-       <TextBlock Text="2010   ·   Published 2011   ·   110 pages" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
+       <TextBlock Text="{DynamicResource Ui2010Published2011110Pages}" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
       </StackPanel>
      </DockPanel>
      <Border Style="{StaticResource Rule}"/>
      <DockPanel Margin="0,11">
-      <Button x:Name="Open1928" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Open PDF" AutomationProperties.Name="Open PDF 1928"/>
+      <Button x:Name="Open1928" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDF1928}"/>
       <StackPanel Margin="0,0,6,0">
        <TextBlock Text="Sadni izbor za Slovenijo v besedi in sliki" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
-       <TextBlock Text="1928   ·   M. Humek   ·   NUK / dLib.si   ·   122 pages" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
+       <TextBlock Text="{DynamicResource Ui1928MHumekNUKDLibSi122Pages}" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
       </StackPanel>
      </DockPanel>
      <Border Style="{StaticResource Rule}"/>
-     <TextBlock Text="Historical reference" FontFamily="Georgia" FontSize="23" Margin="0,17,0,0"/>
+     <TextBlock Text="{DynamicResource UiHistoricalReference}" FontFamily="Georgia" FontSize="23" Margin="0,17,0,0"/>
      <DockPanel Margin="0,13,0,18">
-      <Button x:Name="Open1923" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Open PDF" AutomationProperties.Name="Open PDF Praktični sadjar 1923"/>
+      <Button x:Name="Open1923" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiOpenPDF}" AutomationProperties.Name="{DynamicResource UiOpenPDFPraktiNiSadjar1923}"/>
       <StackPanel>
        <TextBlock Text="Praktični sadjar" FontWeight="SemiBold" FontSize="16"/>
        <TextBlock Text="Martin Humek   ·   1923   ·   NUK / dLib.si" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
       </StackPanel>
      </DockPanel>
      <Border CornerRadius="9" Padding="12" Background="{DynamicResource ReferenceHint}">
-      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource CountText}" LineHeight="19" FontSize="13" Text="PDFs open locally. Historical names follow the original spelling. The catalog is incomplete and does not check graft compatibility."/>
+      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource CountText}" LineHeight="19" FontSize="13" Text="{DynamicResource UiPDFsOpenLocallyHistoricalNamesFollowTheOri}"/>
      </Border>
     </StackPanel>
     </ScrollViewer>
@@ -787,7 +794,7 @@
     <StackPanel>
      <DockPanel>
       <TextBlock x:Name="RipenLength" DockPanel.Dock="Right" Foreground="{DynamicResource Green}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-      <TextBlock Text="Ripening period" FontFamily="Georgia" FontSize="25"/>
+      <TextBlock Text="{DynamicResource UiRipeningPeriod}" FontFamily="Georgia" FontSize="25"/>
      </DockPanel>
      <TextBlock x:Name="RipenHint" Foreground="{DynamicResource Muted}" Margin="0,6,0,12"/>
      <Border Background="{DynamicResource Segments}" CornerRadius="10" Padding="2">
@@ -805,7 +812,7 @@
       <Border Grid.Column="3" Background="{DynamicResource Line}" Width="1" Margin="0,6"/>
       <StackPanel>
        <Grid>
-        <Button x:Name="RipenPrev" ToolTip="Previous month" AutomationProperties.Name="Previous month" Content="‹" FontSize="20" Padding="0" Width="34" MinHeight="30" HorizontalAlignment="Left"/>
+        <Button x:Name="RipenPrev" ToolTip="{DynamicResource UiPreviousMonth}" AutomationProperties.Name="{DynamicResource UiPreviousMonth}" Content="‹" FontSize="20" Padding="0" Width="34" MinHeight="30" HorizontalAlignment="Left"/>
         <TextBlock x:Name="FirstMonth" Style="{StaticResource Heading}" FontSize="16" HorizontalAlignment="Center"/>
        </Grid>
        <UniformGrid x:Name="FirstDays" Columns="7" Rows="5" Margin="0,7,0,0"/>
@@ -818,7 +825,7 @@
       </StackPanel>
       <StackPanel Grid.Column="4">
        <Grid>
-        <Button x:Name="RipenNext" ToolTip="Next month" AutomationProperties.Name="Next month" Content="›" FontSize="20" Padding="0" Width="34" MinHeight="30" HorizontalAlignment="Right"/>
+        <Button x:Name="RipenNext" ToolTip="{DynamicResource UiNextMonth}" AutomationProperties.Name="{DynamicResource UiNextMonth}" Content="›" FontSize="20" Padding="0" Width="34" MinHeight="30" HorizontalAlignment="Right"/>
         <TextBlock x:Name="ThirdMonth" Style="{StaticResource Heading}" FontSize="16" HorizontalAlignment="Center"/>
        </Grid>
        <UniformGrid x:Name="ThirdDays" Columns="7" Rows="5" Margin="0,7,0,0"/>
@@ -826,9 +833,9 @@
      </Grid>
      <Border Style="{StaticResource Rule}" Margin="0,13,0,12"/>
      <DockPanel LastChildFill="False">
-      <Button x:Name="RipenClear" Content="Clear" BorderBrush="Transparent" Padding="8,4"/>
-      <Button x:Name="RipenConfirm" Content="Confirm" DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="9,0,0,0"/>
-      <Button x:Name="RipenCancel" Content="Cancel" DockPanel.Dock="Right"/>
+      <Button x:Name="RipenClear" Content="{DynamicResource UiClear}" BorderBrush="Transparent" Padding="8,4"/>
+      <Button x:Name="RipenConfirm" Content="{DynamicResource UiConfirm}" DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="9,0,0,0"/>
+      <Button x:Name="RipenCancel" Content="{DynamicResource UiCancel}" DockPanel.Dock="Right"/>
      </DockPanel>
     </StackPanel>
    </Border>
@@ -838,14 +845,14 @@
     <StackPanel>
      <DockPanel Margin="0,0,0,13">
       <TextBlock x:Name="DatePreview" DockPanel.Dock="Right" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource Green}" VerticalAlignment="Center"/>
-      <TextBlock Text="Planting Date" FontFamily="Georgia" FontSize="24"/>
+      <TextBlock Text="{DynamicResource UiPlantingDate}" FontFamily="Georgia" FontSize="24"/>
      </DockPanel>
      <Grid Height="361">
       <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="18"/><ColumnDefinition/></Grid.ColumnDefinitions>
       <DockPanel>
-       <TextBlock DockPanel.Dock="Top" Text="Year" Style="{StaticResource Label}" Height="24" VerticalAlignment="Center"/>
+       <TextBlock DockPanel.Dock="Top" Text="{DynamicResource UiYear}" Style="{StaticResource Label}" Height="24" VerticalAlignment="Center"/>
        <Border CornerRadius="10" Background="{DynamicResource CalendarCell}" Padding="4">
-        <ListBox x:Name="DateYears" Foreground="{DynamicResource Text}" AutomationProperties.Name="Year" IsSynchronizedWithCurrentItem="False" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+        <ListBox x:Name="DateYears" Foreground="{DynamicResource Text}" AutomationProperties.Name="{DynamicResource UiYear}" IsSynchronizedWithCurrentItem="False" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
          <ListBox.Template>
           <ControlTemplate TargetType="ListBox">
            <ScrollViewer x:Name="DateYearScroll" CanContentScroll="True" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -877,29 +884,29 @@
       </DockPanel>
       <StackPanel x:Name="DateHint" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center">
        <TextBlock Style="{StaticResource Glyph}" Text="&#xE787;" Foreground="{DynamicResource InfoIcon}" Margin="0,0,0,12" FontSize="30" HorizontalAlignment="Center"/>
-       <TextBlock Text="Select a year" Style="{StaticResource Heading}" FontSize="17" HorizontalAlignment="Center"/>
-       <TextBlock Text="Month and day are optional." Foreground="{DynamicResource Muted}" Margin="0,6,0,0"/>
+       <TextBlock Text="{DynamicResource UiSelectAYear}" Style="{StaticResource Heading}" FontSize="17" HorizontalAlignment="Center"/>
+       <TextBlock Text="{DynamicResource UiMonthAndDayAreOptional}" Foreground="{DynamicResource Muted}" Margin="0,6,0,0"/>
       </StackPanel>
       <StackPanel x:Name="DateDetails" Grid.Column="2" Visibility="Collapsed">
        <DockPanel Height="24" Margin="2,0,0,4">
-        <Button x:Name="DateYearOnly" DockPanel.Dock="Right" Style="{StaticResource DateReset}" Content="Year only"/>
-        <TextBlock Style="{StaticResource Label}" Text="Month (optional)" VerticalAlignment="Center" Margin="0"/>
+        <Button x:Name="DateYearOnly" DockPanel.Dock="Right" Style="{StaticResource DateReset}" Content="{DynamicResource UiYearOnly}"/>
+        <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiMonthOptional}" VerticalAlignment="Center" Margin="0"/>
        </DockPanel>
        <UniformGrid x:Name="DateMonths" Columns="4" Rows="3" Height="100"/>
-       <TextBlock x:Name="DateYearHint" Text="Confirm the year or choose a month." Foreground="{DynamicResource Muted}" Margin="0,36,0,0" HorizontalAlignment="Center"/>
+       <TextBlock x:Name="DateYearHint" Text="{DynamicResource UiConfirmTheYearOrChooseAMonth}" Foreground="{DynamicResource Muted}" Margin="0,36,0,0" HorizontalAlignment="Center"/>
        <StackPanel x:Name="DateDaySection" Visibility="Collapsed">
         <DockPanel Height="24" Margin="2,4,0,2">
-         <Button x:Name="DateMonthOnly" DockPanel.Dock="Right" Style="{StaticResource DateReset}" Content="Month only"/>
-         <TextBlock Style="{StaticResource Label}" Text="Day (optional)" VerticalAlignment="Center" Margin="0"/>
+         <Button x:Name="DateMonthOnly" DockPanel.Dock="Right" Style="{StaticResource DateReset}" Content="{DynamicResource UiMonthOnly}"/>
+         <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiDayOptional}" VerticalAlignment="Center" Margin="0"/>
         </DockPanel>
         <UniformGrid Columns="7" Height="17" TextBlock.FontSize="12" TextBlock.Foreground="{DynamicResource Muted}">
-         <TextBlock Text="Mo" HorizontalAlignment="Center"/>
-         <TextBlock Text="Tu" HorizontalAlignment="Center"/>
-         <TextBlock Text="We" HorizontalAlignment="Center"/>
-         <TextBlock Text="Th" HorizontalAlignment="Center"/>
-         <TextBlock Text="Fr" HorizontalAlignment="Center"/>
-         <TextBlock Text="Sa" HorizontalAlignment="Center"/>
-         <TextBlock Text="Su" HorizontalAlignment="Center"/>
+         <TextBlock Text="{DynamicResource UiMo}" HorizontalAlignment="Center"/>
+         <TextBlock Text="{DynamicResource UiTu}" HorizontalAlignment="Center"/>
+         <TextBlock Text="{DynamicResource UiWe}" HorizontalAlignment="Center"/>
+         <TextBlock Text="{DynamicResource UiTh}" HorizontalAlignment="Center"/>
+         <TextBlock Text="{DynamicResource UiFr}" HorizontalAlignment="Center"/>
+         <TextBlock Text="{DynamicResource UiSa}" HorizontalAlignment="Center"/>
+         <TextBlock Text="{DynamicResource UiSu}" HorizontalAlignment="Center"/>
         </UniformGrid>
         <UniformGrid x:Name="DateDays" Columns="7"/>
        </StackPanel>
@@ -907,9 +914,9 @@
      </Grid>
      <Border Style="{StaticResource Rule}" Margin="0,12,0,12"/>
      <DockPanel LastChildFill="False">
-      <Button x:Name="DateClear" Content="Clear" BorderBrush="Transparent" Padding="8,4"/>
-      <Button x:Name="DateConfirm" Content="Confirm" DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="9,0,0,0"/>
-      <Button x:Name="DateCancel" Content="Cancel" DockPanel.Dock="Right"/>
+      <Button x:Name="DateClear" Content="{DynamicResource UiClear}" BorderBrush="Transparent" Padding="8,4"/>
+      <Button x:Name="DateConfirm" Content="{DynamicResource UiConfirm}" DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="9,0,0,0"/>
+      <Button x:Name="DateCancel" Content="{DynamicResource UiCancel}" DockPanel.Dock="Right"/>
      </DockPanel>
     </StackPanel>
    </Border>
@@ -917,14 +924,14 @@
   <Grid x:Name="Overlay" Focusable="True" FocusVisualStyle="{x:Null}" Background="{DynamicResource Shade}" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
    <Border Style="{StaticResource Card}" Width="455" Padding="26" VerticalAlignment="Center">
     <StackPanel>
-     <DockPanel Margin="0,0,0,15"><Button x:Name="CloseBackup" DockPanel.Dock="Right" Style="{StaticResource ClosePanel}" AutomationProperties.Name="Close backups"/><TextBlock Text="Backups" FontFamily="Georgia" FontSize="26"/></DockPanel>
-     <TextBlock Text="Export your orchard" Style="{StaticResource Heading}" FontSize="16"/>
-     <TextBlock Text="Save all trees, notes and photos together in a ZIP file." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,5,0,14"/>
-     <Button x:Name="Export" Style="{StaticResource Primary}" Content="Export backup" HorizontalAlignment="Left"/>
+     <DockPanel Margin="0,0,0,15"><Button x:Name="CloseBackup" DockPanel.Dock="Right" Style="{StaticResource ClosePanel}" AutomationProperties.Name="{DynamicResource UiCloseBackups}"/><TextBlock Text="{DynamicResource UiBackups}" FontFamily="Georgia" FontSize="26"/></DockPanel>
+     <TextBlock Text="{DynamicResource UiExportYourOrchard}" Style="{StaticResource Heading}" FontSize="16"/>
+     <TextBlock Text="{DynamicResource UiSaveAllTreesNotesAndPhotosTogetherInAZIPFi}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,5,0,14"/>
+     <Button x:Name="Export" Style="{StaticResource Primary}" Content="{DynamicResource UiExportBackup}" HorizontalAlignment="Left"/>
      <Border Style="{StaticResource Rule}" Margin="0,22"/>
-     <TextBlock Text="Restore from a backup" Style="{StaticResource Heading}" FontSize="16"/>
-     <TextBlock Text="Replace this orchard with a saved ZIP file. A copy of your current orchard will be kept in the Data folder." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
-     <Button x:Name="Restore" Content="Restore backup" HorizontalAlignment="Left"/>
+     <TextBlock Text="{DynamicResource UiRestoreFromABackup}" Style="{StaticResource Heading}" FontSize="16"/>
+     <TextBlock Text="{DynamicResource UiReplaceThisOrchardWithASavedZIPFileACopyOf}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,5,0,14"/>
+     <Button x:Name="Restore" Content="{DynamicResource UiRestoreBackup}" HorizontalAlignment="Left"/>
     </StackPanel>
    </Border>
   </Grid>
@@ -932,29 +939,29 @@
    <Border x:Name="PdfFrame" Style="{StaticResource Card}" Margin="14" Padding="16,10,16,14">
     <DockPanel>
      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-      <Button x:Name="ClosePdf" DockPanel.Dock="Right" Style="{StaticResource ClosePanel}" AutomationProperties.Name="Close PDF" ToolTip="Close PDF (Esc)"/>
-      <Button x:Name="PdfFullScreen" DockPanel.Dock="Right" Width="36" Padding="0" Margin="0,0,8,0" ToolTip="Full screen (F11)" AutomationProperties.Name="Full screen">
+      <Button x:Name="ClosePdf" DockPanel.Dock="Right" Style="{StaticResource ClosePanel}" AutomationProperties.Name="{DynamicResource UiClosePDF}" ToolTip="{DynamicResource UiClosePDFEsc}"/>
+      <Button x:Name="PdfFullScreen" DockPanel.Dock="Right" Width="36" Padding="0" Margin="0,0,8,0" ToolTip="{DynamicResource UiFullScreenF11}" AutomationProperties.Name="{DynamicResource UiFullScreen}">
        <Path x:Name="PdfCorners" Width="18" Height="18" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeLineJoin="Round" Data="M1,6 V1 H6 M12,1 H17 V6 M1,12 V17 H6 M12,17 H17 V12"/>
       </Button>
       <StackPanel x:Name="PdfTools" DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,12,0">
-       <Button x:Name="PdfPrev" Content="‹" Width="34" Padding="0" FontSize="20" AutomationProperties.Name="Previous page" ToolTip="Previous page (Page Up)"/>
-       <TextBox x:Name="PdfNumber" Width="54" Padding="4,2" TextAlignment="Center" VerticalContentAlignment="Center" Margin="6,0" AutomationProperties.Name="PDF page" ToolTip="Enter a page number and press Enter"/>
+       <Button x:Name="PdfPrev" Content="‹" Width="34" Padding="0" FontSize="20" AutomationProperties.Name="{DynamicResource UiPreviousPage}" ToolTip="{DynamicResource UiPreviousPagePageUp}"/>
+       <TextBox x:Name="PdfNumber" Width="54" Padding="4,2" TextAlignment="Center" VerticalContentAlignment="Center" Margin="6,0" AutomationProperties.Name="{DynamicResource UiPDFPage}" ToolTip="{DynamicResource UiEnterAPageNumberAndPressEnter}"/>
        <TextBlock x:Name="PdfCount" VerticalAlignment="Center" Margin="0,0,8,0"/>
-       <Button x:Name="PdfNext" Content="›" Width="34" Padding="0" FontSize="20" AutomationProperties.Name="Next page" ToolTip="Next page (Page Down)"/>
-       <Button x:Name="PdfMinus" Content="−" Width="34" Padding="0" Margin="16,0,0,0" FontSize="18" AutomationProperties.Name="Zoom out" ToolTip="Zoom out"/>
-       <Button x:Name="PdfFit" Content="Fit page" Padding="10,4" Margin="5,0"/>
-       <Button x:Name="PdfPlus" Content="+" Width="34" Padding="0" FontSize="18" AutomationProperties.Name="Zoom in" ToolTip="Zoom in"/>
+       <Button x:Name="PdfNext" Content="›" Width="34" Padding="0" FontSize="20" AutomationProperties.Name="{DynamicResource UiNextPage}" ToolTip="{DynamicResource UiNextPagePageDown}"/>
+       <Button x:Name="PdfMinus" Content="−" Width="34" Padding="0" Margin="16,0,0,0" FontSize="18" AutomationProperties.Name="{DynamicResource UiZoomOut}" ToolTip="{DynamicResource UiZoomOut}"/>
+       <Button x:Name="PdfFit" Content="{DynamicResource UiFitPage}" Padding="10,4" Margin="5,0"/>
+       <Button x:Name="PdfPlus" Content="+" Width="34" Padding="0" FontSize="18" AutomationProperties.Name="{DynamicResource UiZoomIn}" ToolTip="{DynamicResource UiZoomIn}"/>
       </StackPanel>
       <TextBlock x:Name="PdfTitle" Style="{StaticResource Heading}" FontSize="18" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
      </DockPanel>
      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-      <Button x:Name="PdfFindNext" DockPanel.Dock="Right" Content="Next" AutomationProperties.Name="Next match" ToolTip="Next match (Enter or F3)" Margin="6,0,0,0"/>
-      <Button x:Name="PdfFindPrev" DockPanel.Dock="Right" Content="Previous" AutomationProperties.Name="Previous match" ToolTip="Previous match (Shift + Enter or Shift + F3)"/>
+      <Button x:Name="PdfFindNext" DockPanel.Dock="Right" Content="{DynamicResource UiNext}" AutomationProperties.Name="{DynamicResource UiNextMatch}" ToolTip="{DynamicResource UiNextMatchEnterOrF3}" Margin="6,0,0,0"/>
+      <Button x:Name="PdfFindPrev" DockPanel.Dock="Right" Content="{DynamicResource UiPrevious}" AutomationProperties.Name="{DynamicResource UiPreviousMatch}" ToolTip="{DynamicResource UiPreviousMatchShiftEnterOrShiftF3}"/>
       <TextBlock x:Name="PdfMatches" DockPanel.Dock="Right" MinWidth="84" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="9,0"/>
       <Grid>
-       <TextBox x:Name="PdfFind" Tag="Search this PDF…" ToolTip="Search this PDF (Ctrl + F)" AutomationProperties.Name="Search this PDF" MaxLength="200" Padding="36,7,36,7"/>
+       <TextBox x:Name="PdfFind" Tag="{DynamicResource UiSearchThisPDF}" ToolTip="{DynamicResource UiSearchThisPDFCtrlF}" AutomationProperties.Name="{DynamicResource UiSearchThisPDFAlt}" MaxLength="200" Padding="36,7,36,7"/>
        <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" Margin="12,0,0,0" HorizontalAlignment="Left" Foreground="{DynamicResource SearchIcon}" IsHitTestVisible="False"/>
-       <Button x:Name="PdfFindClear" Style="{StaticResource ClosePanel}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0" AutomationProperties.Name="Clear search" ToolTip="Clear search" Visibility="Collapsed"/>
+       <Button x:Name="PdfFindClear" Style="{StaticResource ClosePanel}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0" AutomationProperties.Name="{DynamicResource UiClearSearch}" ToolTip="{DynamicResource UiClearSearch}" Visibility="Collapsed"/>
       </Grid>
      </DockPanel>
      <Grid x:Name="PdfSurface" Background="{DynamicResource CanvasBase}">

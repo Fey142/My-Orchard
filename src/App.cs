@@ -12,17 +12,17 @@ using System.Windows.Media;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("My Orchard")]
-[assembly: AssemblyVersion("0.4.0.0")]
-[assembly: AssemblyInformationalVersion("0.4.0")]
+[assembly: AssemblyVersion("0.5.0.0")]
+[assembly: AssemblyInformationalVersion("0.5.0")]
 
 namespace Orchard
 {
     public sealed class Row
     {
         public Tree Data {get;set;}
-        public string Species { get { return Data.Species; } }
+        public string Species { get { return Lang.Fruit(Data.Species); } }
         public string Subtitle {
-            get { return String.Join(" · ", new[]{Data.Variety, Data.Location}.Where(s=>!String.IsNullOrWhiteSpace(s))); }
+            get { return String.Join(" · ", new[]{Lang.Variety(Data.Variety), Data.Location}.Where(s=>!String.IsNullOrWhiteSpace(s))); }
         }
         public Brush Dot {get {return Art.Ink(Data.Status=="Planted"?"4B8A53":"DC983A");}}
         internal string Icon;
@@ -172,6 +172,9 @@ namespace Orchard
             double w=Math.Max(830,win.ActualWidth);
             var tabs=UI<Border>("Tabs");
             bool narrow=w<1050;
+            Text("PlantsHeading").FontSize=Lang.Translated && w<1020?18:22;
+            Btn("New").FontSize=Lang.Translated && w<1020?12:13;
+            Text("NewLabel").Text=Lang.T(Lang.Code=="de" && w<1110?"Add":"Add plant");
             Grid.SetRow(tabs,narrow?1:0);
             Grid.SetColumn(tabs,narrow?0:1);
             Grid.SetColumnSpan(tabs,narrow?3:1);
@@ -229,7 +232,7 @@ namespace Orchard
                 .Select(t=>new Row{ Data=t,Icon=catalog.Icon(t.Species) });
             OrderPlantList(rows,id,(string)UI<ComboBox>("PlantSort").SelectedValue);
             Text("Count").Text=list.Items.Count.ToString();
-            Text("ListEmpty").Text=db.Trees.Count==0 ? "Your trees will appear here." : "No matching trees.";
+            Text("ListEmpty").Text=db.Trees.Count==0 ? Lang.T("Your trees will appear here.") : Lang.T("No matching trees.");
             Show("ListEmpty",list.Items.Count==0);
             Display();
         }
@@ -243,27 +246,27 @@ namespace Orchard
             SelectHeader(current);
             if(!found) {
                 bool empty=db.Trees.Count==0;
-                Text("Greeting").Text=empty?"Welcome to My Orchard":"No matching trees";
-                Text("Prompt").Text=empty?"Keep photos, planting details and notes for every tree in your orchard. Add a tree to get started.":"Try a different search or clear the filters to see all your trees.";
-                Btn("Start").Content=empty?"+   Add your first tree":"Clear filters";
+                Text("Greeting").Text=empty?Lang.T("Welcome to My Orchard"):Lang.T("No matching trees");
+                Text("Prompt").Text=empty?Lang.T("Keep photos, planting details and notes for every tree in your orchard. Add a tree to get started."):Lang.T("Try a different search or clear the filters to see all your trees.");
+                Btn("Start").Content=empty?Lang.T("+   Add your first tree"):Lang.T("Clear filters");
                 return;
             }
             bool planted=current.Status=="Planted";
-            Text("Status").Text=current.Status;
+            Text("Status").Text=Lang.Status(current.Status);
             Text("Status").Foreground=theme[planted?"Planted":"Planned"];
             UI<Border>("Pill").Background=theme[planted?"PlantedFill":"PlannedFill"];
             UI<System.Windows.Shapes.Ellipse>("Dot").Fill=row.Dot;
-            Text("Title").Text=current.Species; Text("Title").ToolTip=current.Species;
-            Text("Kind").Text=current.Variety; Text("Kind").ToolTip=current.Variety;
+            Text("Title").Text=Lang.Fruit(current.Species); Text("Title").ToolTip=Text("Title").Text;
+            Text("Kind").Text=Lang.Variety(current.Variety); Text("Kind").ToolTip=Text("Kind").Text;
             ShowDetails("SavedVariety",current.Species,current.Variety);
             Show("Kind",!String.IsNullOrWhiteSpace(current.Variety));
             var facts=UI<Panel>("Facts");
             facts.Children.Clear();
-            Fact(facts,null,"Rootstock",current.Rootstock);
-            Fact(facts,"\uE787","Planting Date",current.Date.ToString(),false);
-            Fact(facts,"\uE787","Ripening period",current.Ripening.ToString());
-            Fact(facts,"\uE81D","Location",current.Location);
-            Text("Notes").Text=current.Notes==""?"No notes yet.":current.Notes;
+            Fact(facts,null,Lang.T("Rootstock"),Lang.Special(current.Rootstock));
+            Fact(facts,"\uE787",Lang.T("Planting Date"),current.Date.ToString(),false);
+            Fact(facts,"\uE787",Lang.T("Ripening period"),current.Ripening.ToString());
+            Fact(facts,"\uE81D",Lang.T("Location"),current.Location);
+            Text("Notes").Text=current.Notes==""?Lang.T("No notes yet."):current.Notes;
             Text("Notes").Foreground=theme[current.Notes==""?"NoteHint":"NoteBody"];
             Gallery(false);
         }
@@ -319,16 +322,16 @@ namespace Orchard
         Button PhotoNotice(RemovedPhoto item)
         {
             var content=new StackPanel();
-            content.Children.Add(new TextBlock{Text="Photo removed",FontSize=item.Draft?11:13,
+            content.Children.Add(new TextBlock{Text=Lang.T("Photo removed"),FontSize=item.Draft?11:13,
                 HorizontalAlignment=HorizontalAlignment.Center,Foreground=theme["Text"]});
             var action=new Border{Background=theme["Green"],CornerRadius=new CornerRadius(7),
                 Padding=new Thickness(12,4,12,4),Margin=new Thickness(0,6,0,0),HorizontalAlignment=HorizontalAlignment.Center,
-                Child=new TextBlock{Text="Undo",FontSize=13,Foreground=theme["OnAccent"]}};
+                Child=new TextBlock{Text=Lang.T("Undo"),FontSize=13,Foreground=theme["OnAccent"]}};
             content.Children.Add(action);
             var button=new Button{Content=content,Tag=item,Width=item.Draft?102:148,Height=item.Draft?78:110,
                 Template=(ControlTemplate)win.Resources["PhotoNoticeTemplate"],
                 Margin=new Thickness(0,3,10,4),Padding=new Thickness(0),Background=theme["PhotoArea"],BorderBrush=theme["HoverEdge"]};
-            System.Windows.Automation.AutomationProperties.SetName(button,"Photo removed. Undo");
+            System.Windows.Automation.AutomationProperties.SetName(button,Lang.T("Photo removed. Undo"));
             System.Windows.Automation.AutomationProperties.SetLiveSetting(button,System.Windows.Automation.AutomationLiveSetting.Polite);
             button.Click+=(s,e)=>UndoPhoto(item);
             return button;
@@ -337,7 +340,7 @@ namespace Orchard
         bool ChangeSavedPhotos(Tree plant,List<string> photos)
         {
             try { db.ChangePhotos(plant,photos); }
-            catch(Exception ex) { Message("Could not update photos.\n\n"+ex.Message,true); return false; }
+            catch(Exception ex) { Message(Lang.T("Could not update photos.\n\n")+ex.Message,true); return false; }
             var reader=UI<ScrollViewer>("Reader");
             double scroll=reader.VerticalOffset;
             Refresh(current==null?null:current.Id);
@@ -386,20 +389,20 @@ namespace Orchard
             var panel=UI<WrapPanel>(draft?"DraftPhotos":"Photos");
             panel.Children.Clear();
             var files=draft?paths:current.Photos.Select(db.Photo).ToList();
-            if(!draft) Text("PhotosHeading").Text="Photos"+(files.Count>0?"  ("+files.Count+")":"");
+            if(!draft) Text("PhotosHeading").Text=Lang.T("Photos")+(files.Count>0?"  ("+files.Count+")":"");
             for(int i=0;i<files.Count;i++) {
                 int index=i;
                 string path=files[i];
                 var cell=new Grid{Width=draft?102:148,Height=draft?78:110,Margin=new Thickness(0,3,10,4)};
-                var tile=new Button{Padding=new Thickness(0),ToolTip="View photo",Background=theme["Tile"]};
+                var tile=new Button{Padding=new Thickness(0),ToolTip=Lang.T("View photo"),Background=theme["Tile"]};
                 try { tile.Background=new ImageBrush(Store.Picture(path,370)){Stretch=Stretch.UniformToFill}; }
-                catch(Exception) { tile.Content="Unavailable"; }
+                catch(Exception) { tile.Content=Lang.T("Unavailable"); }
                 tile.Click+=(s,e)=>ViewPhoto(files,index);
                 cell.Children.Add(tile);
                 var remove=new Button{Style=(Style)win.Resources["ClosePanel"],Width=28,Height=28,MinHeight=28,
-                    Foreground=theme["Trash"],ToolTip="Remove photo",VerticalAlignment=VerticalAlignment.Top,
+                    Foreground=theme["Trash"],ToolTip=Lang.T("Remove photo"),VerticalAlignment=VerticalAlignment.Top,
                     HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(4)};
-                System.Windows.Automation.AutomationProperties.SetName(remove,"Remove photo");
+                System.Windows.Automation.AutomationProperties.SetName(remove,Lang.T("Remove photo"));
                 remove.Click+=(s,e)=>RemovePhoto(draft,index,panel.Children.IndexOf(cell));
                 cell.Children.Add(remove);
                 panel.Children.Add(cell);
@@ -415,7 +418,7 @@ namespace Orchard
                 } else button.Width=106;
                 var content=new StackPanel();
                 content.Children.Add(new TextBlock{Text="\uEB9F",Style=(Style)win.Resources["Glyph"],FontSize=23,HorizontalAlignment=HorizontalAlignment.Center,Margin=new Thickness(0,0,0,7)});
-                content.Children.Add(new TextBlock{Text=!empty?"Add more":draft?"Choose photos or drop them here":"Add the first photo of this tree",FontSize=13,HorizontalAlignment=HorizontalAlignment.Center});
+                content.Children.Add(new TextBlock{Text=!empty?Lang.T("Add more"):draft?Lang.T("Choose photos or drop them here"):Lang.T("Add the first photo of this tree"),FontSize=13,HorizontalAlignment=HorizontalAlignment.Center});
                 button.Content=content;
                 button.Click+=(s,e)=>ChoosePhotos(!draft);
                 panel.Children.Add(button);
@@ -431,13 +434,13 @@ namespace Orchard
             layout.Children.Add(pic); viewer.Content=layout;
             Action<int> move=delta=>{
                 index=(index+delta+photos.Count)%photos.Count;
-                viewer.Title="My Orchard   ·   Photo "+(index+1)+" of "+photos.Count;
+                viewer.Title=Lang.T("My Orchard   ·   Photo ")+(index+1)+Lang.T(" of ")+photos.Count;
                 try { pic.Source=Store.Picture(photos[index],3600); }
-                catch(Exception) { pic.Source=null; viewer.Title="Photo unavailable"; }
+                catch(Exception) { pic.Source=null; viewer.Title=Lang.T("Photo unavailable"); }
             };
             foreach(string label in new[]{"Previous","Next","Close"}) {
                 if(photos.Count==1 && label!="Close") continue;
-                var b=new Button{Content=label,Style=(Style)win.Resources[typeof(Button)],Margin=new Thickness(4)};
+                var b=new Button{Content=Lang.T(label),Style=(Style)win.Resources[typeof(Button)],Margin=new Thickness(4)};
                 b.Click+=(s,e)=>{ if(label=="Close") viewer.Close(); else move(label=="Next"?1:-1); };
                 tools.Children.Add(b);
             }
@@ -450,7 +453,7 @@ namespace Orchard
 
         void ChoosePhotos(bool quick)
         {
-            var dialog=new OpenFileDialog{Title="Add photos",Multiselect=true,Filter="Photos (*.jpg, *.png, *.gif, *.bmp)|*.jpg;*.jpeg;*.png;*.gif;*.bmp"};
+            var dialog=new OpenFileDialog{Title=Lang.T("Add photos"),Multiselect=true,Filter=Lang.T("Photos")+" (*.jpg, *.png, *.gif, *.bmp)|*.jpg;*.jpeg;*.png;*.gif;*.bmp"};
             if(dialog.ShowDialog(win)!=true) return;
             if(quick) Edit(current);
             if(AddFiles(dialog.FileNames) && quick) Save();
@@ -460,13 +463,13 @@ namespace Orchard
             var more=files.Except(paths,StringComparer.OrdinalIgnoreCase).ToList();
             try {
                 foreach(string file in more) {
-                    if(!new[]{".jpg",".jpeg",".png",".gif",".bmp"}.Contains(Path.GetExtension(file).ToLowerInvariant())) throw new InvalidDataException("Choose a JPG, PNG, GIF or BMP photo.");
+                    if(!new[]{".jpg",".jpeg",".png",".gif",".bmp"}.Contains(Path.GetExtension(file).ToLowerInvariant())) throw new InvalidDataException(Lang.T("Choose a JPG, PNG, GIF or BMP photo."));
                     Store.Picture(file,120);
                 }
                 paths.AddRange(more);
                 Gallery(true);
                 return true;
-            } catch(Exception ex) { Message("Could not add these photos.\n\n"+ex.Message,true); return false; }
+            } catch(Exception ex) { Message(Lang.T("Could not add these photos.\n\n")+ex.Message,true); return false; }
         }
         void SetStatus(string status)
         {
@@ -483,7 +486,7 @@ namespace Orchard
             if(edit) SelectMap(false);
             Show("Reader",!edit); Show("Editor",edit);
             UI<Border>("Sidebar").IsEnabled=Btn("Backups").IsEnabled=Btn("New").IsEnabled=!edit;
-            Text("Foot").Text=edit?"Editing tree":"Saved on this device";
+            Text("Foot").Text=edit?Lang.T("Editing tree"):Lang.T("Saved on this device");
             if(!edit && returnToHarvest) {
                 returnToHarvest=false;
                 ShowHarvest(original.Id);
@@ -493,10 +496,10 @@ namespace Orchard
         {
             if(loadingPlant) return;
             var root=Input("RootInput");
-            bool seedling=String.Equals(Input("VarietyInput").Text.Trim(),SuggestBox.ChanceSeedling,StringComparison.OrdinalIgnoreCase);
+            bool seedling=String.Equals(Lang.Stored(Input("VarietyInput").Text.Trim(),SuggestBox.ChanceSeedling),SuggestBox.ChanceSeedling,StringComparison.OrdinalIgnoreCase);
             if(seedling && catalog.ShowsRootstock(Input("SpeciesInput").Text)) {
-                if(root.Text!=SuggestBox.ChanceSeedling) {
-                    root.Text=SuggestBox.ChanceSeedling;
+                if(root.Text!=Lang.T(SuggestBox.ChanceSeedling)) {
+                    root.Text=Lang.T(SuggestBox.ChanceSeedling);
                     // TextChanged clears the flag on any edit, including the assignment above.
                     automaticSeedlingRootstock=true;
                 }
@@ -520,15 +523,15 @@ namespace Orchard
             draftPoint=TreePoint(original);
             UpdatePin();
             Show("Delete",source!=null);
-            Text("EditTitle").Text=source==null?"Add plant":"Edit plant";
-            Btn("Save").Content=source==null?"Save tree":"Save changes";
+            Text("EditTitle").Text=source==null?Lang.T("Add plant"):Lang.T("Edit plant");
+            Btn("Save").Content=source==null?Lang.T("Save tree"):Lang.T("Save changes");
             loadingPlant=true;
             try {
-                Input("SpeciesInput").Text=original.Species;
-                Input("VarietyInput").Text=original.Variety;
+                Input("SpeciesInput").Text=Lang.Fruit(original.Species);
+                Input("VarietyInput").Text=Lang.Variety(original.Variety);
                 UpdateRootstock();
-                Input("RootInput").Text=catalog.ShowsRootstock(original.Species)?original.Rootstock:"";
-                automaticSeedlingRootstock=original.AutomaticSeedlingRootstock && Input("RootInput").Text==SuggestBox.ChanceSeedling;
+                Input("RootInput").Text=catalog.ShowsRootstock(original.Species)?Lang.Special(original.Rootstock):"";
+                automaticSeedlingRootstock=original.AutomaticSeedlingRootstock && Input("RootInput").Text==Lang.T(SuggestBox.ChanceSeedling);
             } finally { loadingPlant=false; }
             SetDraftDate(original.Date);
             SetRipening(original.Ripening);
@@ -544,13 +547,19 @@ namespace Orchard
         }
         Tree Draft()
         {
-            string fruit=Input("SpeciesInput").Text.Trim();
+            string fruit=catalog.StoredFruit(Input("SpeciesInput").Text.Trim());
+            string variety=Lang.Stored(Input("VarietyInput").Text.Trim(),SuggestBox.ChanceSeedling);
+            string root=Lang.Stored(Lang.Stored(Input("RootInput").Text.Trim(),SuggestBox.ChanceSeedling),"Unknown");
+            // Keep the exact original spelling when the displayed value was not edited.
+            if(Input("SpeciesInput").Text==Lang.Fruit(original.Species)) fruit=original.Species;
+            if(Input("VarietyInput").Text==Lang.Variety(original.Variety)) variety=original.Variety;
+            if(Input("RootInput").Text==Lang.Special(original.Rootstock)) root=original.Rootstock;
             bool showRootstock=catalog.ShowsRootstock(fruit);
             // Editing a period must not reproject an unchanged geographic location.
             bool useGrid=draftPoint.HasValue && draftPoint.Value.Grid.HasValue &&
                 !(original.Latitude==draftPoint.Value.Geo.Y && original.Longitude==draftPoint.Value.Geo.X);
-            return new Tree { Id=original.Id,Species=fruit, Variety=Input("VarietyInput").Text.Trim(),
-                Rootstock=showRootstock?Input("RootInput").Text.Trim():"",
+            return new Tree { Id=original.Id,Species=fruit, Variety=variety,
+                Rootstock=showRootstock?root:"",
                 AutomaticSeedlingRootstock=showRootstock && automaticSeedlingRootstock,
                 Date=draftDate,Ripening=draftRipening,Location=Input("PlaceInput").Text.Trim(),
                 E=useGrid?(double?)draftPoint.Value.Grid.Value.X:null,
@@ -567,16 +576,16 @@ namespace Orchard
                     t.AutomaticSeedlingRootstock==original.AutomaticSeedlingRootstock)) &&
                 t.Location==original.Location && t.E==original.E && t.N==original.N &&
                 t.Latitude==original.Latitude && t.Longitude==original.Longitude && t.Status==original.Status && t.Notes==original.Notes && paths.SequenceEqual(original.Photos.Select(db.Photo))) return true;
-            return Ask("Discard unsaved changes?");
+            return Ask(Lang.T("Discard unsaved changes?"));
         }
         void Cancel() { if(MayDiscard()) Mode(false); }
         void Delete()
         {
-            if(!Ask("Delete "+original.Title+" and its photos from this orchard?")) return;
+            if(!Ask(Lang.T("Delete ")+(original.Variety==""?Lang.Fruit(original.Species):Lang.Special(original.Title))+Lang.T(" and its photos from this orchard?"))) return;
             try {
                 db.Save(db.Trees.Where(t=>t.Id!=original.Id).ToList());
                 Mode(false); Refresh(null);
-            } catch(Exception e) { Message("Could not delete the tree.\n\n"+e.Message,true); }
+            } catch(Exception e) { Message(Lang.T("Could not delete the tree.\n\n")+e.Message,true); }
         }
         void Busy(bool value)
         {
@@ -586,20 +595,20 @@ namespace Orchard
             UI<Grid>("Workspace").IsEnabled=!value && !UI<Grid>("Overlay").IsVisible;
             UI<Grid>("Overlay").IsEnabled=!value;
             Mouse.OverrideCursor=value?Cursors.Wait:null;
-            win.Title=value?"My Orchard   ·   Working...":"My Orchard";
+            win.Title=value?Lang.T("My Orchard   ·   Working..."):"My Orchard";
         }
         async void Save()
         {
             if(busy) return;
             Tree t=Draft();
-            if(t.Species.Length==0) { Message("Enter the fruit species.",true); Input("SpeciesInput").Focus(); return; }
+            if(t.Species.Length==0) { Message(Lang.T("Enter the fruit species."),true); Input("SpeciesInput").Focus(); return; }
             Busy(true);
             try {
                 await Task.Run(()=>db.Upsert(t,paths));
                 Mode(false);
                 if(OnHarvest) Refresh(current==null?null:current.Id);
                 else Refresh(t.Id,saved:t);
-            } catch(Exception e) { Message("Could not save this tree.\n\n"+e.Message,true); }
+            } catch(Exception e) { Message(Lang.T("Could not save this tree.\n\n")+e.Message,true); }
             finally { Busy(false); }
         }
 
@@ -610,27 +619,27 @@ namespace Orchard
         }
         async void Export()
         {
-            var picker=new SaveFileDialog{Title="Export backup",Filter="My Orchard backup (*.zip)|*.zip",DefaultExt=".zip",FileName="My Orchard "+DateTime.Now.ToString("yyyy-MM-dd")+".zip"};
+            var picker=new SaveFileDialog{Title=Lang.T("Export backup"),Filter=Lang.T("My Orchard backup (*.zip)")+"|*.zip",DefaultExt=".zip",FileName="My Orchard "+DateTime.Now.ToString("yyyy-MM-dd")+".zip"};
             if(picker.ShowDialog(win)!=true) return;
             Busy(true);
             try {
                 string file=picker.FileName;
                 await Task.Run(()=>db.Export(file));
-                BackupPanel(false); Message("Backup exported to\n"+file);
-            } catch(Exception e) { Message("Could not export a backup.\n\n"+e.Message,true); }
+                BackupPanel(false); Message(Lang.T("Backup exported to\n")+file);
+            } catch(Exception e) { Message(Lang.T("Could not export a backup.\n\n")+e.Message,true); }
             finally { Busy(false); }
         }
         async void Restore()
         {
-            var picker=new OpenFileDialog{Title="Restore backup",Filter="My Orchard backup (*.zip)|*.zip"};
-            if(picker.ShowDialog(win)!=true || !Ask("Replace all current trees and photos with the contents of "+picker.SafeFileName+"?\n\nA copy of your current orchard will be kept in the Data folder.")) return;
+            var picker=new OpenFileDialog{Title=Lang.T("Restore backup"),Filter=Lang.T("My Orchard backup (*.zip)")+"|*.zip"};
+            if(picker.ShowDialog(win)!=true || !Ask(Lang.T("Replace all current trees and photos with the contents of ")+picker.SafeFileName+Lang.T("?\n\nA copy of your current orchard will be kept in the Data folder."))) return;
             Busy(true);
             try {
                 string file=picker.FileName;
                 string copy=await Task.Run(()=>db.Restore(file));
                 SelectMap(false); BackupPanel(false); Refresh(null,true);
-                Message("Backup restored. Trees in this orchard: "+db.Trees.Count+(copy==null?"":"\n\nPrevious orchard saved to\n"+copy));
-            } catch(Exception e) { Message("Could not restore this backup.\n\n"+e.Message,true); }
+                Message(Lang.T("Backup restored. Trees in this orchard: ")+db.Trees.Count+(copy==null?"":Lang.T("\n\nPrevious orchard saved to\n")+copy));
+            } catch(Exception e) { Message(Lang.T("Could not restore this backup.\n\n")+e.Message,true); }
             finally { Busy(false); }
         }
 
@@ -640,10 +649,11 @@ namespace Orchard
             try {
                 var application=new Application();
                 using(var store=new Store(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Data"))) {
+                    Lang.Code=store.LoadLanguage();
                     if(store.NeedsRecovery) {
-                        if(MessageBox.Show("The local tree file could not be read. Restore from a My Orchard backup? The unreadable file will be kept in the Data folder.",
+                        if(MessageBox.Show(Lang.T("The local tree file could not be read. Restore from a My Orchard backup? The unreadable file will be kept in the Data folder."),
                             "My Orchard",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes) return;
-                        var picker=new OpenFileDialog{Title="Restore backup",Filter="My Orchard backup (*.zip)|*.zip"};
+                        var picker=new OpenFileDialog{Title=Lang.T("Restore backup"),Filter=Lang.T("My Orchard backup (*.zip)")+"|*.zip"};
                         if(picker.ShowDialog()!=true) return;
                         store.Restore(picker.FileName);
                     }
@@ -651,7 +661,7 @@ namespace Orchard
                     application.Run(app.win);
                 }
             } catch(Exception ex) {
-                MessageBox.Show("Could not open My Orchard.\n\n"+ex.GetBaseException().Message,"My Orchard",MessageBoxButton.OK,MessageBoxImage.Error);
+                MessageBox.Show(Lang.T("Could not open My Orchard.\n\n")+ex.GetBaseException().Message,"My Orchard",MessageBoxButton.OK,MessageBoxImage.Error);
             }
         }
 #endif

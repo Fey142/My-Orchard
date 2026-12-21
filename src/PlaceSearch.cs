@@ -82,7 +82,7 @@ namespace Orchard
             ScrollViewer.SetHorizontalScrollBarVisibility(placeMenu,ScrollBarVisibility.Disabled);
             var results=new StackPanel();
             results.Children.Add(placeMenu);
-            results.Children.Add(new TextBlock {Text="Place names © GeoNames · CC BY 4.0",FontSize=12,
+            results.Children.Add(new TextBlock {Text=Lang.T("Place names © GeoNames · CC BY 4.0"),FontSize=12,
                 Margin=new Thickness(9,5,9,5),Foreground=theme["ChoiceHint"]});
             results.Resources.MergedDictionaries.Add(theme.Resources);
             placeMenu.Background=System.Windows.Media.Brushes.Transparent;
@@ -131,7 +131,7 @@ namespace Orchard
                 if(!submit) return;
                 if(!Double.TryParse(parts[1],NumberStyles.Float,Inv,out lng) || !MapProjection.OnWorldMap(new Point(lng,lat))) {
                     ClearSelection();
-                    Text("Coordinates").Text="Use latitude (±85.05), longitude (±180)";
+                    Text("Coordinates").Text=Lang.T("Use latitude (±85.05), longitude (±180)");
                     return;
                 }
                 var point=new Point(lng,lat);
@@ -141,7 +141,7 @@ namespace Orchard
                 return;
             }
             if(text.Length<2) {
-                if(submit) Text("Coordinates").Text="Enter a place or latitude, longitude";
+                if(submit) Text("Coordinates").Text=Lang.T("Enter a place or latitude, longitude");
                 return;
             }
             try {
@@ -150,7 +150,7 @@ namespace Orchard
                 var places=await Place.Find(text);
                 if(request!=placeRequest) return;
                 if(places.Length==0) {
-                    if(submit) Text("Coordinates").Text="Place not found. Try a nearby town or coordinates.";
+                    if(submit) Text("Coordinates").Text=Lang.T("Place not found. Try a nearby town or coordinates.");
                     return;
                 }
                 if(submit) {VisitPlace(places[0]);return;}
@@ -162,7 +162,7 @@ namespace Orchard
                 placePopup.IsOpen=true;
             } catch(Exception ex) {
                 System.Diagnostics.Trace.WriteLine(ex);
-                if(request==placeRequest) Text("Coordinates").Text="Place search unavailable. Enter coordinates.";
+                if(request==placeRequest) Text("Coordinates").Text=Lang.T("Place search unavailable. Enter coordinates.");
             }
         }
         void VisitPlace(Place place) {
