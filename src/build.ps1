@@ -14,11 +14,17 @@ try {
     $sources = @('/resource:Main.xaml,Main.xaml','/win32icon:Orchard.ico',
         '/resource:..\Catalog\entries.tsv,entries.tsv','/resource:..\Catalog\species.tsv,species.tsv',
         '/resource:..\Catalog\Humek1923.tsv,Humek1923.tsv',
-        '/resource:..\Catalog\sources.tsv,sources.tsv','App.cs','PlantingDate.cs','Harvest.cs','Store.cs','Art.cs','Catalog.cs','SuggestBox.cs')
+        '/resource:..\Catalog\sources.tsv,sources.tsv','App.cs','Theme.cs','PlantingDate.cs','Harvest.cs','Store.cs','Art.cs','Catalog.cs','SuggestBox.cs')
     $sources += '/resource:..\Catalog\selection.tsv,selection.tsv'
     $sources += 'Map.cs','MapProjection.cs','OnlineMap.cs','MapTiles.cs','AutoMaps.cs','PlaceSearch.cs','/resource:..\Catalog\places.tsv.gz,places.tsv.gz','/resource:MapRegions.tsv,MapRegions.tsv'
     $flags += '/r:System.Net.Http.dll'
-    $sources += 'VarietyDetails.cs','/resource:..\Catalog\descriptions.tsv,descriptions.tsv'
+    $flags += '/r:System.Runtime.WindowsRuntime.dll,System.Runtime.dll,System.Runtime.InteropServices.WindowsRuntime.dll'
+    foreach ($name in 'Foundation','Storage','Data') { $flags += "/r:$env:WINDIR\System32\WinMetadata\Windows.$name.winmd" }
+    $sources += 'PdfViewer.cs','PdfSearch.cs'
+    foreach ($year in 1923,1928,2010,2014,2018,2022,2026) {
+        $sources += "/resource:..\Catalog\pdf-search-$year.gz,pdf-search-$year.gz"
+    }
+    $sources += 'VarietyDetails.cs','/resource:..\Catalog\descriptions.tsv,descriptions.tsv','/resource:..\Catalog\saskatoon-details.tsv,saskatoon-details.tsv'
     $sources += 'VarietyPhoto.cs','/resource:..\Catalog\variety-photos.tsv,variety-photos.tsv'
     $sources += '/resource:..\Catalog\species-photos.tsv,species-photos.tsv'
     foreach ($photo in (Import-Csv '..\Catalog\species-photos.tsv' -Delimiter "`t" -Encoding UTF8)) {

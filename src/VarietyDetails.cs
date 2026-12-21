@@ -10,8 +10,23 @@ namespace Orchard
 {
     internal sealed class VarietyNote
     {
-        public int Edition;
-        public string Citation, Summary;
+        public int Edition, PdfPage;
+
+        // Printed pagination differs from the bundled scans and two-page spreads.
+        public static int DocumentPage(int year,string printed)
+        {
+            int page;
+            if(!Int32.TryParse(printed.Split('–','-')[0],out page) || page<1) return 1;
+            switch(year) {
+                case 1923: return page+8;
+                case 1928: return page+4;
+                case 2010: return page/2+1;
+                case 2014: case 2018: return page+1;
+                case 2026: return page+2;
+                default: return page;
+            }
+        }
+        public string Citation, Summary, SourceUrl;
     }
 
     internal sealed partial class Catalog
@@ -36,7 +51,20 @@ namespace Orchard
                 if(r[3]!=r[2]) title+=" (published "+r[3]+")";
                 string label=title+" · p. "+r[4]+(r[5]==""?"":" · "+r[5]);
                 if(!notes.Any(n=>n.Citation==label && n.Summary==r[6]))
-                    notes.Add(new VarietyNote{Edition=year,Citation=label,Summary=r[6]});
+                    notes.Add(new VarietyNote{Edition=year,PdfPage=VarietyNote.DocumentPage(year,r[4]),Citation=label,Summary=r[6]});
+            }
+            const string webFile="saskatoon-details.tsv";
+            embedded=UsingFallback || !File.Exists(Path.Combine(folder,webFile));
+            try { rows=Rows(webFile,4,embedded).ToArray(); }
+            catch(IOException) { rows=Rows(webFile,4,true).ToArray(); }
+            foreach(var r in rows) {
+                string[] source;
+                Uri link;
+                if(!sources.TryGetValue(r[2],out source) || String.IsNullOrWhiteSpace(r[3]) ||
+                   !Uri.TryCreate(source[3],UriKind.Absolute,out link) || link.Scheme!=Uri.UriSchemeHttps || link.IsUnc) continue;
+                string key=r[0]+"/V/"+r[1];
+                if(!descriptions.ContainsKey(key))
+                    descriptions.Add(key,new List<VarietyNote>{new VarietyNote{Citation=source[1],SourceUrl=link.AbsoluteUri,Summary=r[3]}});
             }
         }
 
@@ -85,28 +113,32 @@ namespace Orchard
             var notes=catalog.Describe(species,variety).ToList();
             if(notes.Count==0) {
                 panel.Children.Add(new TextBlock{Text="No description available in the references",
-                    TextWrapping=TextWrapping.Wrap,Foreground=Art.Ink("637269")});
+                    TextWrapping=TextWrapping.Wrap,Foreground=theme["Muted"]});
                 return;
             }
             var older=new StackPanel();
             foreach(var summary in notes.GroupBy(n=>n.Summary)) {
                 var section=summary.First().Edition==notes[0].Edition?panel:older;
                 section.Children.Add(new TextBlock{Text=summary.Key,TextWrapping=TextWrapping.Wrap,
-                    LineHeight=20,Foreground=Art.Ink("344D40")});
+                    LineHeight=20,Foreground=theme["Description"]});
                 foreach(var note in summary) {
                     var source=new DockPanel{Margin=new Thickness(0,4,0,6)};
-                    var open=new Button{Content="Open PDF",ToolTip=note.Citation,FontSize=12,
+                    var open=new Button{Content=note.SourceUrl==null?"Open PDF":"Open source",ToolTip=note.SourceUrl??note.Citation,FontSize=12,
                         Padding=new Thickness(9,3,9,3),MinHeight=27,Margin=new Thickness(8,0,0,0)};
-                    open.Click+=(s,e)=>OpenPDF(note.Edition);
+                    if(note.SourceUrl==null) open.Click+=(s,e)=>OpenPDF(note.Edition,note.PdfPage);
+                    else open.Click+=(s,e)=>{
+                        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(note.SourceUrl){UseShellExecute=true}); }
+                        catch(System.ComponentModel.Win32Exception) { Message("Could not open this source in your browser.",true); }
+                    };
                     DockPanel.SetDock(open,Dock.Right);
                     source.Children.Add(open);
                     source.Children.Add(new TextBlock{Text=note.Citation,FontSize=12,
-                        Foreground=Art.Ink("536B5C"),TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center});
+                        Foreground=theme["Source"],TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center});
                     section.Children.Add(source);
                 }
             }
             if(older.Children.Count>0) panel.Children.Add(new Expander{Header="Earlier references",
-                Content=older,Foreground=Art.Ink("21563E"),Padding=new Thickness(0,7,0,0)});
+                Content=older,Foreground=theme["Green"],Padding=new Thickness(0,7,0,0)});
         }
     }
 }

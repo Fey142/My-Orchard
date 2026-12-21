@@ -6,17 +6,17 @@
 
 **My Orchard is a free Windows desktop application for home growers and fruit enthusiasts.** Plan plantings, keep a record of each tree, and explore traditional and regional fruit cultivars. The orchard journal works offline without an account. The map displays satellite and aerial imagery online without an API key.
 
-[Harvest Overview](#harvest-overview) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
+[Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Harvest Overview](#harvest-overview) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **My Orchard 0.3.0** · [What changed](CHANGELOG.md) · [Latest Windows release](https://github.com/Fey142/My-Orchard/releases/latest)
+> **My Orchard 0.4.0** · [What changed](CHANGELOG.md) · [Latest Windows release](https://github.com/Fey142/My-Orchard/releases/latest)
 >
-> [Download My Orchard 0.3.0 for Windows](https://github.com/Fey142/My-Orchard/releases/download/0.3.0/My-Orchard-0.3.0-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.3.0/SHA256SUMS.txt)
+> [Download My Orchard 0.4.0 for Windows](https://github.com/Fey142/My-Orchard/releases/download/0.4.0/My-Orchard-0.4.0-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.4.0/SHA256SUMS.txt)
 >
 > Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
-[![My Orchard showing a Beličnik apple tree, its M9 rootstock, cultivar reference and picking notes](docs/screenshots/tree-details.png)](docs/screenshots/tree-details.png)
+[![My Orchard showing a Beličnik apple tree, the Plants filters and the cultivar reference](docs/screenshots/tree-details.png)](docs/screenshots/tree-details.png)
 
-*Beličnik in the demo orchard. The grower’s picking notes appear separately from the published variety description.*
+*Plants in My Orchard 0.4.0. Select a plant to see its rootstock, location and variety details alongside the searchable list.*
 
 ## About My Orchard
 
@@ -29,12 +29,14 @@ The project has a particular interest in Slovenian and Central European fruit gr
 The following features are implemented in the desktop application.
 
 - Plan the harvest with a [ripening calendar](#harvest-overview) for individual plants, each species or the whole orchard.
-- Search your plants and filter by **All**, **Planned**, or **Planted**.
-- Sort by species and variety or by planting year, newest or oldest first. The app remembers the last sort order.
+- Search plants by text, status and species. **All fruit species** offers one choice per species in your orchard, including planned plants. **Add plant** and **Edit plant** still offer the full catalog.
+- Sort by species and variety, planting year or ripening time. The app remembers the last sort order.
+- Choose **Daylight Blaze**, **Mossy Midnight** or **Charcoal Grove** under **Settings → Color Palette**.
+- Browse and search the seven local reference books in the built-in PDF viewer.
 - Find cultivars and rootstocks by fruit species, including names with or without diacritics.
 - Read source-linked cultivar descriptions and view identified fruit photographs where available.
 - Place trees on a local orthophoto and open a tree record from its marker.
-- Keep personal notes and photos with each tree.
+- Keep personal notes and photos with each tree. Use **Undo** within five seconds to restore a removed photo.
 - Export and restore the orchard as a ZIP backup.
 
 ## Supported fruit species and cultivar database
@@ -55,7 +57,7 @@ Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.
 
 Choose **Apple** and type `Belicnik` to find **Beličnik**. Searching for **Cigančica** also finds **Rdeči jesenski kalvil** through a documented synonym. Use the arrow keys to navigate suggestions and **Enter** to select one.
 
-The species picker groups the English name, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 52 mulberry cultivars.
+The species picker groups the English name, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 52 mulberry cultivars. **Saskatoon** groups 46 cultivars with [offline summaries](Catalog/saskatoon-details.tsv). **Open source** opens the cited website in your browser.
 
 Both **Variety** and **Rootstock** accept custom entries. Rootstock suggestions are filtered by fruit species and do not establish graft compatibility with a cultivar.
 
@@ -77,7 +79,7 @@ To position a tree, use the pin beside **Location**, click the trunk position, a
 
 ## Harvest Overview
 
-Want to know what ripens together in September, or where the gaps are in summer? Open **Add plant** or **Edit plant** and set **Ripening period** from your own observations. Select **13 Jul** to mark **13–19 Jul**, then choose **26 Jul** to extend the range. Confirm and save the plant. This optional period repeats annually, can cross New Year and is independent of **Planting Date**.
+Want to know what ripens together in September, or where the gaps are in summer? Open **Add plant** or **Edit plant** and set **Ripening period** from your own observations. Select **13 Jul** to mark **13–19 Jul**, then choose **26 Jul** to extend the range. Confirm and save the plant. The three-month picker centers the selected month. For ranges longer than 100 days it tries swapping the dates once, then asks for a correction if needed. This optional period repeats annually, can cross New Year and is independent of **Planting Date**.
 
 [![Harvest Overview showing three varieties ripening on 16 September and two plants without dates](docs/screenshots/harvest-overview.png)](docs/screenshots/harvest-overview.png)
 
@@ -103,16 +105,13 @@ Only the fruit species is required. Add a variety, planting date, location, stat
 
 ## Screenshots
 
-These screenshots follow a fictional orchard with 12 trees. Select an image to see it at full size.
+Both screenshots show My Orchard 0.4.0 with fictional plant records. Select a view to open the full-size image.
 
-| Find a cultivar by its local name | Choose a planting spot |
+| [Plants](docs/screenshots/tree-details.png) | [Harvest Overview](docs/screenshots/harvest-overview.png) |
 | --- | --- |
-| [![The Add tree form suggests Rdeči jesenski kalvil for Cigančica](docs/screenshots/add-tree.png)](docs/screenshots/add-tree.png) | [![Twelve fruit markers and an orange pin for a proposed apple tree on an illustrated plot](docs/screenshots/orchard-map.png)](docs/screenshots/orchard-map.png) |
-| Typing **Cigančica** brings up **Rdeči jesenski kalvil**. The new apple tree is marked **Planned**. | The orange pin shows the proposed position. Confirm the location, then save the tree to keep it. |
+| [![Searchable plant list and Beličnik details](docs/screenshots/tree-details.png)](docs/screenshots/tree-details.png) | [![Combined ripening timeline in September](docs/screenshots/harvest-overview.png)](docs/screenshots/harvest-overview.png) |
 
 The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog photograph from the National Fruit Collection, Brogdale, © Crown copyright, under the [Open Government Licence v2.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/). See the [photo register](Catalog/variety-photos.tsv) for the original source.
-
-The map uses a custom illustration made for this demo. The coordinates are fictional. The GURS label identifies the local map format. The illustration contains no aerial imagery.
 
 ## Installation
 
@@ -122,9 +121,9 @@ The map uses a custom illustration made for this demo. The coordinates are ficti
 2. In File Explorer, right-click the ZIP and choose **Extract All**. Use a folder where you can save files.
 3. Open the extracted **My Orchard** folder and double-click **My Orchard.exe**.
 
-The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on 64-bit Windows 11. The executable is unsigned. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Opening optional books requires a PDF viewer.
+The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on 64-bit Windows 11. The executable is unsigned. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Orchard using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.2.2?** Use **Backups → Export backup** in your current app. Extract 0.3.0 to a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
+**Upgrading from 0.3.0 or earlier?** Use **Backups → Export backup** in your current app. Extract 0.4.0 to a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
 
 ### Reference books
 
@@ -228,6 +227,7 @@ Use a private, writable directory outside any automatically shared folder.
 | Local path | Contents |
 | --- | --- |
 | `Data/orchard.json` | Plant records, ripening periods, notes and optional coordinates |
+| `Data/theme.txt` and `Data/plant-sort.txt` | Local palette and plant sort preferences |
 | `Data/harvest-view.json` | Last harvest view, expanded species and pinned day (excluded from orchard backups) |
 | `Data/Photos/` | Managed copies of personal photos |
 | `references/orchard-orthophoto.tif` | Optional private map |

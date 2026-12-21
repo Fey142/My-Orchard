@@ -28,6 +28,7 @@
 !/src/
 /src/*
 !/src/App.cs
+!/src/Theme.cs
 !/src/PlantingDate.cs
 !/src/Harvest.cs
 !/src/Art.cs
@@ -45,6 +46,9 @@
 !/src/SuggestBox.cs
 !/src/Test.cs
 !/src/VarietyDetails.cs
+!/src/PdfViewer.cs
+!/src/PdfSearch.cs
+!/src/prepare-pdf-search.py
 !/src/VarietyPhoto.cs
 !/src/Main.xaml
 !/src/Orchard.ico
@@ -57,10 +61,18 @@
 !/Catalog/Slicice.png
 !/Catalog/entries.tsv
 !/Catalog/places.tsv.gz
+!/Catalog/pdf-search-1923.gz
+!/Catalog/pdf-search-1928.gz
+!/Catalog/pdf-search-2010.gz
+!/Catalog/pdf-search-2014.gz
+!/Catalog/pdf-search-2018.gz
+!/Catalog/pdf-search-2022.gz
+!/Catalog/pdf-search-2026.gz
 !/Catalog/species.tsv
 !/Catalog/sources.tsv
 !/Catalog/selection.tsv
 !/Catalog/descriptions.tsv
+!/Catalog/saskatoon-details.tsv
 !/Catalog/Humek1923.tsv
 !/Catalog/Primerjava.tsv
 !/Catalog/variety-photos.tsv
@@ -240,7 +252,7 @@
 !/Catalog/variety-photos/commons-107310305.jpg
 !/Catalog/variety-photos/commons-109354289.jpg
 !/Catalog/variety-photos/commons-110753737.jpg
-!/Catalog/variety-photos/commons-113431539.jpg
+!/Catalog/variety-photos/red-delicious.png
 !/Catalog/variety-photos/commons-11430776.jpg
 !/Catalog/variety-photos/commons-1148834.jpg
 !/Catalog/variety-photos/commons-11536505.jpg

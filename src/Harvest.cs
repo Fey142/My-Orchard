@@ -24,7 +24,7 @@ namespace Orchard
         internal bool IsValid {
             get {
                 return StartMonth>=1 && StartMonth<=12 && StartDay>=1 && StartDay<=MonthLength(StartMonth) &&
-                    EndMonth>=1 && EndMonth<=12 && EndDay>=1 && EndDay<=MonthLength(EndMonth) && Length>=7;
+                    EndMonth>=1 && EndMonth<=12 && EndDay>=1 && EndDay<=MonthLength(EndMonth);
             }
         }
         internal static RipeningPeriod Week(int month,int day)
@@ -125,7 +125,9 @@ namespace Orchard
     {
         RipeningPeriod? draftRipening, pendingRipening;
         int calendarMonth;
-        bool choosingEnd, returnToHarvest;
+        const int MaxRipeningDays=100;
+        bool choosingEnd, returnToHarvest, ripeningSwapped;
+        bool RipeningTooLong { get { return pendingRipening.HasValue && pendingRipening.Value.Length>MaxRipeningDays; } }
 
         HarvestMode harvestMode;
         int? pinnedDay;
@@ -179,6 +181,7 @@ namespace Orchard
         {
             CloseSuggestions();
             pendingRipening=draftRipening;
+            ripeningSwapped=false;
             choosingEnd=pendingRipening.HasValue;
             RenderRipening(pendingRipening.HasValue?pendingRipening.Value.StartMonth:DateTime.Today.Month);
             UI<Grid>("Workspace").IsEnabled=false;
@@ -188,6 +191,7 @@ namespace Orchard
 
         void CloseRipening(bool accept)
         {
+            if(accept && RipeningTooLong) return;
             if(accept) SetRipening(pendingRipening);
             Show("RipeningPanel",false);
             UI<Grid>("Workspace").IsEnabled=true;
@@ -197,6 +201,7 @@ namespace Orchard
         void PickRipeningDay(int month,int day)
         {
             if(!choosingEnd) {
+                ripeningSwapped=false;
                 pendingRipening=RipeningPeriod.Week(month,day);
                 choosingEnd=true;
                 calendarMonth=month;
@@ -205,6 +210,13 @@ namespace Orchard
                 range.EndMonth=month;
                 range.EndDay=day;
                 if(!range.IsValid) return;
+                // Reverse only on an explicit end selection, never on redraw or load.
+                ripeningSwapped=range.Length>MaxRipeningDays;
+                if(ripeningSwapped) {
+                    range=new RipeningPeriod { StartMonth=month, StartDay=day,
+                        EndMonth=range.StartMonth, EndDay=range.StartDay };
+                    calendarMonth=month;
+                }
                 pendingRipening=range;
             }
             RenderRipening(calendarMonth);
@@ -219,15 +231,22 @@ namespace Orchard
             Btn("RipenEnd").Content="End    "+(selected?range.Last:"—");
             Btn("RipenStart").Tag=choosingEnd?null:"active";
             Btn("RipenEnd").Tag=choosingEnd?"active":null;
-            Btn("RipenEnd").IsEnabled=Btn("RipenConfirm").IsEnabled=Btn("RipenClear").IsEnabled=selected;
+            Btn("RipenEnd").IsEnabled=Btn("RipenClear").IsEnabled=selected;
+            Btn("RipenConfirm").IsEnabled=selected && !RipeningTooLong;
             Text("RipenLength").Text=selected?range.Length+" days"+(range.End<range.Start?"  ·  Next year":""):"";
-            Text("RipenHint").Text=choosingEnd ?
-                "Choose a later end date to extend the range, or select Start to begin again." :
-                "Choose the first day. The next six days will be included automatically.";
+            var hint=Text("RipenHint");
+            hint.SetResourceReference(TextBlock.ForegroundProperty,RipeningTooLong?"Danger":choosingEnd && ripeningSwapped?"Green":"Muted");
+            if(RipeningTooLong)
+                hint.Text="Maximum "+MaxRipeningDays+" days. Choose a closer end date or select Start to begin again.";
+            else if(!choosingEnd)
+                hint.Text="Choose the first day. The next six days will be included automatically.";
+            else
+                hint.Text=ripeningSwapped?"Start and end dates swapped.":"Choose a later end date to extend the range, or select Start to begin again.";
             var months=UI<UniformGrid>("RipenMonths");
             for(int i=0;i<12;i++) ((Button)months.Children[i]).Tag=i+1==month?"active":null;
-            DrawMonth("First",month);
-            DrawMonth("Second",month%12+1);
+            DrawMonth("First",month==1?12:month-1);
+            DrawMonth("Second",month);
+            DrawMonth("Third",month%12+1);
         }
 
         void DrawMonth(string key,int month)
@@ -243,7 +262,7 @@ namespace Orchard
                 if(pendingRipening.HasValue) {
                     var range=pendingRipening.Value;
                     if(index==range.Start || index==range.End) cell.Tag="active";
-                    else if(range.Contains(index)) cell.Background=Art.Ink("CFE7CC");
+                    else if(range.Contains(index)) cell.Background=theme["DateRange"];
                     if(choosingEnd && (index-range.Start+RipeningPeriod.Days)%RipeningPeriod.Days<6)
                         cell.IsHitTestVisible=cell.Focusable=false;
                 }
@@ -312,8 +331,8 @@ namespace Orchard
             Text("SummaryCounts").Text=count+(count==1?" plant":" plants")+" · "+species+" species";
             Text("SummaryRange").Text=group.Range.ToString();
             var timeline=UI<StackPanel>("SummaryTimeline");
-            timeline.Children.Add(new HarvestTimeline(null));
-            var band=new HarvestTimeline(group.Range,group,true);
+            timeline.Children.Add(new HarvestTimeline(theme,null));
+            var band=new HarvestTimeline(theme,group.Range,group,true);
             timeline.Children.Add(band);
             band.DayChanged+=day=>ShowRipeningPlants(group,day);
             band.DayPinned+=day=>{
@@ -334,7 +353,7 @@ namespace Orchard
             var items=UI<WrapPanel>("SummaryPlants");
             items.Children.Clear();
             if(!group.Active[day]) {
-                items.Children.Add(new TextBlock{Text="No plants ripening",Foreground=Art.Ink("5B7061"),Margin=new Thickness(0,6,0,0)});
+                items.Children.Add(new TextBlock{Text="No plants ripening",Foreground=theme["TableHint"],Margin=new Thickness(0,6,0,0)});
                 return;
             }
             foreach(var plant in group.Plants.Where(t=>t.Ripening.Value.Contains(day))) {
@@ -389,7 +408,7 @@ namespace Orchard
         {
             bool heading=plant==null;
             var row=new Grid {Tag=group==null?(object)plant:group,MinHeight=heading?38:52,
-                Background=heading?Art.Ink("EFF4EC"):group==null?Brushes.White:Brushes.Transparent};
+                Background=heading?theme["TableHeader"]:group==null?theme["Paper"]:Brushes.Transparent};
             if(dated) row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(118)});
             foreach(double weight in new[]{1.25,1.0,1.0})
                 row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(weight,GridUnitType.Star)});
@@ -400,7 +419,7 @@ namespace Orchard
             Func<string,TextBlock> label=value=>new TextBlock{
                 Text=value,ToolTip=heading?null:value,FontSize=heading?12:13,
                 FontWeight=heading?FontWeights.SemiBold:FontWeights.Normal,
-                Foreground=Art.Ink(heading?"516A57":"243F31"),VerticalAlignment=VerticalAlignment.Center,
+                Foreground=theme[heading?"HeadingText":"TableText"],VerticalAlignment=VerticalAlignment.Center,
                 Margin=new Thickness(7,8,3,8),TextWrapping=TextWrapping.Wrap
             };
             if(dated) {
@@ -415,7 +434,7 @@ namespace Orchard
                     fruit.Children.Add(new System.Windows.Shapes.Path{Style=(Style)win.Resources["HarvestChevron"],
                         Width=10,Height=12,Margin=new Thickness(7,0,0,0),VerticalAlignment=VerticalAlignment.Center});
                 if(member) {
-                    fruit.Children.Add(new Border{Width=10,Height=11,BorderBrush=Art.Ink("AABFAA"),
+                    fruit.Children.Add(new Border{Width=10,Height=11,BorderBrush=theme["MonthEdge"],
                         BorderThickness=new Thickness(1,0,0,1),Margin=new Thickness(16,0,0,5)});
                 } else {
                     var icon=new Border{Width=25,Height=25,CornerRadius=new CornerRadius(8),Margin=new Thickness(7,0,0,0),
@@ -424,23 +443,23 @@ namespace Orchard
                     fruit.Children.Add(icon);
                 }
                 var name=label(catalog.SpeciesSortName(plant.Species));
-                if(member) { name.Foreground=Art.Ink("5B7061"); name.FontSize=12; }
+                if(member) { name.Foreground=theme["TableHint"]; name.FontSize=12; }
                 else name.FontWeight=FontWeights.SemiBold;
                 fruit.Children.Add(name);
                 add(fruit);
             }
             if(group!=null) {
                 var count=label(group.CountLabel);
-                count.Foreground=Art.Ink("5B7061");
+                count.Foreground=theme["TableHint"];
                 count.FontSize=12;
                 Grid.SetColumnSpan(count,2);
                 add(count);
                 col++;
-                add(new HarvestTimeline(group.Range,group));
+                add(new HarvestTimeline(theme,group.Range,group));
             } else {
                 add(label(heading?"Variety":Value(plant.Variety)));
                 add(label(heading?"Location":Value(plant.Location)));
-                if(dated) add(new HarvestTimeline(heading?null:plant.Ripening));
+                if(dated) add(new HarvestTimeline(theme,heading?null:plant.Ripening));
             }
             if(!heading && group==null) {
                 var edit=new Button{Content="Edit",Margin=new Thickness(9,6,9,6),Padding=new Thickness(5,2,5,2),
@@ -459,17 +478,12 @@ namespace Orchard
     // The header, week dividers and ripening bands all use the same day scale.
     sealed class HarvestTimeline : FrameworkElement
     {
-        static readonly Brush[] headerColors={Art.Ink("E4EEDF"),Art.Ink("EDF3E9")};
-        static readonly Brush[] rowColors={Art.Ink("F0F5ED"),Art.Ink("FAFBF8")};
-        static readonly Brush monthText=Art.Ink("254F38"), dayText=Art.Ink("536E5B"), green=Art.Ink("347650");
-        static readonly Pen monthLine=new Pen(Art.Ink("AABFAA"),.95);
-        static readonly Pen weekLine=new Pen(Art.Ink("D1DFCE"),.75);
-        static readonly Pen bandLine=new Pen(Art.Ink("8DB59C"),.8);
+        readonly Palette theme;
         readonly RipeningPeriod? period;
         readonly HarvestGroup group;
         GeometryGroup bands;
 
-        static readonly Pen marker=new Pen(Art.Ink("A76A1B"),2);
+
         readonly bool interactive;
         int selectedDay=-1,restingDay=-1;
         public event Action<int> DayChanged,DayPinned;
@@ -490,8 +504,9 @@ namespace Orchard
             if(pin && DayPinned!=null) DayPinned(day);
         }
 
-        public HarvestTimeline(RipeningPeriod? period,HarvestGroup group=null,bool interactive=false)
+        public HarvestTimeline(Palette theme,RipeningPeriod? period,HarvestGroup group=null,bool interactive=false)
         {
+            this.theme=theme;
             this.period=period;
             this.group=group;
             this.interactive=interactive;
@@ -545,7 +560,7 @@ namespace Orchard
             var face=new Typeface(new FontFamily("Segoe UI"),FontStyles.Normal,
                 month?FontWeights.SemiBold:FontWeights.Normal,FontStretches.Normal);
             var label=new FormattedText(text,CultureInfo.InvariantCulture,FlowDirection.LeftToRight,
-                face,size,month?monthText:dayText,VisualTreeHelper.GetDpi(this).PixelsPerDip);
+                face,size,theme[month?"MonthText":"DayText"],VisualTreeHelper.GetDpi(this).PixelsPerDip);
             dc.DrawText(label,new Point(x-label.Width/2,y-label.Height/2));
         }
 
@@ -567,11 +582,13 @@ namespace Orchard
             // Keep at least 12 pixels between the last two day labels in February.
             bool numbers=header && 8*unit-7>=12;
             double ticks=header?(numbers?26:height-9):0;
-            var colors=header?headerColors:rowColors;
+            var monthLine=new Pen(theme["MonthEdge"],.95);
+            var weekLine=new Pen(theme["WeekEdge"],.75);
+            var bandLine=new Pen(theme["BandEdge"],.8);
             for(int month=1;month<=12;month++) {
                 int days=RipeningPeriod.MonthLength(month);
                 double x=RipeningPeriod.Index(month,1)*unit, width=days*unit;
-                var fill=colors[(month-1)%2];
+                var fill=header?theme[month%2==1?"MonthEven":"MonthOdd"]:theme[month%2==1?"TrackEven":"TrackOdd"];
                 dc.DrawRectangle(fill,null,new Rect(x,0,width,height));
                 if(header) {
                     Label(dc,PlantingDate.MonthName(month),x+width/2,ticks/2,width<32?10:12,true);
@@ -601,10 +618,10 @@ namespace Orchard
             } else if(range.End>=range.Start) add(range.Start,range.End);
             else { add(range.Start,RipeningPeriod.Days-1); add(0,range.End); }
             bands.Freeze();
-            dc.DrawGeometry(green,null,bands);
+            dc.DrawGeometry(theme["HarvestActive"],null,bands);
             dc.PushClip(bands);
             if(group!=null) {
-                var overlap=(Brush)FindResource("HarvestOverlap");
+                var overlap=theme["HarvestOverlap"];
                 ForEachRun(group.Overlap,(start,end)=>dc.DrawRectangle(overlap,null,
                     new Rect(start*unit,0,(end-start+1)*unit,height)));
             }
@@ -619,6 +636,7 @@ namespace Orchard
             }
             dc.Pop();
             if(interactive && selectedDay>=0) {
+                var marker=new Pen(theme["DayMarker"],2);
                 double x=(selectedDay+.5)*unit;
                 dc.DrawLine(marker,new Point(x,0),new Point(x,height));
                 var triangle=new StreamGeometry();

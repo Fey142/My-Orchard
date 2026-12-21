@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.4.0](https://github.com/Fey142/My-Orchard/releases/tag/0.4.0)
+
+### Plants and photos
+
+- **All fruit species** lists only species in your orchard, including planned plants. Different varieties and recognized aliases share one option. Search and status filters leave the choices available. Removing or reclassifying the last plant of the selected species returns the filter to **All fruit species**. Both plant forms still offer the full catalog.
+- Use the **Sort by** icon to order plants by **Ripening time**. Plants with the same start date follow alphabetical order and undated plants come last. The plant card now shows the ripening period.
+- The list uses species icons even when a plant has personal photos. Remove a photo with **×** and choose **Undo** within five seconds to restore its position. The original file stays untouched.
+
+### Appearance and navigation
+
+- Choose **Daylight Blaze**, **Mossy Midnight** or **Charcoal Grove** in **Settings → Color Palette**. The app applies the palette immediately and remembers it after restart.
+- **Add plant** now sits beside the plant count. Compact icons open **References**, **Backups** and **Settings**. Dialog close buttons are centered and the toolbar highlight clears when a panel closes.
+
+### Ripening calendar
+
+- The picker shows three consecutive months and centers the month you select. A start date still marks seven days, including across New Year.
+- If a new selection exceeds 100 days, the picker tries reversing the dates once. It reports the correction or asks you to shorten the period before confirming.
+
+### References and cultivars
+
+- Read all seven books inside My Orchard. Scroll continuously, zoom around the pointer with **Ctrl + mouse wheel**, toggle full screen with **F11** and search the current book offline with **Ctrl + F**. **Open PDF** in a cultivar description jumps to the cited section.
+- Explore 46 **Saskatoon** cultivars with synonyms, offline descriptions and source links. The **Rdeči delišes** apple now has a corrected photograph.
+
 ## [0.3.0](https://github.com/Fey142/My-Orchard/releases/tag/0.3.0)
 
 ### Harvest Overview

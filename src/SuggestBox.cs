@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -17,16 +15,17 @@ namespace Orchard
     {
         internal const string ChanceSeedling="Chance seedling";
         static readonly Suggestion seedling=new Suggestion(ChanceSeedling){Category="No named variety"};
+        static readonly Suggestion allSpecies=new Suggestion("All fruit species"){Category="All plants"};
         readonly TextBox field,species;
         readonly string kind;
         readonly Catalog catalog;
         readonly Popup popup=new Popup{Placement=PlacementMode.Bottom,AllowsTransparency=true,StaysOpen=true,VerticalOffset=3};
         readonly ListBox menu=new ListBox{MaxHeight=237,BorderThickness=new Thickness(0),Focusable=false,HorizontalContentAlignment=HorizontalAlignment.Stretch};
-        readonly TextBlock hint=new TextBlock{Foreground=Art.Ink("52705D"),FontSize=12,Margin=new Thickness(9,7,9,7),TextWrapping=TextWrapping.Wrap};
+        readonly TextBlock hint=new TextBlock{FontSize=12,Margin=new Thickness(9,7,9,7),TextWrapping=TextWrapping.Wrap};
         bool ignore;
         public bool Visible {get{return popup.IsOpen;}}
         public void Close() {popup.IsOpen=false;}
-        public SuggestBox(Window win,TextBox input,TextBox fruit,string type,Catalog data)
+        public SuggestBox(Palette theme,Window win,TextBox input,TextBox fruit,string type,Catalog data)
         {
             field=input; species=fruit; kind=type; catalog=data;
             var parent=(Panel)input.Parent;
@@ -44,7 +43,10 @@ namespace Orchard
             container.Children.Add(arrow);
             var body=new DockPanel();
             DockPanel.SetDock(hint,Dock.Bottom); body.Children.Add(hint); body.Children.Add(menu);
-            var frame=new Border{Child=body,Background=Brushes.White,BorderBrush=Art.Ink("AECAAF"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10),Padding=new Thickness(4)};
+            var frame=new Border{Child=body,Background=theme["Paper"],BorderBrush=theme["PopupEdge"],BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10),Padding=new Thickness(4)};
+            frame.Resources.MergedDictionaries.Add(theme.Resources);
+            menu.Background=Brushes.Transparent;
+            hint.Foreground=theme["ChoiceHint"];
             popup.Child=frame; popup.PlacementTarget=input;
             bool speciesPicker=input.Name=="SpeciesInput";
             menu.ItemTemplate=(DataTemplate)win.Resources[speciesPicker?"SpeciesChoice":"Choice"];
@@ -95,11 +97,16 @@ namespace Orchard
         internal void Accept(Suggestion choice)
         {
             ignore=true;
-            try { Close(); field.Text=choice.Name; field.Focus(); field.CaretIndex=field.Text.Length; }
+            try { Close(); field.Text=choice==allSpecies?"":choice.Name; field.Focus(); field.CaretIndex=field.Text.Length; }
             finally { ignore=false; }
         }
         internal List<Suggestion> Suggestions(string text)
         {
+            if(field.Name=="SpeciesFilter") {
+                var options=catalog.OrchardSpecies(text);
+                if(String.IsNullOrWhiteSpace(text)) options.Insert(0,allSpecies);
+                return options;
+            }
             var results=catalog.Search(species.Text,kind,text);
             if(kind=="V") {
                 int rank=seedling.Rank(Catalog.Fold(text));
@@ -111,7 +118,7 @@ namespace Orchard
         void Open(string text)
         {
             var results=Suggestions(text);
-            if(kind=="S" && String.IsNullOrWhiteSpace(text)) {
+            if(kind=="S" && field.Name!="SpeciesFilter" && String.IsNullOrWhiteSpace(text)) {
                 var grouped=new ListCollectionView(results);
                 grouped.GroupDescriptions.Add(new PropertyGroupDescription("Category"));
                 menu.ItemsSource=grouped;
@@ -142,10 +149,10 @@ namespace Orchard
         void SetupCatalog()
         {
             var fruit=Input("SpeciesInput");
-            boxes.Add(new SuggestBox(win,Input("SpeciesFilter"),fruit,"S",catalog));
-            boxes.Add(new SuggestBox(win,fruit,fruit,"S",catalog));
-            boxes.Add(new SuggestBox(win,Input("VarietyInput"),fruit,"V",catalog));
-            boxes.Add(new SuggestBox(win,Input("RootInput"),fruit,"R",catalog));
+            boxes.Add(new SuggestBox(theme,win,Input("SpeciesFilter"),fruit,"S",catalog));
+            boxes.Add(new SuggestBox(theme,win,fruit,fruit,"S",catalog));
+            boxes.Add(new SuggestBox(theme,win,Input("VarietyInput"),fruit,"V",catalog));
+            boxes.Add(new SuggestBox(theme,win,Input("RootInput"),fruit,"R",catalog));
             UI<ScrollViewer>("EditScroll").ScrollChanged+=(s,e)=>{if(e.VerticalChange!=0) CloseSuggestions();};
             Click("References",()=>References(true));
             Click("CloseLibrary",()=>References(false));
@@ -163,18 +170,8 @@ namespace Orchard
             CloseSuggestions();
             Show("LibraryPanel",show);
             UI<Grid>("Workspace").IsEnabled=!show;
-            if(show) Btn("Open2026").Focus(); else Btn("References").Focus();
-        }
-        void OpenPDF(int year)
-        {
-            try {
-                string path=Library.Document(year,AppDomain.CurrentDomain.BaseDirectory);
-                if(!File.Exists(path)) {
-                    Message("The local PDF is missing. Restore this file in the references folder next to My Orchard.exe.\n\n"+path,true);
-                    return;
-                }
-                Process.Start(new ProcessStartInfo(path){UseShellExecute=true,Verb="open"});
-            } catch(Exception e) { Message("Could not open this document. Choose a default PDF viewer in Windows.\n\n"+e.Message,true); }
+            if(show) UI<Grid>("LibraryPanel").Focus();
+            else Btn("References").Focus();
         }
     }
 }

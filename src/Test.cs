@@ -73,6 +73,10 @@ namespace Orchard
                 var jazz=new Tree{Species="Apple",Variety="Jazz",Location="North"};
                 var other=new Tree{Species="Apple",Variety="Aroma",Year="2023",Location="South"};
                 var plan=new Tree{Species="Apple",Variety="Idared",Year="2028",Location="North",Status="Planned"};
+                pear.Ripening=gala.Ripening=brae.Ripening=RipeningPeriod.Week(7,12);
+                cox.Ripening=RipeningPeriod.Week(12,29);
+                jazz.Ripening=RipeningPeriod.Week(1,3);
+                plan.Ripening=RipeningPeriod.Week(7,11);
                 var original=new[]{pear,gala,cherry,plan,jazz,cox,other,brae};
                 store.Trees.AddRange(original);
                 var ui=new App(store);
@@ -80,17 +84,31 @@ namespace Orchard
                 Func<Tree[],bool> order=items=>ui.list.Items.Cast<Row>().Select(r=>r.Data).SequenceEqual(items);
                 Check(sort.SelectedIndex==0 && order(new[]{other,brae,cox,gala,plan,jazz,cherry,pear}),
                     "A-Z by English species including aliases, then case-insensitive variety");
+                Func<string> cardPeriod=()=>((TextBlock)((Panel)ui.UI<Panel>("Facts").Children[2]).Children[1]).Text;
+                Check(cardPeriod()=="—","card with no ripening period");
+                ui.list.SelectedIndex=2;
+                Check(cardPeriod()=="29 Dec – 4 Jan","card shows full period across New Year");
                 ui.list.SelectedIndex=3;
+                Check(cardPeriod()=="12–18 Jul","switching plants refreshes ripening period without editing");
                 sort.SelectedIndex=1;
                 Check(order(new[]{plan,brae,gala,pear,other,cox,jazz,cherry}) && ui.current==gala &&
                     ((Row)ui.list.SelectedItem).Data==gala,"newest first, ties by A-Z, undated last, selection retained");
                 sort.SelectedIndex=2;
                 Check(order(new[]{cox,other,brae,gala,pear,plan,jazz,cherry}) && ui.current==gala,
                     "oldest first ignores month and day and keeps both undated plants last");
+                sort.SelectedValue="Ripening";
+                Check(order(new[]{jazz,plan,brae,gala,pear,cox,other,cherry}) && ui.current==gala,
+                    "ripening by start including New Year, A-Z ties and missing periods last");
+                Check(store.LoadPlantSort()=="Ripening" && new App(store).UI<ComboBox>("PlantSort").SelectedIndex==3,
+                    "restore ripening order");
+                sort.SelectedIndex=2;
                 ui.Input("Search").Text="north";
                 ui.Input("SpeciesFilter").Text="Apple";
                 ui.Btn("Planted").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Check(order(new[]{cox,brae,gala,jazz}),"year sort stays active after filtering");
+                sort.SelectedValue="Ripening";
+                Check(order(new[]{jazz,brae,gala,cox}) && ui.current==gala && ui.Input("Search").Text=="north" &&
+                    ui.Input("SpeciesFilter").Text=="Apple" && ui.filter=="Planted","ripening preserves search, filters and selection");
                 sort.SelectedIndex=1;
                 Check(order(new[]{brae,gala,cox,jazz}) && ui.Input("Search").Text=="north" &&
                     ui.Input("SpeciesFilter").Text=="Apple" && ui.filter=="Planted" && ui.current==gala &&
@@ -179,6 +197,195 @@ namespace Orchard
                 !winter.Active[4] && winter.Active[0] && winter.Active[365],"winter summary wraps across New Year without spanning summer");
         }
 
+        static void CheckPhotoUndo(string root,bool create)
+        {
+            string folder=Path.Combine(root,"photo-undo");
+            var files=new[]{"akebia.png","almond.png","apple.png"}.Select(n=>Path.Combine(folder,n)).ToArray();
+            using(var store=new Store(folder)) {
+                if(create) {
+                    foreach(var f in files) File.Copy(Path.Combine(@"..\references\fruit-icons",Path.GetFileName(f)),f);
+                    store.Upsert(new Tree{Species="Apple",Notes="Test notes"},files);
+                    store.Upsert(new Tree{Species="Pear"},new[]{files[0]});
+                }
+                var ui=new App(store);
+                Func<Tree> apple=()=>store.Trees.Single(t=>t.Species=="Apple");
+                Func<Tree> pear=()=>store.Trees.Single(t=>t.Species=="Pear");
+                var names=apple().Photos.ToArray();
+                if(create) {
+                    Action<Button> click=b=>b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Func<WrapPanel> gallery=()=>ui.UI<WrapPanel>(ui.editing?"DraftPhotos":"Photos");
+                    Action<int> undo=i=>click((Button)gallery().Children[i]);
+                    Action<int> remove=i=>{
+                        var panel=ui.UI<WrapPanel>(ui.editing?"DraftPhotos":"Photos");
+                        var tile=(Grid)panel.Children[i];
+                        click(tile.Children.OfType<Button>().Single(b=>
+                            System.Windows.Automation.AutomationProperties.GetName(b)=="Remove photo"));
+                    };
+                    ui.Refresh(apple().Id);
+                    Check(((ImageBrush)((Row)ui.list.SelectedItem).Preview).ImageSource==Art.Fruit("apple"),
+                        "multiple personal photos do not replace the species icon");
+                    remove(1);
+                    Check(apple().Photos.SequenceEqual(new[]{names[0],names[2]}) && File.Exists(store.Photo(names[1])) &&
+                        gallery().Children.Count==3 && gallery().Children[1] is Button && gallery().Children[2] is Grid,
+                        "middle photo replaced in place and retained for undo");
+                    ui.Refresh(pear().Id);
+                    Check(gallery().Children.Count==1 && gallery().Children[0] is Grid,"notice stays on its own plant");
+                    ui.Refresh(apple().Id);
+                    undo(1);
+                    Check(apple().Photos.SequenceEqual(names) && ui.current==apple() && pear().Photos.Single()==names[0],
+                        "undo restores the original position on the original plant after navigation");
+                    ui.Refresh(apple().Id);
+                    remove(2); remove(0);
+                    undo(2); undo(0);
+                    Check(apple().Photos.SequenceEqual(names),"undo slots independently in removal order");
+                    remove(0); remove(2);
+                    ui.ExpirePhoto(ui.removedPhotos.First());
+                    Check(gallery().Children.Count==2 && gallery().Children[1] is Button,"expiration closes just the earlier gap");
+                    undo(1);
+                    Check(apple().Photos.SequenceEqual(names.Skip(1)),"later undo accounts for closed gap");
+                    store.ChangePhotos(apple(),names.ToList());
+                    ui.Refresh(apple().Id);
+                    ui.Edit(apple());
+                    remove(1); undo(1);
+                    Check(ui.paths.SequenceEqual(names.Select(store.Photo)),"edit draft restores order");
+                    remove(0); ui.Mode(false);
+                    Check(apple().Photos.SequenceEqual(names),"discarding a draft leaves photos intact");
+                    ui.Edit(null); ui.AddFiles(files); remove(1); undo(1);
+                    Check(ui.paths.SequenceEqual(files),"add draft restores imported paths");
+                    ui.Mode(false);
+                    ui.Refresh(apple().Id);
+                    remove(0); remove(1);
+                    ui.EndPhotoUndo();
+                    Check(File.Exists(store.Photo(names[0])) && !File.Exists(store.Photo(names[1])),
+                        "cleanup preserves a photo shared with another plant");
+                }
+                Check(apple().Photos.Count==1 && File.ReadAllBytes(store.Photo(apple().Photos.Single())).SequenceEqual(File.ReadAllBytes(files[2])) &&
+                    apple().Notes=="Test notes" && pear().Photos.Count==1 && store.Trees.Count==2,
+                    create?"other photos and plant records preserved":"removed photos stay removed after restart");
+                Check(files.All(f=>File.ReadAllBytes(f).SequenceEqual(File.ReadAllBytes(Path.Combine(@"..\references\fruit-icons",Path.GetFileName(f))))),
+                    "original imported files unchanged");
+            }
+        }
+
+        static void CheckSettings(string root,bool create)
+        {
+            foreach(ColorPalette palette in Enum.GetValues(typeof(ColorPalette))) {
+                using(var data=new Store(Path.Combine(root,"saved-"+palette))) {
+                    if(create) {
+                        var ui=new App(data);
+                        ui.UI<RadioButton>("MossyMidnight").IsChecked=true;
+                        ui.UI<RadioButton>(palette.ToString()).IsChecked=true;
+                    } else {
+                        var ui=new App(data);
+                        Check(ui.UI<RadioButton>(palette.ToString()).IsChecked==true &&
+                            data.LoadPalette()==palette,"restart with "+palette);
+                    }
+                }
+            }
+            string folder=Path.Combine(root,"theme");
+            using(var store=new Store(folder)) {
+                if(create) Check(store.LoadPalette()==ColorPalette.DaylightBlaze,"default palette");
+                var path=Path.Combine(folder,"theme.txt");
+                foreach(var old in new[]{"Light","Dark"}) {
+                    File.WriteAllText(path,old);
+                    var migrated=new App(store);
+                    var name=old=="Light"?"DaylightBlaze":"MossyMidnight";
+                    Check(migrated.UI<RadioButton>(name).IsChecked==true &&
+                        migrated.win.Background.ToString()==(old=="Light"?"#FFF5F6F0":"#FF101B16") &&
+                        File.ReadAllText(path)==old,"legacy "+old+" without rewriting settings");
+                }
+                var app=new App(store);
+                Action<string> click=name=>app.Btn(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                click("Settings");
+                var cards=app.UI<StackPanel>("PaletteChoices").Children.Cast<RadioButton>().ToArray();
+                Check(cards.Length==3 && app.win.FindName("DarkMode")==null &&
+                    app.UI<Grid>("SettingsPanel").Visibility==Visibility.Visible &&
+                    !app.Text("Language").IsEnabled && !app.Text("Language").Focusable,"three palettes, language inactive");
+                var live=app.theme["Text"];
+                foreach(var card in cards) {
+                    card.IsChecked=true;
+                    var preview=(SolidColorBrush[])card.Tag;
+                    var brushes=new[]{"CanvasBase","Paper","Text","Green"}.Select(k=>app.theme[k].Color);
+                    Check(cards.Count(c=>c.IsChecked==true)==1 && preview.Length==4 &&
+                        preview.Select(b=>b.Color).SequenceEqual(brushes) && live.Color==preview[2].Color &&
+                        app.win.Background.ToString()==preview[0].ToString() && store.LoadPalette().ToString()==card.Name,
+                        "live UI and matching four swatches for "+card.Name);
+                }
+                click("CloseSettings");
+                click("New");
+                Check(app.editing && app.Text("EditTitle").Text=="Add plant" && app.UI<Grid>("Workspace").IsEnabled,
+                    "sidebar Add plant opens editor");
+            }
+        }
+
+        static void CheckRipeningPicker(string root,bool create)
+        {
+            using(var store=new Store(Path.Combine(root,"picker-limit"))) {
+                if(create) {
+                    store.Upsert(new Tree{Species="Pear",Ripening=RipeningPeriod.Week(7,20)},new string[0]);
+                    store.Upsert(new Tree{Species="Plum",Ripening=new RipeningPeriod{StartMonth=8,StartDay=1,EndMonth=12,EndDay=1}},new string[0]);
+                }
+                var ui=new App(store);
+                Action<string> click=name=>ui.Btn(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Func<string,int,Button> cell=(key,day)=>(Button)ui.UI<Panel>(key+"Days").Children[day-1];
+                Action<string,int> pick=(key,day)=>cell(key,day).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if(create) {
+                    ui.Edit(null);
+                    ui.Input("SpeciesInput").Text="Apple";
+                    click("PickRipening");
+                    Action<int> selectMonth=m=>((Button)ui.UI<Panel>("RipenMonths").Children[m-1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    for(int m=1;m<=12;m++) {
+                        selectMonth(m);
+                        Check(ui.Text("SecondMonth").Text==System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(m),
+                            "month button centers month "+m);
+                    }
+                    Check(ui.Text("FirstMonth").Text=="November" && ui.Text("ThirdMonth").Text=="January","December centered across year boundary");
+                    pick("Second",29);
+                    selectMonth(1);
+                    Check(ui.Text("FirstMonth").Text=="December" && ui.Text("SecondMonth").Text=="January" &&
+                        ui.Text("ThirdMonth").Text=="February" && cell("Third",29)!=null,"three consecutive months across New Year");
+                    pick("Third",8);
+                    Check(ui.pendingRipening.ToString()=="29 Dec – 8 Feb" && !ui.ripeningSwapped &&
+                        cell("Second",31).Background==ui.theme["DateRange"],"third month selectable and intervening month highlighted");
+                    click("RipenNext");
+                    Check(ui.Text("FirstMonth").Text=="January" && ui.Text("ThirdMonth").Text=="March","advance one month");
+                    click("RipenPrev");
+                    Check(ui.Text("FirstMonth").Text=="December","return one month");
+                    click("RipenStart");
+                    ui.RenderRipening(5);
+                    pick("Second",1);
+                    ui.PickRipeningDay(8,8);
+                    Check(ui.pendingRipening.Value.Length==100 && ui.Btn("RipenConfirm").IsEnabled && !ui.ripeningSwapped,"100 days accepted");
+                    ui.PickRipeningDay(8,9);
+                    Check(ui.pendingRipening.Value.Length>100 && !ui.Btn("RipenConfirm").IsEnabled &&
+                        ui.Text("RipenHint").Text.Contains("100"),"101 days too long in both directions");
+                    ui.CloseRipening(true);
+                    Check(!ui.Draft().Ripening.HasValue && ui.UI<Grid>("RipeningPanel").Visibility==Visibility.Visible,"invalid range cannot reach draft");
+                    click("RipenStart");
+                    ui.RenderRipening(7);
+                    pick("Second",26);
+                    pick("Second",13);
+                    Check(ui.pendingRipening.ToString()=="13–26 Jul" && ui.Text("RipenHint").Text.Contains("swapped") &&
+                        cell("Second",13).Tag as string=="active" && cell("Second",25).Background==ui.theme["DateRange"] &&
+                        cell("Second",26).Tag as string=="active","correct reversed dates, highlight and notify immediately");
+                    click("RipenConfirm");
+                    store.Upsert(ui.Draft(),ui.paths);
+                    ui.Mode(false);
+                }
+                Check(store.Trees.Single(t=>t.Species=="Plum").Ripening.Value.Length==123,"legacy range retained");
+                ui.UI<ComboBox>("PlantSort").SelectedValue="Ripening";
+                ui.Refresh(store.Trees.Single(t=>t.Species=="Apple").Id);
+                Check(ui.list.Items.Cast<Row>().Select(r=>r.Data.Species).SequenceEqual(new[]{"Apple","Pear","Plum"}),"Ripening time uses corrected start");
+                ui.ShowHarvest();
+                var first=ui.UI<Panel>("HarvestRows").Children.OfType<Grid>().First(r=>r.Tag is Tree);
+                Check(((Tree)first.Tag).Species=="Apple" && first.Children.OfType<TextBlock>().Any(t=>t.Text=="13–26 Jul"),"Harvest Overview shows corrected dates in order");
+                ui.Edit((Tree)first.Tag);
+                click("PickRipening");
+                Check(ui.pendingRipening.ToString()=="13–26 Jul" && !ui.ripeningSwapped && ui.Text("SecondMonth").Text=="July","Edit reopens corrected range without swapping");
+                click("RipenCancel");
+            }
+        }
+
         static void CheckHarvestView(string root,bool create)
         {
             using(var legacy=new Store(Path.Combine(root,"legacy-view"))) {
@@ -246,9 +453,9 @@ namespace Orchard
                     ui.SetDraftDate(new PlantingDate{Year="2020",Month=11});
                     click("PickRipening");
                     pick("RipenMonths",7);
-                    pick("FirstDays",13);
+                    pick("SecondDays",13);
                     Check(ui.pendingRipening.ToString()=="13–19 Jul" && ui.Draft().Ripening==null,"seven inclusive days in the picker only");
-                    pick("FirstDays",26);
+                    pick("SecondDays",26);
                     Check(ui.pendingRipening.Value.Length==14 && ui.Text("RipenLength").Text=="14 days","extend period to 26 July");
                     click("RipenConfirm");
                     Check(ui.Draft().Date.ToString()=="Nov 2020" && ui.Draft().Ripening.ToString()=="13–26 Jul","planting date stays independent");
@@ -267,16 +474,16 @@ namespace Orchard
                     Check(ui.original.Species=="Mulberry" && !ui.Draft().Ripening.HasValue,"edit correct planned plant without a date");
                     click("PickRipening");
                     pick("RipenMonths",12);
-                    pick("FirstDays",29);
+                    pick("SecondDays",29);
                     Check(ui.pendingRipening.ToString()=="29 Dec – 4 Jan","seven days across New Year");
-                    pick("SecondDays",12);
+                    pick("ThirdDays",12);
                     click("RipenConfirm");
                     save();
                     Check(ui.OnHarvest && rows("HarvestRows").Length==5 && rows("UndatedRows").Length==1,"saved range moves into overview");
                     edit(rows("UndatedRows")[0]);
                     click("PickRipening");
                     pick("RipenMonths",4);
-                    pick("FirstDays",29);
+                    pick("SecondDays",29);
                     click("RipenConfirm");
                     Check(ui.Draft().Ripening.ToString()=="29 Apr – 5 May","month boundary");
                     save();
@@ -319,7 +526,7 @@ namespace Orchard
                 edit(rows("HarvestRows")[3]);
                 click("PickRipening");
                 Check(ui.pendingRipening.ToString()=="13–26 Jul" && ui.draftDate.ToString()=="Nov 2020","reopen extended range without altering planting month");
-                pick("FirstDays",31);
+                pick("SecondDays",31);
                 click("RipenCancel");
                 Check(ui.Draft().Ripening.ToString()=="13–26 Jul","cancel preserves saved range");
                 click("PickLocation");
@@ -661,7 +868,7 @@ namespace Orchard
                     Check(catalog.Search("Apple","V","cellini").Count(x=>x.Source=="Historical reference")==2,"distinct printed spellings after search folding");
                     Check(catalog.Matches(new Tree{Species="Apple",Variety="Dolenjska trdika"},"zmika"),"saved tree by historical synonym");
                     Check(catalog.Search("Kosmulja","V","Maurerjev").Any(x=>x.Name=="Maurerjev samosevec"),"scan-only table");
-                    Check(ui.Btn("Open1923")!=null && !typeof(App).Assembly.GetManifestResourceNames().Any(s=>s.EndsWith(".pdf")),"optional external books only");
+                    Check(ui.Btn("Open1923")!=null && !typeof(App).Assembly.GetManifestResourceNames().Any(s=>s.EndsWith(".pdf")),"reference books stay separate from the executable");
                     var earlier=File.ReadAllLines(@"..\Catalog\selection.tsv").Skip(1).Select(s=>s.Split('\t')).ToList();
                     foreach(var r in earlier) {
                         if(!r[9].StartsWith("https://") || !catalog.Search(r[0],r[1],r[2]).Any(x=>
@@ -681,9 +888,20 @@ namespace Orchard
                     CheckChanceSeedling(root,args[0]=="create");
                     CheckPlantingDates(root,args[0]=="create");
                     CheckHarvest(root,args[0]=="create");
+                    CheckRipeningPicker(root,args[0]=="create");
+                    Check(VarietyNote.DocumentPage(1923,"11")==19 && VarietyNote.DocumentPage(1928,"8–9")==12 &&
+                        VarietyNote.DocumentPage(2010,"14")==8 && VarietyNote.DocumentPage(2010,"15")==8 &&
+                        VarietyNote.DocumentPage(2014,"21")==22 && VarietyNote.DocumentPage(2018,"35")==36 &&
+                        VarietyNote.DocumentPage(2022,"33")==33 && VarietyNote.DocumentPage(2026,"33")==35,
+                        "citation pages in seven local PDF editions");
                     CheckHarvestView(root,args[0]=="create");
+                    CheckSettings(root,args[0]=="create");
+                    CheckPhotoUndo(root,args[0]=="create");
                     CheckPlantSort(root);
                     var types=catalog.Search("","S","");
+                    Check(types.Single(x=>x.Name=="Saskatoon").ScientificName=="Amelanchier alnifolia · Amelanchier × lamarckii (hybrid) · Amelanchier laevis" &&
+                        catalog.Search("","S","Amelanchier laevis").Single().Name=="Saskatoon",
+                        "three botanical names visible in the single Saskatoon choice");
                     Check(types.All(x=>!String.IsNullOrWhiteSpace(x.ScientificName)) &&
                         types.Select(x=>x.PickerName).Distinct().Count()==74,"one labeled picker row per catalog species");
                     var appleChoice=types.Single(x=>x.Name=="Apple");
@@ -713,6 +931,42 @@ namespace Orchard
                     Check(selection.Select(r=>r[0]).Distinct().Count()==27 && selection.All(r=>catalog.Search(r[0],r[1],r[2]).Any(x=>x.Name==r[2] && x.Source.Contains(r[4]=="SI22"?"SI 2022":"SI 2026"))),"all Slovenian selection entries searchable by species and edition");
                     if(args[0]=="create") {
                         Check(data.Trees.Count==0,"empty orchard");
+                        var picker=ui.boxes[0];
+                        Func<string[]> orchardOptions=()=>picker.Suggestions("").Select(x=>x.Name).ToArray();
+                        Check(orchardOptions().SequenceEqual(new[]{"All fruit species"}),"only All in empty orchard");
+                        data.Trees.Add(new Tree{Species="Apple",Variety="Gala"});
+                        data.Trees.Add(new Tree{Species="Jablana",Variety="Jazz",Status="Planned"});
+                        ui.Refresh(null);
+                        Check(orchardOptions().SequenceEqual(new[]{"All fruit species","Apple"}) &&
+                            ui.boxes[1].Suggestions("").Any(x=>x.Name=="Aronia"),"two apple aliases, no Aronia, full editor catalog");
+                        var berry=new Tree{Species="Aronia",Status="Planned"};
+                        data.Trees.Add(berry);
+                        ui.Refresh(null);
+                        ui.filter="Planted";
+                        ui.Input("Search").Text="Gala";
+                        picker.Accept(picker.Suggestions("Jablana").Single());
+                        Check(ui.list.Items.Count==1 && orchardOptions().Length==3 && orchardOptions().Contains("Aronia"),
+                            "first planned Aronia remains available under search, status and species filters");
+                        picker.Accept(picker.Suggestions("Aronia").Single());
+                        data.Trees.Remove(berry);
+                        ui.Refresh(null);
+                        Check(ui.Input("SpeciesFilter").Text=="" && ui.Input("Search").Text=="Gala" && ui.filter=="Planted" &&
+                            ui.list.Items.Count==1 && !orchardOptions().Contains("Aronia"),"last Aronia deleted, only species filter clears");
+                        picker.Accept(picker.Suggestions("Apple").Single());
+                        ui.Input("Search").Clear();
+                        ui.filter="All";
+                        data.Trees[1].Species="Pear";
+                        ui.Refresh(null,saved:data.Trees[1]);
+                        Check(orchardOptions().Contains("Pear") && ui.Input("SpeciesFilter").Text=="Apple" &&
+                            ui.list.Items.Count==1,"edited species appears, remaining apple stays selected");
+                        picker.Accept(picker.Suggestions("Apple").Single());
+                        data.Trees[0].Species="Pear";
+                        ui.Refresh(null,saved:data.Trees[0]);
+                        Check(ui.Input("SpeciesFilter").Text=="" && orchardOptions().SequenceEqual(new[]{"All fruit species","Pear"}),"last apple edited");
+                        picker.Accept(picker.Suggestions("Pear").Single());
+                        picker.Accept(picker.Suggestions("")[0]);
+                        Check(ui.Input("SpeciesFilter").Text=="" && ui.list.Items.Count==2,"All fruit species clears selection");
+                        data.Trees.Clear(); ui.Refresh(null,true);
                         foreach(string name in new[]{"Nanking cherry","Apple","Pawpaw (Asimina triloba)","Cherry","Pear","Plum","Jostaberry","My own fruit"})
                             data.Trees.Add(new Tree{Species=name});
                         ui.filter="Planted"; ui.Refresh(null);
@@ -728,6 +982,35 @@ namespace Orchard
                         data.Trees.Clear(); ui.Refresh(null,true);
                         int checkedPhotos=0;
                         var primary=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        var saskatoonNames=new[]{"Beaverlodge","Bluff","Buffalo","Elizabeth","Forestburg","Gypsy","Idaho Giant","JB30","Killarney","Lee #3","Moonlake","Nelson","Pearson II","Sturgeon","Thiessen RS","Timm","Altaglow","Honeywood","Pembina","Thiessen","Martin","Smoky","Northline","Greatberry Aroma","Obelisk","Lee #8","Amela","Sleyt","Krasnojarskaja","Saskablue","Saskalate","Rubescens","Ballerina","Carleton","Cumulus","Flambeau","Majestic","Prince Charles","R.J. Hilton","Rogers","JFS-Arb","Snowflakes","Grandette","Slastena","Zvezdnaya Noch","Mandam"};
+                        foreach(var savedPlant in new Tree[]{null,new Tree{Species="Saskatoon",Variety="Old local selection"}}) {
+                            ui.Edit(savedPlant);
+                            var chooser=ui.boxes[2];
+                            Check(ui.boxes[1].Suggestions("").Count==types.Count() && orchardOptions().Length==1,
+                                "full catalog independent of empty orchard in "+ui.Text("EditTitle").Text);
+                            if(savedPlant==null) ui.Input("SpeciesInput").Text="Saskatoon";
+                            else Check(ui.Input("VarietyInput").Text=="Old local selection","custom Saskatoon retained");
+                            var choices=chooser.Suggestions("").Where(v=>v.Name!="Chance seedling").ToList();
+                            Check(choices.Count==saskatoonNames.Length && saskatoonNames.All(n=>choices.Count(v=>v.Name==n)==1),
+                                "all unique Saskatoon cultivars in "+ui.Text("EditTitle").Text);
+                            foreach(var n in saskatoonNames) {
+                                chooser.Accept(chooser.Suggestions(n).Single(v=>v.Name==n));
+                                if(ui.Input("VarietyInput").Text!=n) throw new Exception(n);
+                                var detail=ui.catalog.Describe("Saskatoon",n).Single();
+                                if(!ui.UI<StackPanel>("DraftVariety").Children.OfType<TextBlock>().Any(label=>label.Text==detail.Summary) ||
+                                   String.IsNullOrEmpty(detail.SourceUrl)) throw new Exception("Missing description: "+n);
+                            }
+                            Check(chooser.Suggestions("Lustre").Single().Name=="Rogers" &&
+                                chooser.Suggestions("Spring Flurry").Single().Name=="JFS-Arb" &&
+                                chooser.Suggestions("Snowcloud").Single().Name=="Majestic" &&
+                                ui.catalog.Describe("Saskatoon","Lustre").Single()==ui.catalog.Describe("Saskatoon","Rogers").Single(),"Saskatoon trade names and descriptions");
+                            Check(chooser.Suggestions("Quaker").Single().Name=="JB30" &&
+                                chooser.Suggestions("Pasture").Single().Name=="Elizabeth" &&
+                                chooser.Suggestions("Standing Ovation").Single().Name=="Obelisk" &&
+                                chooser.Suggestions("Greatberry Fruity").Single().Name=="Martin","Saskatoon aliases");
+                            ui.Mode(false);
+                        }
+                        Check(SameFile(@"..\Catalog\variety-photos\red-delicious.png","Variety."+catalog.PhotoFor(new Tree{Species="Apple",Variety="Rdeči delišes"})[2]),"Red Delicious photo");
                         foreach(var line in File.ReadLines(@"..\Catalog\variety-photos.tsv").Skip(1)) {
                             var fields=line.Split('\t');
                             var entry=catalog.PhotoFor(new Tree{Species=fields[0],Variety=fields[1]});
@@ -1088,7 +1371,8 @@ namespace Orchard
                         Check(ui.current.Id==t.Id && ui.Text("Title").Text=="Apple" && ui.Text("Kind").Text=="Gala","restored card shows species above variety");
                         string photo=data.Photo(t.Photos.Single());
                         Check(Store.Picture(photo,300).PixelWidth==128,"saved image decodes");
-                        Check(((ImageBrush)((Row)ui.list.Items[0]).Preview).ImageSource!=Art.Fruit("apple"),"user photo precedes icon");
+                        Check(((ImageBrush)((Row)ui.list.Items[0]).Preview).ImageSource==Art.Fruit("apple"),
+                            "saved Gala with a personal photo keeps the apple species icon after restart");
                         ui.Input("Search").Text="GALA čeb";
                         Check(ui.list.Items.Count==1,"multi-field search");
                         ui.filter="Planted"; ui.Refresh(null);
@@ -1125,6 +1409,17 @@ namespace Orchard
                             Check(Path.GetDirectoryName(path)==Path.Combine(root,"references") &&
                                 manifest.Any(l=>l.Split(',')[0].Trim('"')==Path.GetFileName(path)) &&
                                 ui.Btn("Open"+y)!=null,"local PDF lookup "+y);
+                            var book=Library.Document(y,Path.GetFullPath(".."));
+                            if(File.Exists(book)) {
+                                int[] years={1923,1928,2010,2014,2018,2022,2026};
+                                int i=Array.IndexOf(years,y);
+                                int count=new[]{432,122,110,74,148,159,155}[i];
+                                int page=new[]{19,12,8,22,36,33,35}[i];
+                                var searchPage=SearchPage.Read(y,book,count)[page-1];
+                                int pos=searchPage.Key.IndexOf(Catalog.Fold("BELIČNIK"),StringComparison.Ordinal);
+                                Check(pos>=0 && searchPage.Box(pos,1000,1000).Width>0,
+                                    "matching PDF index and Beličnik highlight "+y);
+                            }
                         }
                     }
                     ui.Mode(false);

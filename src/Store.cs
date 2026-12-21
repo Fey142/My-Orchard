@@ -24,6 +24,12 @@ namespace Orchard
             set { Year=value.Year; PlantingMonth=value.Month; PlantingDay=value.Day; }
         }
         public List<string> Photos = new List<string>();
+        internal Tree WithPhotos(List<string> photos)
+        {
+            var copy=(Tree)MemberwiseClone();
+            copy.Photos=photos;
+            return copy;
+        }
         public string Title { get { return String.IsNullOrWhiteSpace(Variety) ? Species : Variety; } }
         public string Subtitle { get { return String.Join("  ·  ", new[]{Variety.Length>0 ? Species : "", Location}.Where(x=>x.Length>0).DefaultIfEmpty(Status)); } }
         public bool Matches(string search)
@@ -86,7 +92,7 @@ namespace Orchard
                 }
             } catch { Dispose(); throw; }
         }
-        public void Dispose() { session.Dispose(); }
+        public void Dispose() { ReleasePhotos(); session.Dispose(); }
         public string Photo(string name) { return Path.Combine(photos,name); }
         static IEnumerable<string> Names(IEnumerable<Tree> trees) { return trees.SelectMany(t=>t.Photos).Distinct(); }
         public static bool ValidYear(string year) { return year!=null && (year=="" || Regex.IsMatch(year,@"\A[1-9][0-9]{3}\z")); }
@@ -151,6 +157,33 @@ namespace Orchard
             finally { Cleanup(temp); }
         }
         // This preference belongs to the local view, not the orchard or its backups.
+        string ThemePath { get { return Path.Combine(root,"theme.txt"); } }
+        internal ColorPalette LoadPalette()
+        {
+            try {
+                var file=new FileInfo(ThemePath);
+                if(file.Exists && file.Length<=32) {
+                    switch(File.ReadAllText(file.FullName).Trim()) {
+                        case "Dark": case "MossyMidnight": return ColorPalette.MossyMidnight;
+                        case "CharcoalGrove": return ColorPalette.CharcoalGrove;
+                        case "Light": case "DaylightBlaze": return ColorPalette.DaylightBlaze;
+                    }
+                }
+            } catch(IOException) {} catch(UnauthorizedAccessException) {}
+            return ColorPalette.DaylightBlaze;
+        }
+        internal bool SavePalette(ColorPalette choice)
+        {
+            string temp=Path.Combine(root,Guid.NewGuid().ToString("N")+".tmp");
+            try {
+                File.WriteAllText(temp,choice.ToString());
+                Replace(temp,ThemePath);
+                return true;
+            } catch(IOException) {} catch(UnauthorizedAccessException) {}
+            finally { Cleanup(temp); }
+            return false;
+        }
+
         string HarvestViewPath { get { return Path.Combine(root,"harvest-view.json"); } }
 
         internal HarvestView LoadHarvestView()
@@ -182,6 +215,28 @@ namespace Orchard
             finally { Cleanup(temp); }
         }
 
+        // A removed photo stays on disk while its Undo action is offered.
+        // Only managed names from saved records can enter this set.
+        readonly HashSet<string> retainedPhotos=new HashSet<string>();
+
+        internal void ChangePhotos(Tree tree,List<string> photos)
+        {
+            var next=new List<Tree>(Trees);
+            int index=next.IndexOf(tree);
+            if(index<0) throw new InvalidOperationException("The plant has changed.");
+            next[index]=tree.WithPhotos(photos);
+            var held=tree.Photos.Except(photos).Where(retainedPhotos.Add).ToList();
+            try { Save(next); }
+            catch { retainedPhotos.ExceptWith(held); throw; }
+        }
+
+        internal void ReleasePhotos()
+        {
+            if(retainedPhotos.Count==0) return;
+            foreach(string name in retainedPhotos.Except(Names(Trees))) Cleanup(Photo(name));
+            retainedPhotos.Clear();
+        }
+
         public void Save(List<Tree> next)
         {
             if(NeedsRecovery) throw new InvalidDataException("Restore a valid backup before saving changes.");
@@ -197,7 +252,7 @@ namespace Orchard
                 Replace(tmp,manifest);
                 Trees=next;
             } finally { Cleanup(tmp); }
-            foreach(string name in unused) Cleanup(Photo(name));
+            foreach(string name in unused.Except(retainedPhotos)) Cleanup(Photo(name));
         }
         static string Hash(string path)
         {

@@ -96,12 +96,12 @@ namespace Orchard
             var imageRect=new Rect(w-width,(h-height)/2,width,height);
             var drawing=new DrawingGroup{ClipGeometry=new RectangleGeometry(bounds)};
             using(var dc=drawing.Open()) {
-                var cream=Art.Ink("FAF7E9");
+                var cream=theme["HeroFill"].Clone();
                 dc.DrawRectangle(cream,null,bounds);
                 dc.DrawImage(headerImage,imageRect);
                 // Cover the antialiased edge before fading into the image.
                 double blend=headerImage==orchardHeader?.12:.34;
-                var fade=new LinearGradientBrush(cream.Color,Art.Ink("00FAF7E9").Color,
+                var fade=new LinearGradientBrush(cream.Color,Color.FromArgb(0,cream.Color.R,cream.Color.G,cream.Color.B),
                     new Point(imageRect.Left+2,0),new Point(imageRect.Left+width*blend,0))
                     {MappingMode=BrushMappingMode.Absolute};
                 dc.DrawRectangle(fade,null,bounds);

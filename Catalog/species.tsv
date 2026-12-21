@@ -8,7 +8,7 @@ Nashi	Asian pear|Azijska hruška|Pyrus pyrifolia|Nashi pear	Pome fruit	nashi		na
 Pear	Hruška|Hruške|European pear|Pyrus communis|Pear tree	Pome fruit	pear		pear	true	Pyrus communis
 Quince	Kutina|Cydonia oblonga	Pome fruit	quince		quince	true	Cydonia oblonga
 Rowan	Jerebika	Pome fruit	rowan		rowan	true	Sorbus aucuparia
-Saskatoon	Kanadska šmarna hrušica|Šmarna hrušica|Saskatoon berry|Serviceberry	Pome fruit	serviceberry		serviceberry	true	Amelanchier alnifolia
+Saskatoon	Kanadska šmarna hrušica|Šmarna hrušica|Saskatoon berry|Serviceberry	Pome fruit	serviceberry	Amelanchier × lamarckii | Amelanchier laevis | A. laevis	serviceberry	true	Amelanchier alnifolia · Amelanchier × lamarckii (hybrid) · Amelanchier laevis
 Service tree	Skorš|Oskoruš	Pome fruit	service-tree		service-tree	true	Cormus domestica
 Apricot	Marelica|Marelice|Prunus armeniaca	Stone fruit	apricot		apricot	true	Prunus armeniaca
 Cherry	Češnja|Češnje|Sweet cherry|Prunus avium|Cherry tree|Sweet cherries	Stone fruit	sweet-cherry		sweet-cherry	true	Prunus avium

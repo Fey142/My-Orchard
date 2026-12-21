@@ -83,10 +83,12 @@ namespace Orchard
             var results=new StackPanel();
             results.Children.Add(placeMenu);
             results.Children.Add(new TextBlock {Text="Place names © GeoNames · CC BY 4.0",FontSize=12,
-                Margin=new Thickness(9,5,9,5),Foreground=Art.Ink("52705D")});
+                Margin=new Thickness(9,5,9,5),Foreground=theme["ChoiceHint"]});
+            results.Resources.MergedDictionaries.Add(theme.Resources);
+            placeMenu.Background=System.Windows.Media.Brushes.Transparent;
             placePopup.PlacementTarget=input;
-            placePopup.Child=new Border {Child=results,Background=System.Windows.Media.Brushes.White,
-                BorderBrush=Art.Ink("AECAAF"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10),Padding=new Thickness(4)};
+            placePopup.Child=new Border {Child=results,Background=theme["Paper"],
+                BorderBrush=theme["PopupEdge"],BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(10),Padding=new Thickness(4)};
             input.TextChanged+=(s,e)=>{
                 Show("GoHint",input.Text.Length==0);
                 ClosePlaces();

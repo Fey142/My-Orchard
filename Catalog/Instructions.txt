@@ -1,4 +1,4 @@
-My Orchard 0.3.0 — Local catalog
+My Orchard 0.4.0 — Local catalog
 
 Editing the catalog
 Catalog tables are UTF-8 plain text files with tab-separated columns.
@@ -6,6 +6,11 @@ The Catalog folder is separate from your tree records. Make a copy of it
 before editing. My Orchard reads your changes the next time it starts.
 If the folder is missing, the app uses its built-in catalog. When updating
 or moving the app, keep your own Catalog folder to preserve your changes.
+
+saskatoon-details.tsv
+Each row pairs the species and canonical variety with a source ID from
+sources.tsv and an English summary. Add aliases to entries.tsv so they
+resolve to the same summary. Use an HTTPS link for the Open source button.
 
 Humek1923.tsv
 Martin Humek, Praktični sadjar, Ljubljana, 1923. National and University

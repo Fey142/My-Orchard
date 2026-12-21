@@ -39,7 +39,7 @@ namespace Orchard
 
         void UpdatePin()
         {
-            Btn("PickLocation").Background=draftPoint.HasValue?Art.Ink("DDEED6"):Brushes.Transparent;
+            Btn("PickLocation").Background=draftPoint.HasValue?theme["PlantedFill"]:Brushes.Transparent;
         }
 
         void BeginPick()

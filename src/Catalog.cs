@@ -165,11 +165,36 @@ namespace Orchard
             string spec;
             return species.TryGetValue(Fold(fruit),out spec)?icons[spec]:"-";
         }
-        public void CustomSpecies(IEnumerable<string> names)
+        readonly HashSet<string> orchardIds=new HashSet<string>();
+        string SpeciesKey(string fruit)
         {
+            string folded=Fold(fruit), name, id;
+            if(species.TryGetValue(folded,out name))
+                return speciesIds.TryGetValue(name,out id) ? id : "catalog:"+name;
+            return "custom:"+(folded.Length==0?fruit.Trim():folded);
+        }
+
+        // Rebuild from the complete orchard before applying any list filters.
+        public bool UpdateOrchardSpecies(IEnumerable<string> names,string selected)
+        {
+            string previous=SpeciesKey(selected);
+            bool existed=orchardIds.Contains(previous);
+            orchardIds.Clear();
             custom.Clear();
-            foreach(string name in names.Where(s=>!Known(s)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(s=>s,alphabet))
-                custom.Add(new Suggestion(name){Category="My species"});
+            foreach(string name in names) {
+                if(String.IsNullOrWhiteSpace(name) || !orchardIds.Add(SpeciesKey(name))) continue;
+                if(!Known(name)) custom.Add(new Suggestion(name){Category="My species"});
+            }
+            custom.Sort((x,y)=>alphabet.Compare(x.Name,y.Name));
+            return existed && !orchardIds.Contains(previous);
+        }
+        public List<Suggestion> OrchardSpecies(string query)
+        {
+            var seen=new HashSet<string>();
+            return Search("","S",query).Where(item=>{
+                string id=SpeciesKey(item.Name);
+                return orchardIds.Contains(id) && seen.Add(id);
+            }).ToList();
         }
         public bool Filter(string fruit,string input)
         {
@@ -177,7 +202,7 @@ namespace Orchard
             string spec,match,q=Fold(input);
             if(!species.TryGetValue(Fold(fruit),out spec))
                 return !species.ContainsKey(q) && (custom.Any(c=>Fold(c.Name)==q)?Fold(fruit)==q:Fold(fruit).Contains(q));
-            if(species.TryGetValue(q,out match)) return spec==match;
+            if(species.TryGetValue(q,out match)) return SpeciesKey(spec)==SpeciesKey(match);
             return choices.First(x=>x.Name==spec).Rank(q)<99;
         }
         // Confirmed spelling in Humek and the 1928 selection. Keep the printed names in citations.
