@@ -14,9 +14,9 @@
 >
 > Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
-[![My Orchard showing a Beličnik apple tree, the Plants filters and the cultivar reference](docs/screenshots/tree-details.png)](docs/screenshots/tree-details.png)
+[![Beličnik apple in My Orchard 0.6.0 with a species illustration in the header and a separate cultivar photo](docs/screenshots/tree-details.png)](docs/screenshots/tree-details.png)
 
-*Plants in My Orchard 0.4.0. Select a plant to see its rootstock, location and variety details alongside the searchable list.*
+*The Plants tab in My Orchard 0.6.0 shows the planting date, ripening period, location and rootstock together. The Beličnik description and cultivar photo appear below the header.*
 
 ## About My Orchard
 
@@ -116,7 +116,7 @@ For an unnamed seedling, select **Chance seedling** under **Variety**. The app f
 
 ## Screenshots
 
-Both screenshots show My Orchard 0.4.0 with fictional plant records. Select a view to open the full-size image.
+Both screenshots show My Orchard 0.6.0 with fictional plant records. Select a view to open the full-size image.
 
 | [Plants](docs/screenshots/tree-details.png) | [Harvest Overview](docs/screenshots/harvest-overview.png) |
 | --- | --- |
