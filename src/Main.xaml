@@ -44,18 +44,47 @@
     </MultiTrigger>
    </Style.Triggers>
   </Style>
+  <Style x:Key="RemoveSuggestion" TargetType="Button">
+   <Setter Property="Visibility" Value="Collapsed"/>
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="Width" Value="32"/>
+   <Setter Property="Height" Value="32"/>
+   <Setter Property="Margin" Value="2,0,4,0"/>
+   <Setter Property="ToolTip" Value="{Binding RemoveLabel}"/>
+   <Setter Property="AutomationProperties.Name" Value="{Binding RemoveLabel}"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Button">
+     <Border x:Name="Hit" Background="Transparent" CornerRadius="6">
+      <Path Width="14" Height="16" Stretch="Uniform" Stroke="{DynamicResource Trash}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+            Data="M1,4 H15 M5,4 V2 Q5,1 6,1 H10 Q11,1 11,2 V4 M2.5,4 L3.4,15 Q3.5,16 4.5,16 H11.5 Q12.5,16 12.6,15 L13.5,4 Z M6,7 V13 M10,7 V13"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hit" Property="Background" Value="#22ED4545"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding CanRemove}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+   </Style.Triggers>
+  </Style>
   <DataTemplate x:Key="Choice">
-   <StackPanel Margin="8,4,8,5">
-    <TextBlock Text="{Binding DisplayName}" FontSize="14" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-    <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource ChoiceSub}" TextTrimming="CharacterEllipsis"/>
-   </StackPanel>
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Style="{StaticResource RemoveSuggestion}"/>
+    <StackPanel Margin="8,4,8,5">
+     <TextBlock Text="{Binding ChoiceTitle}" FontSize="14" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+     <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource ChoiceSub}" TextTrimming="CharacterEllipsis"/>
+    </StackPanel>
+   </DockPanel>
   </DataTemplate>
   <DataTemplate x:Key="SpeciesChoice">
-   <StackPanel Margin="8,4,8,5">
-    <TextBlock Text="{Binding DisplayPicker}" FontSize="15" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-    <TextBlock x:Name="Scientific" Text="{Binding ScientificName}" FontSize="13" FontStyle="Italic" Foreground="{DynamicResource Secondary}" TextWrapping="Wrap"/>
-    <TextBlock x:Name="Other" Text="{Binding DisplayAliases}" FontSize="12" Foreground="{DynamicResource ChoiceSub}" TextWrapping="Wrap"/>
-   </StackPanel>
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Style="{StaticResource RemoveSuggestion}"/>
+    <StackPanel Margin="8,4,8,5">
+     <TextBlock Text="{Binding DisplayPicker}" FontSize="15" Foreground="{DynamicResource ChoiceText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+     <TextBlock x:Name="Scientific" Text="{Binding ScientificName}" FontSize="13" FontStyle="Italic" Foreground="{DynamicResource Secondary}" TextWrapping="Wrap"/>
+     <TextBlock x:Name="Other" Text="{Binding DisplayAliases}" FontSize="12" Foreground="{DynamicResource ChoiceSub}" TextWrapping="Wrap"/>
+    </StackPanel>
+   </DockPanel>
    <DataTemplate.Triggers>
     <DataTrigger Binding="{Binding ScientificName}" Value="">
      <Setter TargetName="Scientific" Property="Visibility" Value="Collapsed"/>
@@ -581,7 +610,9 @@
            </Border>
            <Ellipse DockPanel.Dock="Right" Width="9" Height="9" Fill="{Binding Dot}" Margin="9,0,3,0" ToolTip="{Binding Data.Status}"/>
            <StackPanel VerticalAlignment="Center">
-            <TextBlock Text="{Binding Species}" FontSize="16" Foreground="{DynamicResource PlantName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            <TextBlock FontSize="16" Foreground="{DynamicResource PlantName}" TextWrapping="Wrap">
+             <Run Text="{Binding Species, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="{Binding ScientificSuffix, Mode=OneWay}" FontSize="13" FontStyle="Italic" Foreground="{DynamicResource Muted}"/>
+            </TextBlock>
             <TextBlock Text="{Binding Subtitle}" FontSize="13" Margin="0,3,0,0" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
            </StackPanel>
           </DockPanel>
@@ -596,17 +627,62 @@
      <Grid Margin="1">
       <ScrollViewer x:Name="Reader" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
        <StackPanel>
-        <Border x:Name="Banner" CornerRadius="14,14,0,0" Height="205">
-         <Grid Margin="28,20,20,20" x:Name="Hero">
-          <Button x:Name="Edit" Padding="13,6" HorizontalAlignment="Right" VerticalAlignment="Top" Background="{DynamicResource HeroButton}" BorderBrush="{DynamicResource HeroBorder}">
-           <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" FontSize="14"/><TextBlock Text="{DynamicResource UiEditPlant}"/></StackPanel>
-          </Button>
-          <StackPanel VerticalAlignment="Center" Margin="0,0,130,0" HorizontalAlignment="Left">
+        <Border x:Name="Banner" CornerRadius="14,14,0,0" MinHeight="160">
+         <Grid x:Name="Hero">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+          <StackPanel VerticalAlignment="Center" Margin="24,13,6,13">
            <Border x:Name="Pill" HorizontalAlignment="Left" CornerRadius="14" Padding="10,4">
             <StackPanel Orientation="Horizontal"><Ellipse x:Name="Dot" Width="8" Height="8" Margin="0,0,7,0"/><TextBlock x:Name="Status" FontSize="13" FontWeight="SemiBold"/></StackPanel>
            </Border>
-           <TextBlock x:Name="Title" FontSize="36" FontWeight="Bold" FontFamily="Georgia" Foreground="{DynamicResource HeroTitle}" Margin="0,12,0,4" TextTrimming="CharacterEllipsis"/>
-           <TextBlock x:Name="Kind" FontSize="17" Foreground="{DynamicResource Secondary}" TextTrimming="CharacterEllipsis"/>
+           <Grid HorizontalAlignment="Left" Margin="0,3,0,1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBlock x:Name="Title" FontSize="36" FontWeight="Bold" FontFamily="Georgia" Foreground="{DynamicResource HeroTitle}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            <Button x:Name="Edit" Grid.Column="1" Width="34" Height="34" MinHeight="34" Padding="0" Margin="10,0,0,0" VerticalAlignment="Center"
+                    Background="{DynamicResource HeroButton}" BorderBrush="{DynamicResource HeroBorder}"
+                    ToolTip="{DynamicResource UiEditPlant}" AutomationProperties.Name="{DynamicResource UiEditPlant}">
+             <TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" FontSize="16" Margin="0"/>
+            </Button>
+           </Grid>
+           <TextBlock x:Name="Kind" FontSize="17" Foreground="{DynamicResource Secondary}" TextWrapping="Wrap"/>
+           <Grid x:Name="Facts" Margin="0,12,0,0">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Border x:Name="PlantingFact" BorderBrush="{DynamicResource HeroBorder}">
+             <DockPanel VerticalAlignment="Center">
+              <Path Width="18" Height="19" Stretch="Uniform" Stroke="{DynamicResource InfoIcon}" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,7,0" VerticalAlignment="Center" Data="M4 3 H16 Q19 3 19 6 V16 Q19 19 16 19 H4 Q1 19 1 16 V6 Q1 3 4 3 Z M1 8 H19 M5 1 V5 M15 1 V5"/>
+              <StackPanel>
+               <TextBlock Text="{DynamicResource UiPlantingDate}" Foreground="{DynamicResource Secondary}" FontSize="12" TextWrapping="Wrap"/>
+               <TextBlock x:Name="PlantingValue" Foreground="{DynamicResource HeroTitle}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+              </StackPanel>
+             </DockPanel>
+            </Border>
+            <Border x:Name="RipeningFact" BorderBrush="{DynamicResource HeroBorder}">
+             <DockPanel VerticalAlignment="Center">
+              <Path Width="17" Height="19" Stretch="Uniform" Stroke="{DynamicResource InfoIcon}" StrokeThickness="1.4" Margin="0,0,7,0" VerticalAlignment="Center" Data="M9 8 Q9 2 3 2 M9 7 Q9 1 17 1 Q17 7 9 7 M9 11 A4 4 0 1 1 1 11 A4 4 0 1 1 9 11 M9 11 A4 4 0 1 1 17 11 A4 4 0 1 1 9 11 M5 15 A4 4 0 1 0 13 15"/>
+              <StackPanel>
+               <TextBlock Text="{DynamicResource UiRipening}" Foreground="{DynamicResource Secondary}" FontSize="12" TextWrapping="Wrap"/>
+               <TextBlock x:Name="RipeningValue" Foreground="{DynamicResource HeroTitle}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+              </StackPanel>
+             </DockPanel>
+            </Border>
+            <Border x:Name="LocationFact" BorderBrush="{DynamicResource HeroBorder}">
+             <DockPanel VerticalAlignment="Center">
+              <Path Width="16" Height="19" Stretch="Uniform" Stroke="{DynamicResource InfoIcon}" StrokeThickness="1.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Margin="0,0,7,0" VerticalAlignment="Center" Data="M8 19 C6 16 1 12 1 8 A7 7 0 1 1 15 8 C15 12 10 16 8 19 Z M5.5 8 A2.5 2.5 0 1 0 10.5 8 A2.5 2.5 0 1 0 5.5 8"/>
+              <StackPanel>
+               <TextBlock Text="{DynamicResource UiLocation}" Foreground="{DynamicResource Secondary}" FontSize="12" TextWrapping="Wrap"/>
+               <TextBlock x:Name="LocationValue" Foreground="{DynamicResource HeroTitle}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+              </StackPanel>
+             </DockPanel>
+            </Border>
+            <Border x:Name="RootstockFact" BorderBrush="{DynamicResource HeroBorder}">
+             <DockPanel VerticalAlignment="Center">
+              <Path Width="17" Height="18" Stretch="Uniform" VerticalAlignment="Center" Data="M8 16 V9 C8 3 12 2 16 2 C16 7 14 9 8 9 M8 12 C3 12 1 10 1 5 C6 5 8 8 8 12" Stroke="{DynamicResource InfoIcon}" StrokeThickness="1.5" Margin="0,0,7,0"/>
+              <StackPanel>
+               <TextBlock Text="{DynamicResource UiRootstock}" Foreground="{DynamicResource Secondary}" FontSize="12" TextWrapping="Wrap"/>
+               <TextBlock x:Name="RootstockValue" Foreground="{DynamicResource HeroTitle}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+              </StackPanel>
+             </DockPanel>
+            </Border>
+           </Grid>
           </StackPanel>
          </Grid>
         </Border>
@@ -615,9 +691,13 @@
          <TextBlock x:Name="Prompt" TextAlignment="Center" TextWrapping="Wrap" FontSize="15" Foreground="{DynamicResource Muted}" MaxWidth="430" Margin="0,14,0,25" LineHeight="24"/>
          <Button x:Name="Start" Style="{StaticResource Primary}" HorizontalAlignment="Center" Padding="21,11"/>
         </StackPanel>
-        <StackPanel x:Name="Details" Margin="27,0,27,24">
-         <UniformGrid x:Name="Facts" Columns="4" Margin="0,18"/>
+        <StackPanel x:Name="Details" Margin="24,13,24,24">
          <StackPanel x:Name="SavedVariety" Margin="0,0,0,18"/>
+         <StackPanel x:Name="CultivarPanel" Visibility="Collapsed" Margin="0,0,0,18">
+          <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource UiCultivarPhoto}" Margin="0,0,0,9"/>
+          <Image x:Name="CultivarImage" HorizontalAlignment="Left" MaxHeight="220" Stretch="Uniform"
+                 AutomationProperties.Name="{DynamicResource UiCultivarPhoto}" RenderOptions.BitmapScalingMode="HighQuality"/>
+         </StackPanel>
          <Border Style="{StaticResource Rule}"/>
          <DockPanel Margin="0,16,0,13">
           <Button x:Name="AddPhotos" DockPanel.Dock="Right" Padding="11,5" MinHeight="33" FontSize="13">
@@ -643,7 +723,7 @@
           <TextBlock Text="{DynamicResource UiDelete}" VerticalAlignment="Center"/>
          </StackPanel>
         </Button>
-        <Button x:Name="Save" DockPanel.Dock="Right" Content="{DynamicResource UiSaveTree}" Style="{StaticResource Primary}" MinWidth="106" Margin="10,0,0,0"/>
+        <Button x:Name="Save" DockPanel.Dock="Right" Content="{DynamicResource UiSavePlant}" Style="{StaticResource Primary}" MinWidth="106" Margin="10,0,0,0"/>
         <Button x:Name="Cancel" DockPanel.Dock="Right" Content="{DynamicResource UiCancel}"/>
        </DockPanel>
        <ScrollViewer x:Name="EditScroll" VerticalScrollBarVisibility="Auto">
@@ -652,8 +732,25 @@
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="17"/><ColumnDefinition/></Grid.ColumnDefinitions>
           <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
           <StackPanel><TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiFruitSpecies}"/><TextBox x:Name="SpeciesInput" MaxLength="100" Tag="{DynamicResource UiChooseOrTypeYourOwn}" AutomationProperties.Name="{DynamicResource UiFruitSpeciesAlt}"/></StackPanel>
-          <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiVariety}"/><TextBox x:Name="VarietyInput" MaxLength="150" Tag="{DynamicResource UieGGala}" AutomationProperties.Name="{DynamicResource UiVariety}"/></StackPanel>
-          <StackPanel x:Name="DraftVariety" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,13,0,0" Visibility="Collapsed"/>
+          <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiVariety}"/>
+           <TextBox x:Name="VarietyInput" MaxLength="150" Tag="{DynamicResource UieGGala}" AutomationProperties.Name="{DynamicResource UiVariety}"/>
+          </StackPanel>
+          <StackPanel Grid.Row="1" Grid.ColumnSpan="3">
+           <StackPanel Orientation="Horizontal" Margin="0,9,0,3" UseLayoutRounding="True">
+            <TextBlock Style="{StaticResource Label}" VerticalAlignment="Center" Margin="0" Text="{DynamicResource UiVarietyDetails}"/>
+            <Button x:Name="ToggleDescription" Width="32" MinHeight="32" Height="32" Padding="0" Margin="8,2,3,2" SnapsToDevicePixels="True"
+                    ToolTip="{DynamicResource UiVarietyDescription}" AutomationProperties.Name="{DynamicResource UiVarietyDescription}">
+             <TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" FontSize="16" Margin="0"/>
+            </Button>
+           </StackPanel>
+           <StackPanel x:Name="DescriptionEditor" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiVarietyDescription}"/>
+            <TextBox x:Name="DescriptionInput" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top"
+                    MaxLength="100000" Height="87" VerticalScrollBarVisibility="Auto"
+                    AutomationProperties.Name="{DynamicResource UiVarietyDescription}"/>
+           </StackPanel>
+           <StackPanel x:Name="DraftVariety" Visibility="Collapsed"/>
+          </StackPanel>
           <StackPanel x:Name="RootstockSection" Grid.Row="2" Margin="0,13,0,0"><TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiRootstock}"/><TextBox x:Name="RootInput" MaxLength="150" Tag="{DynamicResource UieGM9}" AutomationProperties.Name="{DynamicResource UiRootstock}"/></StackPanel>
           <StackPanel x:Name="YearSection" Grid.Row="2" Grid.Column="2" Margin="0,13,0,0">
            <TextBlock Style="{StaticResource Label}" Text="{DynamicResource UiPlantingDate}"/>
@@ -708,9 +805,9 @@
      <Border Style="{StaticResource Rule}"/>
      <TextBlock Text="{DynamicResource UiColorPalette}" FontSize="16" FontWeight="SemiBold" Margin="0,16,0,3" Foreground="{DynamicResource Text}"/>
      <StackPanel x:Name="PaletteChoices">
-      <RadioButton x:Name="DaylightBlaze" Content="{DynamicResource UiDaylightBlaze}" Style="{StaticResource PaletteCard}"/>
-      <RadioButton x:Name="MossyMidnight" Content="{DynamicResource UiMossyMidnight}" Style="{StaticResource PaletteCard}"/>
-      <RadioButton x:Name="CharcoalGrove" Content="{DynamicResource UiCharcoalGrove}" Style="{StaticResource PaletteCard}"/>
+      <RadioButton x:Name="DaylightBlaze" Content="Daylight Blaze" Style="{StaticResource PaletteCard}"/>
+      <RadioButton x:Name="MossyMidnight" Content="Mossy Midnight" Style="{StaticResource PaletteCard}"/>
+      <RadioButton x:Name="CharcoalGrove" Content="Charcoal Grove" Style="{StaticResource PaletteCard}"/>
      </StackPanel>
     </StackPanel>
    </Border>

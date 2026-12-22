@@ -8,7 +8,7 @@
 
 [Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Harvest Overview](#harvest-overview) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **My Orchard 0.5.0** · [What changed](CHANGELOG.md) · [Build 0.5.0 from source](#build-and-run-from-source)
+> **Latest release: [My Orchard 0.6.0](https://github.com/Fey142/My-Orchard/releases/tag/0.6.0)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
 > [Latest published Windows ZIP and SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/latest) · Check the release number before downloading.
 >
@@ -30,7 +30,7 @@ The project has a particular interest in Slovenian and Central European fruit gr
 - Plan the harvest with a [ripening calendar](#harvest-overview) for individual plants, each species or the whole orchard.
 - Search plants by text, status and species. **All fruit species** offers one choice per species in your orchard, including planned plants. **Add plant** and **Edit plant** still offer the full catalog.
 - Sort by species and variety, planting year or ripening time. The app remembers the last sort order.
-- Choose **Daylight Blaze**, **Mossy Midnight** or **Charcoal Grove** under **Settings → Color Palette**.
+- Choose **Daylight Blaze**, **Mossy Midnight** or **Charcoal Grove** under **Settings → Color Palette**. These names stay in English in all three languages.
 - Browse and search the seven local reference books in the built-in PDF viewer.
 - Find cultivars and rootstocks by fruit species, including names with or without diacritics.
 - Read source-linked cultivar descriptions and view identified fruit photographs where available.
@@ -58,7 +58,17 @@ Choose **Apple** and type `Belicnik` to find **Beličnik**. Searching for **Ciga
 
 The species picker groups the name in your chosen language, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 52 mulberry cultivars. **Saskatoon** groups 46 cultivars with [offline summaries](Catalog/saskatoon-details.tsv). **Open source** opens the cited website in your browser.
 
-Both **Variety** and **Rootstock** accept custom entries. Rootstock suggestions are filtered by fruit species and do not establish graft compatibility with a cultivar.
+Save a plant with a custom species, variety or rootstock to remember the name under **User added**. Varieties and rootstocks appear only for the corresponding species. Remove a suggestion with the trash icon or **Shift+Delete**. This leaves saved records intact.
+
+### Rootstock catalog
+
+The **Rootstock** field appears for **50 of the 74** catalog choices. The catalog contains **359 documented species and rootstock combinations**, including propagation options. A rootstock used for two species counts once for each. Multiple sources for the same combination count only once.
+
+- Search in English, Slovenian or German. For example, **Pear seedling**, **Sejanec hruške** and **Birnensämling** find the same pear rootstock. Switching languages keeps the stored value and any notes you entered.
+- Select **Own roots** for an ungrafted plant. **(ungrafted)** appears below the name in smaller text. The field starts blank and **Unknown** is available when you do not know the rootstock.
+- Suggestions depend on the fruit species. The [source register](Catalog/sources.tsv) includes nursery listings, extension guides and research trials. A trial entry does not establish commercial availability or compatibility with every cultivar.
+
+The latest catalog review added 165 combinations across 20 previously covered species, including Geneva apple rootstocks, OHxF pear rootstocks and named chestnut selections. See the [catalog guide](Catalog/Instructions.txt) for editing and translation instructions.
 
 ### Sources and identification
 
@@ -66,13 +76,13 @@ Both **Variety** and **Rootstock** accept custom entries. Rootstock suggestions 
 - Martin Humek’s *Praktični sadjar* (1923) is a separate [historical reference](Catalog/Humek1923.tsv). Historical descriptions reflect their period.
 - **Pawpaw (Asimina triloba)** includes 29 cultivars selected from Slovenian and Central European nurseries and university references. The list is unranked. Search for Prima 1216, Sunflower or NC-1 to get started.
 - [Additional sources](Catalog/sources.tsv) extend the catalog beyond the Slovenian selections. [Variety details](Catalog/descriptions.tsv) retain source references so readers can compare editions.
-- The [cultivar photo register](Catalog/variety-photos.tsv) records the identity, author, source, and license for each linked photograph. If a cultivar has no photograph, the header shows a [CC0 species photograph](Catalog/species-photos.tsv) when available, or the orchard illustration. Hover over the image to see its source.
+- The [cultivar photo register](Catalog/variety-photos.tsv) records the identity, author, source, and license for each linked photograph. Each catalog species has its own [AI-generated header illustration](Catalog/species-photos.tsv) created with ChatGPT in December 2026. A verified cultivar photo appears separately below the variety details when available. Hover over either image to see its source. Personal photos stay in **Photos**.
 
 ## Orchard planning and visualization
 
 Start with **Planned** trees and a written location such as “North fence”. You can use the tree list and location descriptions without setting up a map.
 
-Open **Orchard Map** and search for a place or coordinates. Imagery loads automatically. Zoom around the pointer with the wheel, drag to pan, or select **Fit to view**. Select a fruit marker to open its tree. Click an empty location and choose **Add tree here** to open a new record with coordinates. Only **Save tree** writes the record.
+Open **Orchard Map** and search for a place or coordinates. Imagery loads automatically. Zoom around the pointer with the wheel, drag to pan, or select **Fit to view**. Select a fruit marker to open its tree. Click an empty location and choose **Add tree here** to open a new record with coordinates. Only **Save plant** writes the record.
 
 To position a tree, use the pin beside **Location**, click the trunk position, and choose **Confirm location**. The coordinates remain in the draft until you save the tree. **Cancel** returns to the form without changing the prior position. Coordinates and written descriptions are stored separately.
 
@@ -98,7 +108,9 @@ The timeline divides each month into weekly intervals. Green marks recorded peri
 
 Only the fruit species is required. Add a variety, planting date, location, status, notes and photos as needed. **Planting Date** can be blank or as precise as you know, for example **2026**, **Nov 2026** or **15 Nov 2026**.
 
-**Rootstock** appears only for applicable species. Choose **Unknown** if you are unsure. For an unnamed seedling, select **Chance seedling** under **Variety**. The app fills in the rootstock where applicable. A later variety change preserves any rootstock you entered manually.
+The card header shows the recorded planting date, ripening period, location and rootstock. Click the pencil beside the species name to edit the plant. In the form, the pencil beside **Variety details** opens a personal description for this plant. You can start with the reference text and clear your changes to show the catalog description again.
+
+For an unnamed seedling, select **Chance seedling** under **Variety**. The app fills in the rootstock where applicable. A later variety change preserves any rootstock you entered manually.
 
 **Variety details** updates when you change the cultivar. Where a source provides them, summaries can include ripening time, fruit characteristics, uses, and growing notes. Your own **Notes** and **Photos** remain separate from the shared catalog.
 
@@ -122,7 +134,7 @@ The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog ph
 
 The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on 64-bit Windows 11. The executable is unsigned. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Orchard using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.4.0 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
+**Upgrading from 0.5.0 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
 
 ### Reference books
 
@@ -195,12 +207,12 @@ A compatible orthophoto opens automatically before you load online imagery. Sear
 
 ## Getting started
 
-English is the default. In 0.5.0, open the gear icon and choose **Settings → Language**. You can change back at any time under **Nastavitve → Jezik** or **Einstellungen → Sprache**. My Orchard saves your choice in `Data/language.txt`. Cultivar names, notes and the original reference books stay in their original language.
+English is the default. Open the gear icon and choose **Settings → Language**. You can change back at any time under **Nastavitve → Jezik** or **Einstellungen → Sprache**. My Orchard saves your choice in `Data/language.txt`. Cultivar names, notes and the original reference books stay in their original language.
 
 1. Click **Add plant** and choose **Apple** under **Fruit species**.
 2. Search for **Beličnik** in **Variety** and review **Variety details**.
 3. Choose a rootstock or **Unknown**. Set the status to **Planned** or **Planted**.
-4. Add a location, planting date, photos, or notes as needed. Click **Save tree**.
+4. Add a location, planting date, photos, or notes as needed. Click **Save plant**.
 5. Find the tree in the list. Use **Edit plant** and **Save changes** to update it.
 6. Open **Harvest Overview** and choose **Edit** beside a plant under **No ripening date**. Add a period and save to see it on the timeline.
 7. Choose **Backups → Export backup** and keep the ZIP on a separate device.
@@ -235,7 +247,7 @@ Use a private, writable directory outside any automatically shared folder.
 | `src/OrchardLocation.local.cs` | Private build-time map center |
 | `references/*.pdf` | Seven compressed offline reference books |
 
-**Restore backup** replaces the current orchard and first saves a safety copy in `Data`. The ZIP covers tree records and personal photos. Keep separate copies of the books, map, and local configuration.
+**Restore backup** replaces the current orchard and first saves a safety copy in `Data`. The ZIP includes plant records, personal variety descriptions, user-added suggestions and personal photos. Keep separate copies of the books, map, and local configuration.
 
 Git ignores private paths and build outputs. A locally built executable can contain the orchard center. Keep it, backup archives, and personal screenshots out of public issues and pull requests.
 

@@ -12,15 +12,16 @@ using System.Windows.Media;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("My Orchard")]
-[assembly: AssemblyVersion("0.5.0.0")]
-[assembly: AssemblyInformationalVersion("0.5.0")]
+[assembly: AssemblyVersion("0.6.0.0")]
+[assembly: AssemblyInformationalVersion("0.6.0")]
 
 namespace Orchard
 {
     public sealed class Row
     {
         public Tree Data {get;set;}
-        public string Species { get { return Lang.Fruit(Data.Species); } }
+        public string Species {get;set;}
+        public string ScientificSuffix {get;set;}
         public string Subtitle {
             get { return String.Join(" · ", new[]{Lang.Variety(Data.Variety), Data.Location}.Where(s=>!String.IsNullOrWhiteSpace(s))); }
         }
@@ -68,14 +69,29 @@ namespace Orchard
             UI<Image>("Logo").Source=Art.Logo;
             SetupCatalog();
             SetupPdf();
-            var facts=UI<System.Windows.Controls.Primitives.UniformGrid>("Facts");
-            facts.SizeChanged+=(s,e)=>facts.Columns=e.NewSize.Width<580?2:4;
+            UI<Grid>("Facts").SizeChanged+=(s,e)=>{ if(e.WidthChanged) ArrangeFacts(); };
             SetupPlantingDate();
             SetupHarvest();
             UI<Border>("Banner").SizeChanged+=(s,e)=>PaintHeader();
             Input("RootInput").TextChanged+=(s,e)=>automaticSeedlingRootstock=false;
-            Input("VarietyInput").TextChanged+=(s,e)=>{ UpdateSeedlingRootstock(); UpdateDraftDetails(); };
-            Input("SpeciesInput").TextChanged+=(s,e)=>{ UpdateRootstock(); UpdateDraftDetails(); };
+            Click("ToggleDescription",()=>{
+                bool open=UI<StackPanel>("DescriptionEditor").Visibility!=Visibility.Visible;
+                if(open) {
+                    Show("DescriptionEditor",true);
+                    RefreshDescriptionSource();
+                    Input("DescriptionInput").Focus();
+                    return;
+                }
+                string manual=ManualDescription();
+                referenceDraft=null;
+                Input("DescriptionInput").Text=manual;
+                Show("DescriptionEditor",false);
+                System.Windows.Input.Keyboard.ClearFocus();
+                UpdateDraftDetails();
+            });
+            Input("DescriptionInput").TextChanged+=(s,e)=>UpdateDraftDetails();
+            Input("VarietyInput").TextChanged+=(s,e)=>{ UpdateSeedlingRootstock(); RefreshDescriptionSource(); };
+            Input("SpeciesInput").TextChanged+=(s,e)=>{ UpdateRootstock(); RefreshDescriptionSource(); };
             SetupMap();
             list=UI<ListBox>("List");
             var sort=UI<ComboBox>("PlantSort");
@@ -181,9 +197,7 @@ namespace Orchard
             tabs.Margin=new Thickness(0,0,0,narrow?10:0);
             UI<Border>("Header").Padding=new Thickness(w<900?10:30,0,w<900?10:30,0);
             double available=w-Math.Min(382,(w-72)*.31)-72;
-            UI<Border>("Banner").Height=Math.Max(158,Math.Min(315,available*.293));
-            Text("Title").MaxWidth=available*.57;
-            Text("Kind").MaxWidth=available*.57;
+            UI<Border>("Banner").MinHeight=Math.Max(154,Math.Min(216,available*.165));
             Text("Title").FontSize=w<980?29:36;
         }
         // Both year orders put missing years last. Month and day never break ties.
@@ -229,7 +243,7 @@ namespace Orchard
             string search=Input("Search").Text.Trim();
             string fruit=Input("SpeciesFilter").Text.Trim();
             var rows=db.Trees.Where(t=>(filter=="All"||t.Status==filter) && catalog.Filter(t.Species,fruit) && catalog.Matches(t,search))
-                .Select(t=>new Row{ Data=t,Icon=catalog.Icon(t.Species) });
+                .Select(catalog.PlantRow);
             OrderPlantList(rows,id,(string)UI<ComboBox>("PlantSort").SelectedValue);
             Text("Count").Text=list.Items.Count.ToString();
             Text("ListEmpty").Text=db.Trees.Count==0 ? Lang.T("Your trees will appear here.") : Lang.T("No matching trees.");
@@ -258,34 +272,49 @@ namespace Orchard
             UI<System.Windows.Shapes.Ellipse>("Dot").Fill=row.Dot;
             Text("Title").Text=Lang.Fruit(current.Species); Text("Title").ToolTip=Text("Title").Text;
             Text("Kind").Text=Lang.Variety(current.Variety); Text("Kind").ToolTip=Text("Kind").Text;
-            ShowDetails("SavedVariety",current.Species,current.Variety);
+            ShowDetails("SavedVariety",current.Species,current.Variety,current.VarietyDescription);
             Show("Kind",!String.IsNullOrWhiteSpace(current.Variety));
-            var facts=UI<Panel>("Facts");
-            facts.Children.Clear();
-            Fact(facts,null,Lang.T("Rootstock"),Lang.Special(current.Rootstock));
-            Fact(facts,"\uE787",Lang.T("Planting Date"),current.Date.ToString(),false);
-            Fact(facts,"\uE787",Lang.T("Ripening period"),current.Ripening.ToString());
-            Fact(facts,"\uE81D",Lang.T("Location"),current.Location);
+            Text("PlantingValue").Text=current.Date.ToString();
+            Text("RipeningValue").Text=current.Ripening.ToString();
+            Text("LocationValue").Text=current.Location;
+            Text("RootstockValue").Text=catalog.ShowsRootstock(current.Species) && !String.IsNullOrWhiteSpace(current.Rootstock)
+                ?catalog.RootstockLabel(current.Species,current.Rootstock):"";
+            ArrangeFacts();
             Text("Notes").Text=current.Notes==""?Lang.T("No notes yet."):current.Notes;
             Text("Notes").Foreground=theme[current.Notes==""?"NoteHint":"NoteBody"];
             Gallery(false);
         }
 
-        void Fact(Panel facts,string icon,string label,string value,bool showDash=true)
+        void ArrangeFacts()
         {
-            var box=new StackPanel{Margin=new Thickness(0,7,10,7)};
-            var line=new StackPanel{Orientation=Orientation.Horizontal};
-            if(icon==null) {
-                line.Children.Add(new System.Windows.Shapes.Path{
-                    Data=Geometry.Parse("M8 16 V9 C8 3 12 2 16 2 C16 7 14 9 8 9 M8 12 C3 12 1 10 1 5 C6 5 8 8 8 12"),
-                    Stroke=theme["InfoIcon"],StrokeThickness=1.5,Margin=new Thickness(0,0,9,0)
+            var grid=UI<Grid>("Facts");
+            foreach(string name in new[]{"Planting","Ripening","Location","Rootstock"})
+                Show(name+"Fact",!String.IsNullOrWhiteSpace(Text(name+"Value").Text));
+            var items=grid.Children.OfType<Border>().Where(b=>b.Visibility==Visibility.Visible).ToArray();
+            Show("Facts",items.Length>0);
+            if(items.Length==0) return;
+
+            // Use pairs on narrow cards and let a lone final item span the row.
+            int columns=items.Length>2 && grid.ActualWidth<items.Length*130?2:items.Length;
+            grid.ColumnDefinitions.Clear();
+            for(int i=0;i<columns;i++)
+                grid.ColumnDefinitions.Add(new ColumnDefinition{
+                    Width=new GridLength(columns>=3 && i==1?1.28:1,GridUnitType.Star),
+                    MaxWidth=i==columns-1?Double.PositiveInfinity:(i==0?146:180)
                 });
-            } else line.Children.Add(new TextBlock{Text=icon,Style=(Style)win.Resources["Glyph"],Foreground=theme["InfoIcon"]});
-            line.Children.Add(new TextBlock{Text=label,Foreground=theme["Muted"],FontSize=13});
-            box.Children.Add(line);
-            box.Children.Add(new TextBlock{Text=showDash?Value(value):value,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,7,0,0),FontWeight=FontWeights.SemiBold,FontSize=16});
-            facts.Children.Add(box);
+            for(int i=0;i<items.Length;i++) {
+                var cell=items[i];
+                int column=i%columns;
+                Grid.SetColumn(cell,column);
+                Grid.SetRow(cell,i/columns);
+                bool singleLastRow=i>=columns && column==0 && i==items.Length-1;
+                Grid.SetColumnSpan(cell,singleLastRow?columns:1);
+                cell.Margin=new Thickness(0,i>=columns?9:0,column<columns-1 && !singleLastRow?9:0,0);
+                cell.BorderThickness=new Thickness(column==0?0:1,0,0,0);
+                cell.Padding=new Thickness(column==0?0:12,0,0,0);
+            }
         }
+
         sealed class RemovedPhoto
         {
             public string PlantId, File;
@@ -524,18 +553,22 @@ namespace Orchard
             UpdatePin();
             Show("Delete",source!=null);
             Text("EditTitle").Text=source==null?Lang.T("Add plant"):Lang.T("Edit plant");
-            Btn("Save").Content=source==null?Lang.T("Save tree"):Lang.T("Save changes");
+            Btn("Save").Content=source==null?Lang.T("Save plant"):Lang.T("Save changes");
             loadingPlant=true;
             try {
                 Input("SpeciesInput").Text=Lang.Fruit(original.Species);
                 Input("VarietyInput").Text=Lang.Variety(original.Variety);
                 UpdateRootstock();
-                Input("RootInput").Text=catalog.ShowsRootstock(original.Species)?Lang.Special(original.Rootstock):"";
+                Input("RootInput").Text=catalog.ShowsRootstock(original.Species)?catalog.RootstockLabel(original.Species,original.Rootstock):"";
                 automaticSeedlingRootstock=original.AutomaticSeedlingRootstock && Input("RootInput").Text==Lang.T(SuggestBox.ChanceSeedling);
             } finally { loadingPlant=false; }
             SetDraftDate(original.Date);
             SetRipening(original.Ripening);
             Input("PlaceInput").Text=original.Location;
+            Show("DescriptionEditor",false);
+            referenceDraft=null;
+            Input("DescriptionInput").Text=original.VarietyDescription;
+            UpdateDraftDetails();
             Input("NotesInput").Text=original.Notes;
             SetStatus(original.Status);
             paths=original.Photos.Select(db.Photo).ToList();
@@ -549,11 +582,11 @@ namespace Orchard
         {
             string fruit=catalog.StoredFruit(Input("SpeciesInput").Text.Trim());
             string variety=Lang.Stored(Input("VarietyInput").Text.Trim(),SuggestBox.ChanceSeedling);
-            string root=Lang.Stored(Lang.Stored(Input("RootInput").Text.Trim(),SuggestBox.ChanceSeedling),"Unknown");
+            string root=catalog.StoredRootstock(fruit,Input("RootInput").Text.Trim());
             // Keep the exact original spelling when the displayed value was not edited.
             if(Input("SpeciesInput").Text==Lang.Fruit(original.Species)) fruit=original.Species;
             if(Input("VarietyInput").Text==Lang.Variety(original.Variety)) variety=original.Variety;
-            if(Input("RootInput").Text==Lang.Special(original.Rootstock)) root=original.Rootstock;
+            if(Input("RootInput").Text==catalog.RootstockLabel(original.Species,original.Rootstock)) root=original.Rootstock;
             bool showRootstock=catalog.ShowsRootstock(fruit);
             // Editing a period must not reproject an unchanged geographic location.
             bool useGrid=draftPoint.HasValue && draftPoint.Value.Grid.HasValue &&
@@ -566,6 +599,7 @@ namespace Orchard
                 N=useGrid?(double?)draftPoint.Value.Grid.Value.Y:null,
                 Latitude=draftPoint.HasValue && !useGrid?(double?)draftPoint.Value.Geo.Y:null,
                 Longitude=draftPoint.HasValue && !useGrid?(double?)draftPoint.Value.Geo.X:null,
+                VarietyDescription=ManualDescription(),
                 Notes=Input("NotesInput").Text.Trim(),Status=draftStatus };
         }
         bool MayDiscard()
@@ -575,7 +609,8 @@ namespace Orchard
                 (!catalog.ShowsRootstock(t.Species) || (t.Rootstock==original.Rootstock &&
                     t.AutomaticSeedlingRootstock==original.AutomaticSeedlingRootstock)) &&
                 t.Location==original.Location && t.E==original.E && t.N==original.N &&
-                t.Latitude==original.Latitude && t.Longitude==original.Longitude && t.Status==original.Status && t.Notes==original.Notes && paths.SequenceEqual(original.Photos.Select(db.Photo))) return true;
+                t.Latitude==original.Latitude && t.Longitude==original.Longitude && t.Status==original.Status && t.Notes==original.Notes &&
+                t.VarietyDescription==original.VarietyDescription && paths.SequenceEqual(original.Photos.Select(db.Photo))) return true;
             return Ask(Lang.T("Discard unsaved changes?"));
         }
         void Cancel() { if(MayDiscard()) Mode(false); }

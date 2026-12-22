@@ -98,18 +98,50 @@ namespace Orchard
 
     sealed partial class App
     {
-        void UpdateDraftDetails()
+        string referenceDraft;
+
+        string ManualDescription()
         {
-            ShowDetails("DraftVariety",Input("SpeciesInput").Text,Input("VarietyInput").Text);
+            string value=Input("DescriptionInput").Text;
+            return value==referenceDraft || String.IsNullOrWhiteSpace(value) ? "" : value;
         }
 
-        void ShowDetails(string target,string species,string variety)
+        void RefreshDescriptionSource()
+        {
+            if(UI<StackPanel>("DescriptionEditor").Visibility==Visibility.Visible && ManualDescription()=="") {
+                var notes=catalog.Describe(Input("SpeciesInput").Text,Input("VarietyInput").Text).ToList();
+                referenceDraft=String.Join(Environment.NewLine+Environment.NewLine,
+                    notes.Where(n=>n.Edition==notes[0].Edition).Select(n=>n.Summary).Distinct().Select(s=>Lang.Summary(s)));
+                Input("DescriptionInput").Text=referenceDraft;
+            } else referenceDraft=null;
+            UpdateDraftDetails();
+        }
+
+        void UpdateDraftDetails()
+        {
+            string description=Input("DescriptionInput").Text;
+            if(UI<StackPanel>("DescriptionEditor").Visibility==Visibility.Visible && !String.IsNullOrWhiteSpace(description)) {
+                Show("DraftVariety",false);
+                return;
+            }
+            ShowDetails("DraftVariety",Input("SpeciesInput").Text,Input("VarietyInput").Text,description);
+        }
+
+        void ShowDetails(string target,string species,string variety,string description=null)
         {
             var panel=UI<StackPanel>(target);
             panel.Children.Clear();
+            if(!String.IsNullOrWhiteSpace(description)) {
+                Show(target,true);
+                panel.Children.Add(new TextBlock{Text=Lang.T("Variety description")+" · "+Lang.T("Added by user"),
+                    Style=(Style)win.Resources["Label"],TextWrapping=TextWrapping.Wrap});
+                panel.Children.Add(new TextBlock{Text=description,TextWrapping=TextWrapping.Wrap,
+                    LineHeight=20,Foreground=theme["Description"]});
+                return;
+            }
             Show(target,!String.IsNullOrWhiteSpace(variety));
             if(String.IsNullOrWhiteSpace(variety)) return;
-            panel.Children.Add(new TextBlock{Text=Lang.T("Variety details"),Style=(Style)win.Resources["Label"]});
+            if(target!="DraftVariety") panel.Children.Add(new TextBlock{Text=Lang.T("Variety details"),Style=(Style)win.Resources["Label"]});
             var notes=catalog.Describe(species,variety).ToList();
             if(notes.Count==0) {
                 panel.Children.Add(new TextBlock{Text=Lang.T("No description available in the references"),

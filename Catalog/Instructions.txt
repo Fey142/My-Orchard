@@ -1,4 +1,4 @@
-My Orchard 0.5.0 — Local catalog
+My Orchard 0.6.0 — Local catalog
 
 Editing the catalog
 Catalog tables are UTF-8 plain text files with tab-separated columns.
@@ -8,6 +8,11 @@ If the folder is missing, the app uses its built-in catalog. When updating
 or moving the app, keep your own Catalog folder to preserve your changes.
 
 Translations
+Use src/Rootstocks.tsv for descriptive rootstock labels. Match the first
+column to Display in entries.tsv or selection.tsv. Provide English,
+Slovenian and German labels together. Keep codes, cultivar names and
+botanical names unchanged. Own roots and Unknown use the UI tables.
+
 Keep the English species names and stable IDs in the catalog. The app
 loads translated names from the embedded src/Slovenian.tsv and
 src/German.tsv tables. Each row in src/Descriptions.sl.tsv or
@@ -122,9 +127,11 @@ sorted alphabetically. Editing the tables does not require recompilation.
 
 Primerjava.tsv provides a static comparison of Slovenian editions.
 Source IDs beginning with IMG_ identify individual names from the photo
-register in variety-photos.tsv. Species photographs are listed separately
-in species-photos.tsv and embedded at build time. They illustrate the
-species when no matching cultivar photo is available.
+register in variety-photos.tsv. The 74 AI-generated illustrations
+(ChatGPT, December 2026) are listed in species-photos.tsv. Each SpeciesId
+matches one species.tsv row and one species-photos/<SpeciesId>.jpg file.
+The build embeds these images for display in plant card headers. Cultivar
+photos appear separately below the variety details.
 
 Scope and limitations
 • The catalog includes names from cultivar lists and explicitly listed

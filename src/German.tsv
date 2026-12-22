@@ -51,10 +51,16 @@ UiAddPhotos	Add photos	Fotos hinzufügen
 UiPhotos	Photos	Fotos
 UiNotes	Notes	Notizen
 UiDelete	Delete	Löschen
-UiSaveTree	Save tree	Pflanze speichern
+UiSavePlant	Save plant	Pflanze speichern
 UiFruitSpecies	Fruit species *	Obstart *
 UiChooseOrTypeYourOwn	Choose or type your own	Auswählen oder selbst eingeben
 UiFruitSpeciesAlt	Fruit species	Obstart
+UiVarietyDescription	Variety description	Sortenbeschreibung
+-	Remove suggestion	Vorschlag entfernen
+-	Remove “{0}” from suggestions? Saved plants will not change.	„{0}“ aus den Vorschlägen entfernen? Gespeicherte Pflanzen bleiben unverändert.
+-	Could not remove the suggestion.	Der Vorschlag konnte nicht entfernt werden.
+-	User added	Vom Nutzer hinzugefügt
+-	Added by user	Vom Nutzer hinzugefügt
 UiVariety	Variety	Sorte
 UieGGala	e.g. Gala	z. B. Gala
 UiRootstock	Rootstock	Unterlage
@@ -132,9 +138,6 @@ UiSearchThisPDFAlt	Search this PDF	PDF durchsuchen
 UiClose	Close	Schließen
 UiPlantedStatus	Planted status	Gepflanzt
 UiPlannedStatus	Planned status	Geplant
-UiDaylightBlaze	Daylight Blaze	Tageslicht
-UiMossyMidnight	Mossy Midnight	Moosgrüne Nacht
-UiCharcoalGrove	Charcoal Grove	Graphitgrau
 UiOpenPDF2026	Open PDF 2026	PDF 2026 öffnen
 UiOpenPDF2022	Open PDF 2022	PDF 2022 öffnen
 UiOpenPDF2018	Open PDF 2018	PDF 2018 öffnen
@@ -239,12 +242,13 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	A photo is missing or too large.	Ein Foto fehlt oder ist zu groß.
 -	Could not save the color palette for the next launch.	Die Farbpalette konnte nicht für den nächsten Start gespeichert werden.
 -	Could not save language.	Die Sprache konnte nicht gespeichert werden.
--	Variety details	Sortendetails
+UiVarietyDetails	Variety details	Sortendetails
 -	No description available in the references	In den Quellen ist keine Beschreibung verfügbar.
 -	Open source	Quelle öffnen
 -	Could not open this source in your browser.	Die Quelle konnte nicht im Browser geöffnet werden.
 -	Earlier references	Ältere Quellen
--	Species photo ·\s	Foto der Obstart ·\s
+UiCultivarPhoto	Cultivar photo	Sortenfoto
+-	AI-generated illustration · ChatGPT · December 2026	KI-generierte Illustration · ChatGPT · Dezember 2026
 -	\s(published\s	\s(erschienen\s
 -	\s· p.\s	\s· S.\s
 -	Historical reference · p.\s	Historische Quelle · S.\s
@@ -258,6 +262,8 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Nuts	Schalenobst
 -	Other fruit	Sonstiges Obst
 -	My species	Eigene Obstarten
+-	Own roots	Wurzelecht
+-	(ungrafted)	(unveredelt)
 -	Unknown	Unbekannt
 -	Rootstock not known	Unterlage unbekannt
 -	Use when the rootstock is not known.	Wählen, wenn die Unterlage unbekannt ist.

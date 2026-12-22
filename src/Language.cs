@@ -58,6 +58,13 @@ namespace Orchard
             string translated;
             return Translated && Current.Summaries.TryGetValue(english,out translated)?translated:english;
         }
+        // Special choices are localized independently of the catalog tables.
+        internal static IEnumerable<string> Labels(string english)
+        {
+            yield return english;
+            yield return slovenian.Text[english];
+            yield return german.Text[english];
+        }
         public static string GermanFruit(string name)
         {
             string label;
@@ -81,6 +88,17 @@ namespace Orchard
             return Translated && value!=null && Current.Fruit.TryGetValue(value,out name)?name:value;
         }
         public static string Variety(string value) { return value==SuggestBox.ChanceSeedling?T(value):value; }
+        // Keep the existing catalog value on disk across all interface languages.
+        public const string OwnRoots="Lastne korenine";
+        public static string Rootstock(string value)
+        {
+            return value==OwnRoots?T("Own roots")+" "+T("(ungrafted)"):Special(value);
+        }
+        public static string StoredRootstock(string value)
+        {
+            if(value==Rootstock(OwnRoots)) return OwnRoots;
+            return Stored(Stored(value,SuggestBox.ChanceSeedling),"Unknown");
+        }
         public static string Special(string value)
         {
             return value==SuggestBox.ChanceSeedling || value=="Unknown"?T(value):value;
@@ -133,7 +151,7 @@ namespace Orchard
             if(editing) {
                 species=species==Lang.Fruit(original.Species)?original.Species:catalog.StoredFruit(species);
                 variety=variety==Lang.Variety(original.Variety)?original.Variety:Lang.Stored(variety,SuggestBox.ChanceSeedling);
-                root=root==Lang.Special(original.Rootstock)?original.Rootstock:Lang.Stored(Lang.Stored(root,SuggestBox.ChanceSeedling),"Unknown");
+                root=root==catalog.RootstockLabel(original.Species,original.Rootstock)?original.Rootstock:catalog.StoredRootstock(species,root);
             }
             Lang.Code=code;
             ShowLanguage();
@@ -152,12 +170,12 @@ namespace Orchard
             if(editing) {
                 bool adding=Btn("Delete").Visibility!=Visibility.Visible;
                 Text("EditTitle").Text=Lang.T(adding?"Add plant":"Edit plant");
-                Btn("Save").Content=Lang.T(adding?"Save tree":"Save changes");
+                Btn("Save").Content=Lang.T(adding?"Save plant":"Save changes");
                 loadingPlant=true;
                 try {
                     Input("SpeciesInput").Text=Lang.Fruit(species);
                     Input("VarietyInput").Text=Lang.Variety(variety);
-                    Input("RootInput").Text=Lang.Special(root);
+                    Input("RootInput").Text=catalog.RootstockLabel(species,root);
                     automaticSeedlingRootstock=automatic;
                 } finally { loadingPlant=false; }
                 SetDraftDate(draftDate);

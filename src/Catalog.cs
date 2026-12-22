@@ -13,13 +13,28 @@ namespace Orchard
     {
         public string Name { get; private set; }
         public string Category {get;set;}
+        internal UserOption Option {get;set;}
+        public bool CanRemove {get {return Option!=null;}}
+        public bool UserAdded {get {return CanRemove || Category=="My species";}}
+        public string RemoveLabel {get {return Lang.T("Remove suggestion")+" · "+Name;}}
         public string DisplayCategory { get { return Lang.T(Category); } }
+        // Only rootstock rows receive these labels. A variety can share the same name.
+        string[] rootstockLabels;
+        public void SetRootstockLabels(string[] labels)
+        {
+            rootstockLabels=labels;
+            foreach(string label in labels) AddSearchKey(label);
+        }
+        public bool IsOwnRoots {get;set;}
         public string DisplayName { get {
+            if(IsOwnRoots) return Lang.Rootstock(Lang.OwnRoots);
+            if(rootstockLabels!=null) return rootstockLabels[Lang.Code=="sl"?2:Lang.Code=="de"?3:1];
             if(Category=="All plants" || Category=="No named variety" || Priority<0) return Lang.T(Name);
             return ScientificName!=""?Lang.Fruit(Name):Name;
         } }
         public string DisplayPicker { get { return Lang.Translated?DisplayName:PickerName; } }
         public string DisplayAliases { get {
+            if(UserAdded) return Lang.T("User added");
             if(!Lang.Translated || DisplayPicker==PickerName) return OtherNames;
             return String.Join(" · ",new[]{PickerName}.Concat(OtherNames.Split(new[]{" · "},StringSplitOptions.RemoveEmptyEntries))
                 .Where(a=>!String.Equals(a,DisplayPicker,StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase));
@@ -39,7 +54,10 @@ namespace Orchard
         }
         public string HistoricalPage {get;set;}
         string AliasText { get { return String.Join(" · ",aliases); } }
+        public string ChoiceTitle { get { return IsOwnRoots?Lang.T("Own roots"):DisplayName; } }
         public string Subtitle { get {
+            if(UserAdded) return Lang.T("User added");
+            if(IsOwnRoots) return Lang.T("(ungrafted)");
             if(HistoricalPage!=null) return Lang.T("Historical reference · p. ")+HistoricalPage+
                 (Selection?" · "+Editions:"")+(aliases.Count==0?"":" · "+AliasText);
             if(Category!=null) return aliases.Count==0 ? DisplayCategory : (Lang.Translated?DisplayAliases:AliasText);
@@ -87,7 +105,7 @@ namespace Orchard
         {
             if(q=="") return 0;
             int best=99;
-            if(Lang.Translated && DisplayName!=Name) {
+            if((Lang.Translated || IsOwnRoots || rootstockLabels!=null) && DisplayName!=Name) {
                 string display=Catalog.Fold(DisplayName);
                 if(display==q) return 0;
                 if(display.Contains(q)) best=display.StartsWith(q)?2:4;
@@ -116,6 +134,14 @@ namespace Orchard
         readonly List<Suggestion> choices=new List<Suggestion>();
         readonly Dictionary<string,Suggestion> index=new Dictionary<string,Suggestion>();
         readonly Dictionary<string,Suggestion> historical=new Dictionary<string,Suggestion>(StringComparer.OrdinalIgnoreCase);
+        static Suggestion OwnRootOption(Suggestion item)
+        {
+            item.IsOwnRoots=true;
+            foreach(string alias in new[]{"Own roots","Own-rooted","Wurzelecht","ungrafted","unveredelt","necepljena"})
+                item.AddSearchKey(alias);
+            return item;
+        }
+        readonly Suggestion ownRoots=OwnRootOption(new Suggestion(Lang.OwnRoots));
         readonly Suggestion unknown=new Suggestion("Unknown"){Priority=-1};
         public bool UsingFallback {get;private set;}
         public static string Fold(string raw)
@@ -157,6 +183,21 @@ namespace Orchard
                 Load(true);
             }
             LoadDescriptions(folder);
+            // Include aliases and translated labels, even if an older backup predates an entry.
+            foreach(var group in groups) {
+                int split=group.Key.LastIndexOf('/');
+                string id=SpeciesKey(group.Key.Substring(0,split));
+                foreach(var option in group.Value)
+                    foreach(string key in option.Keys)
+                        builtInKeys.Add(id+group.Key.Substring(split)+"/"+key);
+            }
+            foreach(string label in Lang.Labels(SuggestBox.ChanceSeedling)) {
+                builtInKeys.Add("V/"+Fold(label));
+                builtInKeys.Add("R/"+Fold(label));
+            }
+            foreach(string label in Lang.Labels("Unknown").Concat(ownRoots.Keys)
+                .Concat(Lang.Labels("Own roots").Zip(Lang.Labels("(ungrafted)"),(name,note)=>name+" "+note)))
+                builtInKeys.Add("R/"+Fold(label));
         }
         void AddSpecies(string name,string aliases,string category="Other fruit",string icon="-",string searchOnly="",string botanicalNames="")
         {
@@ -187,6 +228,24 @@ namespace Orchard
             string canonical;
             return Lang.Translated && species.TryGetValue(Fold(value),out canonical) &&
                    Lang.Fruit(canonical)==value ? canonical : value;
+        }
+        public Row PlantRow(Tree tree)
+        {
+            string name;
+            var known=species.TryGetValue(Fold(tree.Species),out name)?choices.FirstOrDefault(x=>x.Name==name):null;
+            string scientific=known==null?"":known.ScientificName;
+            // Only abbreviate lists of taxa that share a genus in the Plants list.
+            if(scientific.Contains("·")) {
+                var taxa=scientific.Split('·').Select(x=>x.Trim()).ToArray();
+                string genus=taxa[0].Split(' ')[0];
+                if(genus.Length>1 && taxa.All(x=>x.StartsWith(genus+" ",StringComparison.Ordinal)))
+                    scientific=genus+" spp.";
+            }
+            return new Row {
+                Data=tree, Icon=Icon(tree.Species),
+                Species=known!=null && tree.Species==known.Name?known.DisplayPicker:Lang.Fruit(tree.Species),
+                ScientificSuffix=String.IsNullOrWhiteSpace(scientific)?"":"  "+scientific
+            };
         }
         public string SpeciesSortName(string fruit)
         {
@@ -352,8 +411,14 @@ namespace Orchard
                 foreach(string alias in r[3].Split('|')) item.Add(alias);
                 item.Cite(r[4],"SI "+r[5],Library.Title(Int32.Parse(r[5]))+" · printed p. "+r[6]+" · PDF p. "+r[7]+" · "+r[8]);
             }
+            var labelsByName=Rows("Rootstocks.tsv",4,true).ToDictionary(row=>row[0]);
             foreach(var pair in groups) {
                 bool variety=pair.Key.EndsWith("/V");
+                if(!variety) foreach(var item in pair.Value) {
+                    if(item.Name==Lang.OwnRoots) OwnRootOption(item);
+                    string[] labels;
+                    if(labelsByName.TryGetValue(item.Name,out labels)) item.SetRootstockLabels(labels);
+                }
                 pair.Value.Sort((a,b)=>{
                     int rank=variety?b.Selection.CompareTo(a.Selection):a.Priority.CompareTo(b.Priority);
                     if(rank!=0) return rank;
@@ -362,18 +427,85 @@ namespace Orchard
                 });
             }
         }
-        public List<Suggestion> Search(string fruit,string type,string input)
+        readonly HashSet<string> builtInKeys=new HashSet<string>();
+        bool InCatalog(string id,string kind,string name)
+        {
+            if(kind=="S") return Known(name);
+            string key=kind+"/"+Fold(name);
+            return builtInKeys.Contains(key) || builtInKeys.Contains(id+"/"+key);
+        }
+        static string CleanOption(string value)
+        {
+            return System.Text.RegularExpressions.Regex.Replace((value??"").Trim(),@"\s+"," ");
+        }
+        internal void Remember(List<UserOption> saved,Tree tree,Tree previous=null)
+        {
+            if(String.IsNullOrWhiteSpace(tree.Species)) return;
+            string id=SpeciesKey(tree.Species);
+            bool sameSpecies=previous!=null && SpeciesKey(previous.Species)==id;
+            Action<string,string> add=(kind,raw)=>{
+                string name=CleanOption(raw);
+                // Editing other fields must not recreate a removed suggestion.
+                if(sameSpecies && (kind=="S" || String.Equals(name,CleanOption(kind=="V"?previous.Variety:previous.Rootstock),
+                    StringComparison.OrdinalIgnoreCase))) return;
+                if(name=="" || saved.Any(o=>o.SpeciesId==id && o.Kind==kind &&
+                    (kind=="S" || String.Equals(o.Name,name,StringComparison.OrdinalIgnoreCase)))) return;
+                if(InCatalog(id,kind,name)) return;
+                saved.Add(new UserOption{SpeciesId=id,Kind=kind,Name=name});
+            };
+            if(!Known(tree.Species)) add("S",tree.Species);
+            add("V",tree.Variety);
+            if(ShowsRootstock(tree.Species)) add("R",tree.Rootstock);
+        }
+
+        public List<Suggestion> Search(string fruit,string type,string input,List<UserOption> saved=null)
         {
             string spec,query=Fold(input);
             List<Suggestion> rows;
-            if(type=="S") rows=choices.Concat(custom).ToList();
+            // The filter reflects existing plants. Editors only offer remembered names.
+            if(type=="S") rows=saved==null?choices.Concat(custom).ToList():choices;
             else if(!species.TryGetValue(Fold(fruit),out spec) || !groups.TryGetValue(spec+"/"+type,out rows)) rows=new List<Suggestion>();
             IEnumerable<Suggestion> options=rows;
-            if(type=="R") options=new[]{unknown}.Concat(options);
+            if(type=="R") {
+                // Reuse a sourced catalog entry where available, including its citations.
+                var own=rows.FirstOrDefault(x=>x.IsOwnRoots) ?? ownRoots;
+                options=new[]{unknown}.Concat(rows.Where(x=>!x.IsOwnRoots));
+                if(ShowsRootstock(fruit)) options=new[]{own}.Concat(options);
+            }
+            if(saved!=null && saved.Count>0) {
+                string id=SpeciesKey(fruit);
+                var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var extra=saved.Where(o=>o.Kind==type && (type=="S" || o.SpeciesId==id) &&
+                    !InCatalog(o.SpeciesId,type,o.Name) && seen.Add(type=="S"?SpeciesKey(o.Name):CleanOption(o.Name)))
+                    .Select(o=>new Suggestion(o.Name){Option=o,Category=type=="S"?"My species":null})
+                    .OrderBy(o=>o.Name,alphabet);
+                options=options.Concat(extra);
+            }
             if(query=="") return options.ToList();
             // Stable ordering retains selection priority and alphabetic order for all partial matches.
             return options.Select(x=>new {Item=x,Rank=x.Rank(query)}).Where(x=>x.Rank<99)
                 .OrderBy(x=>type=="V"?Math.Min(2,x.Rank):x.Rank).Select(x=>x.Item).ToList();
+        }
+        // Match exact labels within the selected species. Search aliases do not rewrite free text.
+        public string RootstockLabel(string fruit,string value)
+        {
+            List<Suggestion> rows;
+            string spec;
+            if(species.TryGetValue(Fold(fruit),out spec) && groups.TryGetValue(spec+"/R",out rows)) {
+                var item=rows.FirstOrDefault(x=>x.Name==value);
+                if(item!=null) return item.DisplayName;
+            }
+            return Lang.Rootstock(value);
+        }
+        public string StoredRootstock(string fruit,string value)
+        {
+            List<Suggestion> rows;
+            string spec;
+            if(species.TryGetValue(Fold(fruit),out spec) && groups.TryGetValue(spec+"/R",out rows)) {
+                var matches=rows.Where(x=>x.DisplayName==value).Take(2).ToList();
+                if(matches.Count==1) return matches[0].Name;
+            }
+            return Lang.StoredRootstock(value);
         }
         public bool Known(string name) { return species.ContainsKey(Fold(name)); }
         public bool Matches(Tree t,string text)
@@ -384,8 +516,8 @@ namespace Orchard
             if(Lang.Translated) {
                 tokens.Add(Fold(Lang.Status(t.Status)));
                 tokens.Add(Fold(Lang.Variety(t.Variety)));
-                tokens.Add(Fold(Lang.Special(t.Rootstock)));
             }
+            tokens.Add(Fold(RootstockLabel(t.Species,t.Rootstock)));
             if(species.TryGetValue(tokens[0],out spec)) {
                 tokens.AddRange(choices.First(x=>x.Name==spec).Keys);
                 Suggestion item;

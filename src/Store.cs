@@ -16,6 +16,7 @@ namespace Orchard
         public string Id = Guid.NewGuid().ToString("N");
         public double? E, N, Latitude, Longitude;
         public string Species="", Variety="", Rootstock="", Year="", Location="", Notes="", Status="Planted";
+        public string VarietyDescription="";
         public int? PlantingMonth, PlantingDay;
         public RipeningPeriod? Ripening;
         public bool AutomaticSeedlingRootstock;
@@ -40,8 +41,14 @@ namespace Orchard
         }
     }
 
+    public sealed class UserOption
+    {
+        public string SpeciesId, Kind, Name;
+    }
+
     public sealed class OrchardFile
     {
+        public List<UserOption> UserOptions;
         public int Version=1;
         public List<Tree> Trees=new List<Tree>();
     }
@@ -72,6 +79,10 @@ namespace Orchard
         readonly string root, manifest, photos;
         readonly FileStream session;
         public List<Tree> Trees { get; private set; }
+        // Publish a new list only after the combined manifest has been replaced.
+        internal List<UserOption> UserOptions {get; private set;}
+        readonly Lazy<Catalog> catalog=new Lazy<Catalog>(()=>new Catalog());
+        internal Catalog Catalog { get {return catalog.Value;} }
         public bool NeedsRecovery { get; private set; }
 
         public Store(string folder)
@@ -84,8 +95,9 @@ namespace Orchard
             catch(IOException) { throw new IOException(Lang.T("My Orchard may already be open. Close the other window and try again.")); }
             try {
                 Trees=new List<Tree>();
+                UserOptions=new List<UserOption>();
                 if(File.Exists(manifest)) using(var f=File.OpenRead(manifest)) {
-                    try { Trees=Read(f); }
+                    try { var data=Read(f); Trees=data.Trees; UserOptions=data.UserOptions; }
                     catch(System.Runtime.Serialization.SerializationException) { NeedsRecovery=true; }
                     catch(System.Xml.XmlException) { NeedsRecovery=true; }
                     catch(InvalidDataException) { NeedsRecovery=true; }
@@ -109,6 +121,7 @@ namespace Orchard
                        new System.Windows.Point(t.Longitude.Value,t.Latitude.Value)))) ||
                    String.IsNullOrWhiteSpace(t.Species) || t.Species.Length>100 ||
                    t.Variety==null || t.Variety.Length>150 || t.Rootstock==null || t.Rootstock.Length>150 ||
+                   (t.VarietyDescription!=null && t.VarietyDescription.Length>100000) ||
                    t.Location==null || t.Location.Length>300 || t.Notes==null || t.Notes.Length>100000 ||
                    (t.Ripening.HasValue && !t.Ripening.Value.IsValid) ||
                    !t.Date.IsValid || (t.Status!="Planted" && t.Status!="Planned") || t.Photos==null ||
@@ -117,16 +130,26 @@ namespace Orchard
             }
         }
         static bool Finite(double value) { return !Double.IsNaN(value) && !Double.IsInfinity(value); }
-        static List<Tree> Read(Stream s)
+        OrchardFile Read(Stream s)
         {
             var obj=(OrchardFile)new DataContractJsonSerializer(typeof(OrchardFile)).ReadObject(s);
             if(obj==null || obj.Version!=1) throw new InvalidDataException(Lang.T("Unsupported backup version."));
             Validate(obj.Trees);
-            return obj.Trees;
+            // Older orchards and backups do not have a per-plant description.
+            foreach(var tree in obj.Trees) if(tree.VarietyDescription==null) tree.VarietyDescription="";
+            if(obj.UserOptions==null) {
+                // Older backups only record the choices still attached to saved plants.
+                obj.UserOptions=new List<UserOption>();
+                foreach(var tree in obj.Trees) Catalog.Remember(obj.UserOptions,tree);
+            } else if(obj.UserOptions.Any(x=>x==null || String.IsNullOrWhiteSpace(x.SpeciesId) ||
+                x.SpeciesId.Length>512 || (x.Kind!="S" && x.Kind!="V" && x.Kind!="R") ||
+                String.IsNullOrWhiteSpace(x.Name) || x.Name.Length>(x.Kind=="S"?100:150)))
+                throw new InvalidDataException(Lang.T("The orchard contains an invalid tree or photo reference."));
+            return obj;
         }
-        static void Write(Stream s,List<Tree> trees)
+        static void Write(Stream s,List<Tree> trees,List<UserOption> options)
         {
-            new DataContractJsonSerializer(typeof(OrchardFile)).WriteObject(s,new OrchardFile{ Trees=trees });
+            new DataContractJsonSerializer(typeof(OrchardFile)).WriteObject(s,new OrchardFile{ Trees=trees,UserOptions=options });
         }
         static void Replace(string temp,string dest)
         {
@@ -247,7 +270,8 @@ namespace Orchard
             retainedPhotos.Clear();
         }
 
-        public void Save(List<Tree> next)
+        public void Save(List<Tree> next) { Save(next,UserOptions); }
+        void Save(List<Tree> next,List<UserOption> options)
         {
             if(NeedsRecovery) throw new InvalidDataException(Lang.T("Restore a valid backup before saving changes."));
             Validate(next);
@@ -255,12 +279,13 @@ namespace Orchard
             string tmp=Path.Combine(root,Guid.NewGuid().ToString("N")+".tmp");
             try {
                 using(var f=File.Create(tmp)) {
-                    Write(f,next);
+                    Write(f,next,options);
                     if(f.Length>Limit) throw new InvalidDataException(Lang.T("Tree data exceeds 64 MB."));
                     f.Flush(true);
                 }
                 Replace(tmp,manifest);
                 Trees=next;
+                UserOptions=options;
             } finally { Cleanup(tmp); }
             foreach(string name in unused.Except(retainedPhotos)) Cleanup(Photo(name));
         }
@@ -339,9 +364,20 @@ namespace Orchard
                     if(!tree.Photos.Contains(name)) tree.Photos.Add(name);
                 }
                 if(i<0) next.Add(tree); else next[i]=tree;
-                Save(next);
+                var options=new List<UserOption>(UserOptions);
+                Catalog.Remember(options,tree,i<0?null:Trees[i]);
+                Save(next,options);
             } catch { foreach(string name in added) Cleanup(Photo(name)); throw; }
         }
+        internal bool RemoveSuggestion(Suggestion choice)
+        {
+            if(choice==null || !choice.CanRemove) return false;
+            var options=new List<UserOption>(UserOptions);
+            if(!options.Remove(choice.Option)) return false;
+            Save(Trees,options);
+            return true;
+        }
+
         public void Export(string file)
         {
             if(!file.EndsWith(".zip",StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException(Lang.T("Use a .zip file name."));
@@ -349,7 +385,7 @@ namespace Orchard
             try {
                 using(var stream=File.Create(temp))
                 using(var zip=new ZipArchive(stream,ZipArchiveMode.Create)) {
-                    using(var s=zip.CreateEntry("orchard.json").Open()) Write(s,Trees);
+                    using(var s=zip.CreateEntry("orchard.json").Open()) Write(s,Trees,UserOptions);
                     foreach(var name in Names(Trees)) {
                         string path=Photo(name);
                         if(!File.Exists(path) || !name.StartsWith(Hash(path),StringComparison.Ordinal)) {
@@ -369,13 +405,13 @@ namespace Orchard
             var imported=new List<string>();
             var existing=new HashSet<string>(Names(Trees));
             try {
-                List<Tree> next;
+                OrchardFile next;
                 using(var stream=File.OpenRead(file))
                 using(var zip=new ZipArchive(stream,ZipArchiveMode.Read)) {
                     var item=zip.GetEntry("orchard.json");
                     if(item==null || item.Length>Limit) throw new InvalidDataException(Lang.T("This is not a valid My Orchard backup."));
                     using(var s=item.Open()) next=Read(s);
-                    foreach(string name in Names(next)) {
+                    foreach(string name in Names(next.Trees)) {
                         var photo=zip.GetEntry("Photos/"+name);
                         if(photo==null || photo.Length>Limit) throw new InvalidDataException(Lang.T("A photo is missing or too large."));
                         using(var s=photo.Open()) Import(s,Path.GetExtension(name),name);
@@ -387,15 +423,15 @@ namespace Orchard
                     previous=Path.Combine(root,"Unreadable orchard "+DateTime.Now.ToString("yyyy-MM-dd HHmmss-fffffff")+".json");
                     File.Copy(manifest,previous);
                     NeedsRecovery=false;
-                    try { Save(next); }
+                    try { Save(next.Trees,next.UserOptions); }
                     catch { NeedsRecovery=true; throw; }
                     return previous;
                 }
-                if(Trees.Count>0) {
+                if(Trees.Count>0 || UserOptions.Count>0) {
                     previous=Path.Combine(root,"Before restore "+DateTime.Now.ToString("yyyy-MM-dd HHmmss-fffffff")+".zip");
                     Export(previous);
                 }
-                Save(next);
+                Save(next.Trees,next.UserOptions);
                 return previous;
             } catch { foreach(var name in imported) Cleanup(Photo(name)); throw; }
         }

@@ -51,10 +51,16 @@ UiAddPhotos	Add photos	Dodaj fotografije
 UiPhotos	Photos	Fotografije
 UiNotes	Notes	Zapiski
 UiDelete	Delete	Izbriši
-UiSaveTree	Save tree	Shrani rastlino
+UiSavePlant	Save plant	Shrani rastlino
 UiFruitSpecies	Fruit species *	Sadna vrsta *
 UiChooseOrTypeYourOwn	Choose or type your own	Izberite ali vpišite svojo
 UiFruitSpeciesAlt	Fruit species	Sadna vrsta
+UiVarietyDescription	Variety description	Opis sorte
+-	Remove suggestion	Odstrani predlog
+-	Remove “{0}” from suggestions? Saved plants will not change.	Odstranim »{0}« iz predlogov? Shranjene rastline bodo ostale nespremenjene.
+-	Could not remove the suggestion.	Predloga ni bilo mogoče odstraniti.
+-	User added	Dodal uporabnik
+-	Added by user	Dodal uporabnik
 UiVariety	Variety	Sorta
 UieGGala	e.g. Gala	npr. Gala
 UiRootstock	Rootstock	Podlaga
@@ -132,9 +138,6 @@ UiSearchThisPDFAlt	Search this PDF	Išči v PDF-ju
 UiClose	Close	Zapri
 UiPlantedStatus	Planted status	Posajena
 UiPlannedStatus	Planned status	Načrtovana
-UiDaylightBlaze	Daylight Blaze	Svetel dan
-UiMossyMidnight	Mossy Midnight	Polnočni mah
-UiCharcoalGrove	Charcoal Grove	Grafitni gaj
 UiOpenPDF2026	Open PDF 2026	Odpri PDF 2026
 UiOpenPDF2022	Open PDF 2022	Odpri PDF 2022
 UiOpenPDF2018	Open PDF 2018	Odpri PDF 2018
@@ -239,12 +242,13 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	A photo is missing or too large.	Fotografija manjka ali je prevelika.
 -	Could not save the color palette for the next launch.	Izbire barvne palete ni bilo mogoče shraniti.
 -	Could not save language.	Izbire jezika ni bilo mogoče shraniti.
--	Variety details	Podatki o sorti
+UiVarietyDetails	Variety details	Podatki o sorti
 -	No description available in the references	V virih ni opisa sorte
 -	Open source	Odpri vir
 -	Could not open this source in your browser.	Vira ni bilo mogoče odpreti v brskalniku.
 -	Earlier references	Starejši viri
--	Species photo ·\s	Fotografija vrste ·\s
+UiCultivarPhoto	Cultivar photo	Fotografija sorte
+-	AI-generated illustration · ChatGPT · December 2026	Ponazoritev, ustvarjena z umetno inteligenco · ChatGPT · december 2026
 -	\s(published\s	\s(izšlo\s
 -	\s· p.\s	\s· str.\s
 -	Historical reference · p.\s	Zgodovinski vir · str.\s
@@ -258,6 +262,8 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Nuts	Lupinarji
 -	Other fruit	Druge sadne vrste
 -	My species	Moje vrste
+-	Own roots	Lastne korenine
+-	(ungrafted)	(necepljena)
 -	Unknown	Neznana
 -	Rootstock not known	Podlaga ni znana
 -	Use when the rootstock is not known.	Izberite, če ne poznate podlage.

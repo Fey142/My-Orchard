@@ -16,7 +16,7 @@ try {
         '/resource:..\Catalog\Humek1923.tsv,Humek1923.tsv',
         '/resource:..\Catalog\sources.tsv,sources.tsv','App.cs','Language.cs','/resource:Slovenian.tsv,Slovenian.tsv',
         '/resource:Descriptions.sl.tsv,Descriptions.sl.tsv',
-        '/resource:German.tsv,German.tsv','/resource:Descriptions.de.tsv,Descriptions.de.tsv','Theme.cs','PlantingDate.cs','Harvest.cs','Store.cs','Art.cs','Catalog.cs','SuggestBox.cs')
+        '/resource:Rootstocks.tsv,Rootstocks.tsv','/resource:German.tsv,German.tsv','/resource:Descriptions.de.tsv,Descriptions.de.tsv','Theme.cs','PlantingDate.cs','Harvest.cs','Store.cs','Art.cs','Catalog.cs','SuggestBox.cs')
     $sources += '/resource:..\Catalog\selection.tsv,selection.tsv'
     $sources += 'Map.cs','MapProjection.cs','OnlineMap.cs','MapTiles.cs','AutoMaps.cs','PlaceSearch.cs','/resource:..\Catalog\places.tsv.gz,places.tsv.gz','/resource:MapRegions.tsv,MapRegions.tsv'
     $flags += '/r:System.Net.Http.dll'
@@ -29,11 +29,20 @@ try {
     $sources += 'VarietyDetails.cs','/resource:..\Catalog\descriptions.tsv,descriptions.tsv','/resource:..\Catalog\saskatoon-details.tsv,saskatoon-details.tsv'
     $sources += 'VarietyPhoto.cs','/resource:..\Catalog\variety-photos.tsv,variety-photos.tsv'
     $sources += '/resource:..\Catalog\species-photos.tsv,species-photos.tsv'
-    foreach ($photo in (Import-Csv '..\Catalog\species-photos.tsv' -Delimiter "`t" -Encoding UTF8)) {
-        if ($photo.License -ne 'CC0 1.0' -or $photo.File -notmatch '^[a-z0-9-]+\.(jpg|png)$') {
-            throw "Expected a CC0 species photograph for $($photo.Species)."
+    $species = Import-Csv '..\Catalog\species.tsv' -Delimiter "`t" -Encoding UTF8
+    $images = Import-Csv '..\Catalog\species-photos.tsv' -Delimiter "`t" -Encoding UTF8
+    if ($images.Count -ne $species.Count -or ($species.SpeciesId | Sort-Object -Unique).Count -ne $species.Count) {
+        throw 'Expected one image per unique catalog species ID.'
+    }
+    foreach ($plant in $species) {
+        $id = $plant.SpeciesId
+        $matchesById = @($images | Where-Object { $_.SpeciesId -ceq $id })
+        $photo = $matchesById[0]
+        if ($id -cnotmatch '^[a-z0-9-]+$' -or $matchesById.Count -ne 1 -or $photo.Species -cne $plant.Name -or
+            $photo.File -cne "$id.jpg" -or !$photo.Source -or !$photo.Created -or !(Test-Path -LiteralPath "..\Catalog\species-photos\$id.jpg" -PathType Leaf)) {
+            throw "Missing or inconsistent species image for $id."
         }
-        $sources += "/resource:..\Catalog\species-photos\$($photo.File),Species.$($photo.File)"
+        $sources += "/resource:..\Catalog\species-photos\$id.jpg,Species.$id.jpg"
     }
     if (Test-Path OrchardLocation.local.cs) { $sources += 'OrchardLocation.local.cs' }
     else { $sources += 'OrchardLocation.example.cs' }

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.0
+
+### Plant cards and photos
+
+- A shorter header brings planting date, ripening period, location and rootstock together below the variety. Empty fields disappear, and the description starts directly below the header.
+- All 74 species have new AI-generated illustrations. The header shows the species, while verified cultivar photos and personal photos have separate sections.
+- Use the pencil beside the species name to edit a plant. The Plants list now includes scientific names, with compact labels for grouped species such as *Amelanchier spp.* The add form now says **Save plant**.
+
+### Personal descriptions and suggestions
+
+- Edit a variety description for one plant, starting with the reference summary when available. Clearing the personal text restores the catalog description. Paragraphs and personal notes are preserved separately.
+- Saving a plant remembers custom species, varieties and rootstocks as searchable **User added** choices. Varieties and rootstocks stay with their species. These choices survive plant deletion and are included in backups.
+- Remove a personal suggestion with its trash button or **Shift+Delete**. Saved plants and built-in entries stay unchanged.
+
+### Rootstocks and languages
+
+- The catalog now covers **359 documented species and rootstock combinations across 50 species**, including propagation options and trial selections. Sources are listed in the catalog. Check compatibility before grafting.
+- Choose **Own roots (ungrafted)** wherever the rootstock field is available. The picker starts blank and offers **Unknown**. Search and display names support English, Slovenian and German.
+- Medlar now appears as *Mespilus germanica*. Its rootstock options include quince MA, BA and BA 29, hawthorn and wild pear seedlings.
+- **Daylight Blaze**, **Mossy Midnight** and **Charcoal Grove** keep their English names in every language.
+
 ## 0.5.0
 
 ### Language settings

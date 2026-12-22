@@ -32,6 +32,7 @@
 !/src/Language.cs
 !/src/Slovenian.tsv
 !/src/German.tsv
+!/src/Rootstocks.tsv
 !/src/Descriptions.de.tsv
 !/src/Descriptions.sl.tsv
 !/src/PlantingDate.cs
@@ -110,11 +111,11 @@
 !/Catalog/species-photos/grape.jpg
 !/Catalog/species-photos/grapefruit.jpg
 !/Catalog/species-photos/guava.jpg
-!/Catalog/species-photos/haskap.png
+!/Catalog/species-photos/haskap.jpg
 !/Catalog/species-photos/hazelnut.jpg
 !/Catalog/species-photos/japanese-quince.jpg
 !/Catalog/species-photos/japanese-wineberry.jpg
-!/Catalog/species-photos/jostaberry.png
+!/Catalog/species-photos/jostaberry.jpg
 !/Catalog/species-photos/jujube.jpg
 !/Catalog/species-photos/kiwi.jpg
 !/Catalog/species-photos/kiwiberry.jpg
@@ -122,7 +123,7 @@
 !/Catalog/species-photos/lemon.jpg
 !/Catalog/species-photos/lime.jpg
 !/Catalog/species-photos/lingonberry.jpg
-!/Catalog/species-photos/loganberry.png
+!/Catalog/species-photos/loganberry.jpg
 !/Catalog/species-photos/loquat.jpg
 !/Catalog/species-photos/mandarin.jpg
 !/Catalog/species-photos/medlar.jpg
@@ -155,9 +156,9 @@
 !/Catalog/species-photos/strawberry-tree.jpg
 !/Catalog/species-photos/strawberry.jpg
 !/Catalog/species-photos/sweet-cherry.jpg
-!/Catalog/species-photos/tayberry.png
+!/Catalog/species-photos/tayberry.jpg
 !/Catalog/species-photos/walnut.jpg
-!/Catalog/species-photos/whitecurrant.png
+!/Catalog/species-photos/whitecurrant.jpg
 !/references/
 /references/*
 !/references/books.csv
