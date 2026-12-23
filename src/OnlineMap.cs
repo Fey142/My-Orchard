@@ -203,7 +203,7 @@ namespace Orchard
         }
         void FitOnline() {
             Rect area=Rect.Empty;
-            foreach(var tree in db.Trees) {
+            foreach(var tree in db.ActivePlants) {
                 var point=TreePoint(tree);
                 if(!point.HasValue || (picking && tree.Id==original.Id)) continue;
                 if(OnLayer(point.Value)) area.Union(World(point.Value.Geo));

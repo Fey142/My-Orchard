@@ -71,29 +71,84 @@ namespace Orchard
             Show("CultivarPanel",cultivar.Source!=null);
         }
 
+        // A long WPF gradient repeats the same rounded channels down whole columns.
+        // Dither the premultiplied overlay at display resolution, never the photo.
+        BitmapSource fadeTile;
+        Color fadeColor;
+
+        BitmapSource HeaderFade(Color color,int pixels)
+        {
+            if(fadeTile!=null && fadeTile.PixelWidth==pixels && fadeColor==color) return fadeTile;
+            const int rows=128;
+            var bytes=new byte[4*pixels*rows];
+            var random=new Random(731);
+            for(int x=0;x<pixels;x++) {
+                double t=(double)x/(pixels-1);
+                double opacity=1-t*t*(3-2*t);
+                double strength=Math.Min(1,Math.Min(t,1-t)*24);
+                for(int y=0;y<rows;y++) {
+                    int i=(y*pixels+x)*4;
+                    int alpha=(int)(255*opacity+random.NextDouble());
+                    double weight=alpha/255.0;
+                    // Identical noise in all channels avoids colored speckles.
+                    double noise=.5+strength*(random.NextDouble()-random.NextDouble())*1.35;
+                    bytes[i]=(byte)Math.Max(0,Math.Min(alpha,color.B*weight+noise));
+                    bytes[i+1]=(byte)Math.Max(0,Math.Min(alpha,color.G*weight+noise));
+                    bytes[i+2]=(byte)Math.Max(0,Math.Min(alpha,color.R*weight+noise));
+                    bytes[i+3]=(byte)alpha;
+                }
+            }
+            fadeTile=BitmapSource.Create(pixels,rows,96,96,PixelFormats.Pbgra32,null,bytes,pixels*4);
+            fadeTile.Freeze();
+            fadeColor=color;
+            return fadeTile;
+        }
+
         void PaintHeader()
         {
             var host=UI<Border>("Banner");
             if(current==null) { host.Background=scene; return; }
             double w=host.ActualWidth,h=host.ActualHeight;
             if(w<=0 || h<=0) return;
-            // Cover the right two fifths without stretching the image.
-            double photoWidth=w*.4;
+            // Limit the crop on panoramic displays. Extend only the soft background.
+            bool illustrated=headerImage!=orchardHeader;
+            double photoWidth=illustrated?Math.Min(w*.405,h*2.15):w*.4;
             double scale=Math.Max(photoWidth/headerImage.Width,h/headerImage.Height);
             double width=headerImage.Width*scale, height=headerImage.Height*scale;
             var bounds=new Rect(0,0,w,h);
-            var imageRect=new Rect(w-width,(h-height)/2,width,height);
+            var imageRect=new Rect(w-width,(h-height)*(illustrated?.53:.5),width,height);
             var drawing=new DrawingGroup{ClipGeometry=new RectangleGeometry(bounds)};
             using(var dc=drawing.Open()) {
-                var cream=theme["HeroFill"].Clone();
-                dc.DrawRectangle(cream,null,bounds);
-                dc.DrawImage(headerImage,imageRect);
-                // Cover the antialiased edge before fading into the image.
+                var fill=theme["HeroFill"].Clone();
+                dc.DrawRectangle(fill,null,bounds);
                 double edge=w-photoWidth;
-                var fade=new LinearGradientBrush(cream.Color,Color.FromArgb(0,cream.Color.R,cream.Color.G,cream.Color.B),
-                    new Point(edge+2,0),new Point(edge+photoWidth*.34,0))
-                    {MappingMode=BrushMappingMode.Absolute};
-                dc.DrawRectangle(fade,null,bounds);
+                double start=edge+2, end=edge+photoWidth*.34;
+                if(illustrated) {
+                    double textLimit=UI<Grid>("Hero").ColumnDefinitions[0].MaxWidth;
+                    start=Math.Max(w*.385,Math.Min(edge,textLimit));
+                    end=edge+photoWidth*.19;
+                    // Sample the left background of the same illustration behind the transition.
+                    var backdrop=new ImageBrush(headerImage) {
+                        ViewboxUnits=BrushMappingMode.RelativeToBoundingBox,
+                        Viewbox=new Rect(.005,.34,.18,.18), Stretch=Stretch.UniformToFill
+                    };
+                    dc.DrawRectangle(backdrop,null,bounds);
+                    dc.PushOpacityMask(new LinearGradientBrush(Colors.Transparent,Colors.Black,
+                        new Point(edge,0),new Point(edge+photoWidth*.22,0)){MappingMode=BrushMappingMode.Absolute});
+                }
+                dc.DrawImage(headerImage,imageRect);
+                if(illustrated) dc.Pop();
+                var dpi=VisualTreeHelper.GetDpi(host);
+                start=Math.Ceiling(start*dpi.DpiScaleX)/dpi.DpiScaleX;
+                int pixels=Math.Max(2,(int)Math.Round((end-start)*dpi.DpiScaleX));
+                var tile=HeaderFade(fill.Color,pixels);
+                var fade=new ImageBrush(tile) {
+                    TileMode=TileMode.FlipXY,
+                    Viewport=new Rect(0,0,1,tile.PixelHeight/(h*dpi.DpiScaleY))
+                };
+                // Overlap the opaque edge to avoid a hairline at fractional DPI.
+                dc.DrawRectangle(fill,null,new Rect(0,0,start+2/dpi.DpiScaleX,h));
+                dc.DrawRectangle(fade,null,new Rect(start,0,pixels/dpi.DpiScaleX,h));
             }
             var brush=new DrawingBrush(drawing){Stretch=Stretch.Uniform,AlignmentX=AlignmentX.Right};
             brush.Freeze();

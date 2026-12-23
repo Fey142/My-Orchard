@@ -22,6 +22,7 @@
 !/docs/screenshots/
 /docs/screenshots/*
 !/docs/screenshots/tree-details.png
+!/docs/screenshots/archived.png
 !/docs/screenshots/add-tree.png
 !/docs/screenshots/orchard-map.png
 !/docs/screenshots/harvest-overview.png

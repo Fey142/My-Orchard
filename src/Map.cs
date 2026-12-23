@@ -90,7 +90,7 @@ namespace Orchard
         void DrawMarkers()
         {
             markers.Children.Clear();
-            foreach(var tree in db.Trees) {
+            foreach(var tree in db.ActivePlants) {
                 if(picking && tree.Id==original.Id) continue;
                 var location=TreePoint(tree);
                 if(location.HasValue) AddMarker(location.Value,tree,false);

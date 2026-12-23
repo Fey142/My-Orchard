@@ -143,6 +143,18 @@
     </DataTrigger>
    </Style.Triggers>
   </Style>
+  <Style x:Key="DeleteIcon" TargetType="Path">
+   <Setter Property="Width" Value="14"/>
+   <Setter Property="Height" Value="16"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Stretch" Value="Uniform"/>
+   <Setter Property="Stroke" Value="{DynamicResource Trash}"/>
+   <Setter Property="StrokeThickness" Value="1.5"/>
+   <Setter Property="StrokeLineJoin" Value="Round"/>
+   <Setter Property="StrokeStartLineCap" Value="Round"/>
+   <Setter Property="StrokeEndLineCap" Value="Round"/>
+   <Setter Property="Data" Value="M1,4 H15 M5,4 V2 Q5,1 6,1 H10 Q11,1 11,2 V4 M2.5,4 L3.4,15 Q3.5,16 4.5,16 H11.5 Q12.5,16 12.6,15 L13.5,4 Z M6,7 V13 M10,7 V13"/>
+  </Style>
   <Style TargetType="Button">
    <Setter Property="Background" Value="{DynamicResource Paper}"/>
    <Setter Property="BorderBrush" Value="{DynamicResource ButtonEdge}"/>
@@ -192,6 +204,35 @@
      </ControlTemplate>
     </Setter.Value>
    </Setter>
+  </Style>
+  <Style x:Key="ArchiveActionButton" TargetType="Button" BasedOn="{StaticResource PanelButton}">
+   <Setter Property="Width" Value="36"/>
+   <Setter Property="Height" Value="36"/>
+   <Setter Property="MinHeight" Value="36"/>
+   <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+  <Style x:Key="InlineDelete" TargetType="Button" BasedOn="{StaticResource PanelButton}">
+   <Setter Property="Width" Value="Auto"/>
+   <Setter Property="MinWidth" Value="36"/>
+   <Setter Property="Height" Value="34"/>
+   <Setter Property="MinHeight" Value="34"/>
+   <Setter Property="SnapsToDevicePixels" Value="True"/>
+   <Setter Property="Foreground" Value="{DynamicResource Danger}"/>
+   <Setter Property="ToolTip" Value="{DynamicResource UiDelete}"/>
+   <Setter Property="AutomationProperties.Name" Value="{DynamicResource UiDelete}"/>
+   <Style.Triggers>
+    <Trigger Property="Tag" Value="confirm">
+     <Setter Property="ToolTip" Value="{DynamicResource UiConfirmDelete}"/>
+     <Setter Property="AutomationProperties.Name" Value="{DynamicResource UiConfirmDelete}"/>
+     <Setter Property="BorderBrush" Value="{DynamicResource Trash}"/>
+    </Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="ArchiveDeleteButton" TargetType="Button" BasedOn="{StaticResource InlineDelete}">
+   <Setter Property="Height" Value="36"/>
+   <Setter Property="MinHeight" Value="36"/>
+   <Setter Property="ToolTip" Value="{DynamicResource UiPermanentDelete}"/>
+   <Setter Property="AutomationProperties.Name" Value="{DynamicResource UiPermanentDelete}"/>
   </Style>
   <!-- Stroke a single rounded rectangle to keep both edges visible at fractional DPI. -->
   <ControlTemplate x:Key="PhotoNoticeTemplate" TargetType="Button">
@@ -351,6 +392,7 @@
      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
      <Image x:Name="Logo" Width="43" Height="43" Margin="0,0,13,0"/>
      <TextBlock Text="My Orchard" VerticalAlignment="Center" FontFamily="Georgia" FontSize="27" FontWeight="Bold" Foreground="{DynamicResource LogoText}"/>
+     <TextBlock x:Name="AppVersion" VerticalAlignment="Center" Margin="10,9,0,0" FontSize="13" Foreground="{DynamicResource VersionText}"/>
      </StackPanel>
      <DockPanel Grid.Column="2" LastChildFill="False">
      <Button x:Name="Settings" DockPanel.Dock="Right" Style="{StaticResource PanelButton}" Tag="{Binding Visibility, ElementName=SettingsPanel}" Margin="12,0,0,0"
@@ -389,11 +431,13 @@
       <TextBlock Text="{DynamicResource UiHarvestOverview}" FontFamily="Georgia" FontSize="26" Foreground="{DynamicResource Green}"/>
      </DockPanel>
      <DockPanel Margin="2,0,2,12">
-      <StackPanel x:Name="HarvestLegend" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
+      <StackPanel x:Name="HarvestLegend" DockPanel.Dock="Right" Orientation="Horizontal">
        <Border Background="{DynamicResource HarvestActive}" Width="20" Height="10" CornerRadius="3"/>
-       <TextBlock Text="{DynamicResource UiRipening}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,18,0"/>
-       <Border Background="{DynamicResource HarvestOverlap}" Width="20" Height="10" CornerRadius="3"/>
-       <TextBlock Text="{DynamicResource UiOverlappingVarieties}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,0,0"/>
+       <TextBlock Text="{DynamicResource UiRipening}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,0,0"/>
+       <StackPanel x:Name="HarvestOverlapLegend" Orientation="Horizontal" Margin="18,0,0,0" Visibility="Collapsed">
+        <Border Background="{DynamicResource HarvestOverlap}" Width="20" Height="10" CornerRadius="3"/>
+        <TextBlock Text="{DynamicResource UiOverlappingVarieties}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,0,0"/>
+       </StackPanel>
       </StackPanel>
       <Border CornerRadius="10" Background="{DynamicResource ViewStrip}" HorizontalAlignment="Left" Padding="2">
        <StackPanel Orientation="Horizontal">
@@ -405,20 +449,35 @@
      </DockPanel>
      <Border Style="{StaticResource Card}" Padding="8">
       <StackPanel>
-       <StackPanel x:Name="HarvestSummary" Visibility="Collapsed">
-        <DockPanel Margin="6,4,6,12">
+       <TextBlock x:Name="HarvestPinHint" Text="{DynamicResource UiHarvestPinHint}" Visibility="Collapsed"
+                  Foreground="{DynamicResource Muted}" FontSize="13" TextWrapping="Wrap" Margin="7,3,7,10"/>
+       <DockPanel x:Name="HarvestSummary" Visibility="Collapsed" Margin="6,4,6,12">
          <TextBlock x:Name="SummaryRange" DockPanel.Dock="Right" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
          <TextBlock Text="{DynamicResource UiAllPlants}" Foreground="{DynamicResource Green}" FontSize="16" FontWeight="SemiBold"/>
          <TextBlock x:Name="SummaryCounts" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}"/>
         </DockPanel>
+       <Grid x:Name="HarvestPlot" Background="Transparent">
         <StackPanel x:Name="SummaryTimeline"/>
+        <StackPanel x:Name="HarvestRows"/>
+        <Grid x:Name="HarvestMarker" IsHitTestVisible="False" Width="10" HorizontalAlignment="Left">
+         <Border Background="{DynamicResource DayMarker}" Width="2"/>
+         <Polygon Points="0,0 10,0 5,7" Fill="{DynamicResource DayMarker}" VerticalAlignment="Top"/>
+         <Ellipse x:Name="HarvestPin" Width="8" Height="8" VerticalAlignment="Bottom" Fill="{DynamicResource DayMarker}" Visibility="Collapsed"/>
+        </Grid>
+        <Canvas IsHitTestVisible="False">
+         <Border x:Name="HarvestEdgeDate" Visibility="Collapsed" Width="80" Padding="2,3" CornerRadius="7"
+                 Background="{DynamicResource Paper}" BorderBrush="{DynamicResource DayMarker}" BorderThickness="1">
+          <TextBlock Text="{Binding Text,ElementName=SummaryDate}" TextAlignment="Center" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource Green}"/>
+         </Border>
+        </Canvas>
+       </Grid>
+       <StackPanel x:Name="HarvestFooter">
         <Border Style="{StaticResource Rule}"/>
         <DockPanel Margin="6,8,6,2">
          <TextBlock x:Name="SummaryDate" MinWidth="62" Margin="0,6,0,0" FontWeight="SemiBold" Foreground="{DynamicResource Green}"/>
          <WrapPanel x:Name="SummaryPlants" MinHeight="32"/>
         </DockPanel>
        </StackPanel>
-       <StackPanel x:Name="HarvestRows"/>
        <TextBlock x:Name="HarvestEmpty" Foreground="{DynamicResource Muted}" Margin="12,26" HorizontalAlignment="Center"/>
       </StackPanel>
      </Border>
@@ -567,14 +626,15 @@
         <Button x:Name="ClearSpecies" HorizontalAlignment="Right" Padding="4,2" Width="26" MinHeight="26" Margin="0,4,34,4" Visibility="Collapsed" Background="Transparent" BorderBrush="Transparent" ToolTip="{DynamicResource UiClearSpeciesFilter}" Content="×" FontSize="17"/>
        </Grid>
        <Border Background="{DynamicResource PanelStrip}" CornerRadius="10" Padding="1">
-        <UniformGrid Rows="1">
+        <UniformGrid x:Name="StatusFilters" Columns="4">
          <Button x:Name="All" Style="{StaticResource Chip}" Padding="2,4" Tag="active" Content="{DynamicResource UiAll}"/>
          <Button x:Name="Planted" Style="{StaticResource Chip}" Padding="2,4" Content="{DynamicResource UiPlanted}"/>
          <Button x:Name="Planned" Style="{StaticResource Chip}" Padding="2,4" Content="{DynamicResource UiPlanned}"/>
+         <Button x:Name="Archived" Style="{StaticResource Chip}" Padding="2,4" Content="{DynamicResource UiArchived}"/>
         </UniformGrid>
        </Border>
       </StackPanel>
-      <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="18,14">
+      <Border x:Name="SidebarFooter" DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="18,14">
        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Foreground="{DynamicResource CheckIcon}" Text="&#xE73E;"/><TextBlock x:Name="Foot" Text="{DynamicResource UiSavedOnThisDevice}" FontSize="13" Foreground="{DynamicResource Muted}"/></StackPanel>
       </Border>
       <Border DockPanel.Dock="Top" Style="{StaticResource Rule}"/>
@@ -624,12 +684,14 @@
      </DockPanel>
     </Border>
     <Border Grid.Column="2" Style="{StaticResource Card}">
-     <Grid Margin="1">
-      <ScrollViewer x:Name="Reader" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
+     <Grid>
+     <Grid x:Name="CardReader">
+      <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <ScrollViewer x:Name="Reader" Margin="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
        <StackPanel>
         <Border x:Name="Banner" CornerRadius="14,14,0,0" MinHeight="160">
          <Grid x:Name="Hero">
-          <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="3*" MaxWidth="600"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
           <StackPanel VerticalAlignment="Center" Margin="24,13,6,13">
            <Border x:Name="Pill" HorizontalAlignment="Left" CornerRadius="14" Padding="10,4">
             <StackPanel Orientation="Horizontal"><Ellipse x:Name="Dot" Width="8" Height="8" Margin="0,0,7,0"/><TextBlock x:Name="Status" FontSize="13" FontWeight="SemiBold"/></StackPanel>
@@ -692,6 +754,36 @@
          <Button x:Name="Start" Style="{StaticResource Primary}" HorizontalAlignment="Center" Padding="21,11"/>
         </StackPanel>
         <StackPanel x:Name="Details" Margin="24,13,24,24">
+         <Border x:Name="ArchiveInfo" Visibility="Collapsed" Background="{DynamicResource PanelStrip}" CornerRadius="10" Padding="12" Margin="0,0,0,14">
+          <StackPanel>
+           <TextBlock x:Name="ArchiveSummary" TextWrapping="Wrap" FontWeight="SemiBold"/>
+           <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <Button x:Name="RestorePlant" Style="{StaticResource ArchiveActionButton}" Margin="0,2,12,2"
+                    ToolTip="{DynamicResource UiRestorePlant}" AutomationProperties.Name="{DynamicResource UiRestorePlant}">
+             <Viewbox Width="20" Height="20" SnapsToDevicePixels="False">
+              <Canvas Width="24" Height="24">
+               <Path Stroke="{DynamicResource Green}" StrokeThickness="2"
+                     StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                     Data="M3.3,9 A9,9 0 0 1 18.4,5.6 L21,8.2 M21,2.7 V8.2 H15.5 M20.7,15 A9,9 0 0 1 5.6,18.4 L3,15.8 M3,21.3 V15.8 H8.5"/>
+              </Canvas>
+             </Viewbox>
+            </Button>
+            <Button x:Name="DeleteArchived" Style="{StaticResource ArchiveDeleteButton}" Margin="0,2,4,2">
+             <StackPanel Orientation="Horizontal" Margin="7,0">
+              <Viewbox Width="20" Height="20" SnapsToDevicePixels="False">
+               <Canvas Width="24" Height="24">
+                <Path Stroke="{DynamicResource Trash}" StrokeThickness="1.65"
+                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                      Data="M4.5,10 V6 L9,1.5 H18 Q19.5,1.5 19.5,3 V10 M9,1.5 V5 Q9,6 8,6 H4.5 M4,10 H20 Q22,10 22,12 V17 Q22,19 20,19 H4 Q2,19 2,17 V12 Q2,10 4,10 Z M6.5,14.5 H17.5 M6,19 V22.5 M9,19 V22.5 M12,19 V22.5 M15,19 V22.5 M18,19 V22.5"/>
+               </Canvas>
+              </Viewbox>
+              <TextBlock x:Name="ConfirmArchiveDelete" Text="{DynamicResource UiConfirmDelete}" Visibility="Collapsed"
+                         FontSize="13" VerticalAlignment="Center" Margin="7,0,3,0"/>
+             </StackPanel>
+            </Button>
+           </StackPanel>
+          </StackPanel>
+         </Border>
          <StackPanel x:Name="SavedVariety" Margin="0,0,0,18"/>
          <StackPanel x:Name="CultivarPanel" Visibility="Collapsed" Margin="0,0,0,18">
           <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource UiCultivarPhoto}" Margin="0,0,0,9"/>
@@ -699,33 +791,69 @@
                  AutomationProperties.Name="{DynamicResource UiCultivarPhoto}" RenderOptions.BitmapScalingMode="HighQuality"/>
          </StackPanel>
          <Border Style="{StaticResource Rule}"/>
-         <DockPanel Margin="0,16,0,13">
-          <Button x:Name="AddPhotos" DockPanel.Dock="Right" Padding="11,5" MinHeight="33" FontSize="13">
-           <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="13" Text="&#xE710;"/><TextBlock Text="{DynamicResource UiAddPhotos}"/></StackPanel>
-          </Button>
+         <StackPanel Orientation="Horizontal" Margin="0,12,0,12">
           <TextBlock x:Name="PhotosHeading" Style="{StaticResource Heading}" Text="{DynamicResource UiPhotos}"/>
-         </DockPanel>
+          <Button x:Name="AddPhotos" Width="32" Height="32" MinHeight="32" Padding="0" Margin="8,2,4,2" SnapsToDevicePixels="True"
+                  ToolTip="{DynamicResource UiAddPhotos}" AutomationProperties.Name="{DynamicResource UiAddPhotos}">
+           <TextBlock Style="{StaticResource Glyph}" FontSize="14" Text="&#xE710;" Margin="0"/>
+          </Button>
+         </StackPanel>
          <WrapPanel x:Name="Photos"/>
-         <Border Style="{StaticResource Rule}" Margin="0,21,0,18"/>
+         <Border Style="{StaticResource Rule}" Margin="0,0,0,18"/>
          <TextBlock Style="{StaticResource Heading}" Text="{DynamicResource UiNotes}"/>
          <TextBlock x:Name="Notes" TextWrapping="Wrap" Foreground="{DynamicResource NotesText}" Margin="0,9,0,0" LineHeight="23" FontSize="15"/>
+         <Border x:Name="ArchiveForm" Visibility="Collapsed" Background="{DynamicResource PanelStrip}" CornerRadius="10" Padding="15" Margin="0,18,0,0">
+          <StackPanel>
+           <TextBlock Text="{DynamicResource UiArchivePlant}" Style="{StaticResource Heading}"/>
+           <TextBlock Text="{DynamicResource UiArchiveReason}" Margin="0,12,0,5"/>
+           <TextBox x:Name="ArchiveReason" AutomationProperties.Name="{DynamicResource UiArchiveReason}"
+                    TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top"
+                    MaxLength="100000" Height="87" VerticalScrollBarVisibility="Auto"/>
+           <WrapPanel Margin="0,14,0,0">
+            <Button x:Name="ConfirmArchive" Content="{DynamicResource UiArchivePlant}" Margin="0,0,10,0"/>
+            <Button x:Name="CancelArchive" Content="{DynamicResource UiCancel}"/>
+           </WrapPanel>
+          </StackPanel>
+         </Border>
         </StackPanel>
        </StackPanel>
       </ScrollViewer>
-      <DockPanel x:Name="Editor" Visibility="Collapsed" Margin="23,17,23,17">
+      <Border x:Name="ArchiveFooter" Grid.Row="1" Height="{Binding ActualHeight, ElementName=SidebarFooter}"
+              BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="25,0" Visibility="Collapsed">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+         <Button x:Name="BeginArchive" HorizontalAlignment="Left" VerticalAlignment="Center" MinHeight="34" Padding="12,6"
+                 ToolTip="{DynamicResource UiArchivePlant}" AutomationProperties.Name="{DynamicResource UiArchivePlant}">
+          <StackPanel Orientation="Horizontal">
+           <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                 Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                 Data="M2.1,.5 H7.5 L9.8,1.9 H16 V3 H2.1 Z M1.1,4.2 H6.8 L9.1,5.5 H17 V6.8 H1.1 Z M0,8 H18 V15 Q18,17.6 15.4,17.6 H2.6 Q0,17.6 0,15 Z M6,11.1 H12 V12.6 H6 Z"/>
+           <TextBlock Text="{DynamicResource UiArchiveAction}" FontSize="13" VerticalAlignment="Center" Margin="7,0,0,0"/>
+          </StackPanel>
+         </Button>
+         <Button x:Name="DeleteFromCard" Style="{StaticResource InlineDelete}" Margin="10,0,4,0">
+          <StackPanel Orientation="Horizontal" Margin="10,0">
+           <Path Style="{StaticResource DeleteIcon}"/>
+           <TextBlock x:Name="ConfirmCardDelete" Text="{DynamicResource UiConfirmDelete}" Visibility="Collapsed"
+                      FontSize="13" VerticalAlignment="Center" Margin="7,0,0,0"/>
+          </StackPanel>
+         </Button>
+        </StackPanel>
+      </Border>
+     </Grid>
+      <DockPanel x:Name="Editor" Visibility="Collapsed" Margin="24,18,24,18">
        <TextBlock x:Name="EditTitle" DockPanel.Dock="Top" Margin="0,0,0,14" FontFamily="Georgia" FontSize="26"/>
-       <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,14,0,0">
-        <Button x:Name="Delete" Foreground="{DynamicResource Danger}" BorderBrush="Transparent" Padding="8,6" AutomationProperties.Name="{DynamicResource UiDelete}">
-         <StackPanel Orientation="Horizontal">
-          <Path Width="14" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" Stretch="Uniform"
-                Stroke="{DynamicResource Trash}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                Data="M1,4 H15 M5,4 V2 Q5,1 6,1 H10 Q11,1 11,2 V4 M2.5,4 L3.4,15 Q3.5,16 4.5,16 H11.5 Q12.5,16 12.6,15 L13.5,4 Z M6,7 V13 M10,7 V13"/>
-          <TextBlock Text="{DynamicResource UiDelete}" VerticalAlignment="Center"/>
-         </StackPanel>
+       <Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Button x:Name="Delete" Style="{StaticResource InlineDelete}" HorizontalAlignment="Left" Height="Auto" Margin="0,0,8,0">
+         <DockPanel Margin="10,3">
+          <Path Style="{StaticResource DeleteIcon}"/>
+          <TextBlock x:Name="ConfirmEditorDelete" Text="{DynamicResource UiConfirmDelete}" Visibility="Collapsed"
+                     TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" Margin="7,0,0,0"/>
+         </DockPanel>
         </Button>
-        <Button x:Name="Save" DockPanel.Dock="Right" Content="{DynamicResource UiSavePlant}" Style="{StaticResource Primary}" MinWidth="106" Margin="10,0,0,0"/>
-        <Button x:Name="Cancel" DockPanel.Dock="Right" Content="{DynamicResource UiCancel}"/>
-       </DockPanel>
+        <Button x:Name="Save" Grid.Column="2" Content="{DynamicResource UiSavePlant}" Style="{StaticResource Primary}" MinWidth="106" Margin="10,0,0,0" VerticalAlignment="Center"/>
+        <Button x:Name="Cancel" Grid.Column="1" Content="{DynamicResource UiCancel}" VerticalAlignment="Center"/>
+       </Grid>
        <ScrollViewer x:Name="EditScroll" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="1,1,9,2">
          <Grid>

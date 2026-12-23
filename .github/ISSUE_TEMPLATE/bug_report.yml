@@ -11,7 +11,7 @@ body:
     id: version
     attributes:
       label: My Orchard build or commit
-      description: Enter unknown if you cannot identify the build.
+      description: Look beside My Orchard in the top bar (0.7.0 and later). Enter unknown if you cannot identify the build.
     validations:
       required: true
   - type: input

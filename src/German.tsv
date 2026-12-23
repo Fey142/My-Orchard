@@ -9,6 +9,7 @@ UiRipening	Ripening	Reifezeit
 UiOverlappingVarieties	Overlapping varieties	Überlappende Sorten
 UiIndividualPlants	Individual plants	Einzelne Pflanzen
 UiGroupBySpecies	Group by species	Nach Obstart
+UiHarvestPinHint	Click the timeline to pin a date. Click the same date again or press Esc to unpin it.	Klicken Sie auf die Zeitleiste, um ein Datum zu fixieren. Klicken Sie erneut auf dasselbe Datum oder drücken Sie Esc, um es zu lösen.
 UiGroupEverything	Group everything	Alle zusammen
 UiAllPlants	All plants	Alle Pflanzen
 UiNoRipeningDate	No ripening date	Ohne Reifezeit
@@ -50,6 +51,7 @@ UiWelcomeToMyOrchard	Welcome to My Orchard	Willkommen bei My Orchard
 UiAddPhotos	Add photos	Fotos hinzufügen
 UiPhotos	Photos	Fotos
 UiNotes	Notes	Notizen
+UiConfirmDelete	Confirm deletion	Löschen bestätigen
 UiDelete	Delete	Löschen
 UiSavePlant	Save plant	Pflanze speichern
 UiFruitSpecies	Fruit species *	Obstart *
@@ -146,6 +148,9 @@ UiOpenPDF2010	Open PDF 2010	PDF 2010 öffnen
 UiOpenPDF1928	Open PDF 1928	PDF 1928 öffnen
 UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadjar 1923 öffnen
 -	Your trees will appear here.	Hier erscheinen Ihre Pflanzen.
+-	No plants to display	Keine Pflanzen zum Anzeigen
+-	Add the plants you plan to grow.	Fügen Sie Pflanzen hinzu, die Sie pflanzen möchten.
+-	Add plants	Pflanzen hinzufügen
 -	No matching trees.	Keine passenden Pflanzen.
 -	No matching trees	Keine passenden Pflanzen
 -	Keep photos, planting details and notes for every tree in your orchard. Add a tree to get started.	Speichern Sie Fotos, Pflanzdaten und Notizen zu jeder Pflanze. Fügen Sie zuerst eine Pflanze hinzu.
@@ -162,7 +167,6 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Remove photo	Foto entfernen
 -	Add more	Weitere hinzufügen
 -	Choose photos or drop them here	Fotos auswählen oder hier ablegen
--	Add the first photo of this tree	Erstes Foto der Pflanze hinzufügen
 -	My Orchard   ·   Photo\s	My Orchard   ·   Foto\s
 -	\sof\s	\svon\s
 -	Photo unavailable	Foto nicht verfügbar
@@ -171,8 +175,6 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Editing tree	Pflanze wird bearbeitet
 -	Save changes	Änderungen speichern
 -	Discard unsaved changes?	Ungespeicherte Änderungen verwerfen?
--	Delete\s	Pflanze „
--	\sand its photos from this orchard?	“ und ihre Fotos aus dem Obstgarten löschen?
 -	Could not delete the tree.\n\n	Pflanze konnte nicht gelöscht werden.\n\n
 -	My Orchard   ·   Working...	My Orchard   ·   Bitte warten …
 -	Enter the fruit species.	Geben Sie die Obstart ein.
@@ -382,3 +384,13 @@ fruit.grape	Table grape	Tafeltraube
 -	day	Tag
 -	days	Tage
 -	With ripening period	Mit Reifezeit
+UiArchived	Archived	Archiviert
+UiArchiveAction	Archive	Archivieren
+UiArchivePlant	Archive plant	Pflanze archivieren
+UiRestorePlant	Restore plant	Pflanze wiederherstellen
+UiPermanentDelete	Delete permanently	Endgültig löschen
+UiArchiveReason	Reason (optional)	Grund (optional)
+-	Removed	Entfernt
+-	Dead	Abgestorben
+-	Other	Sonstiges
+-	Archived plant	Archivierte Pflanze

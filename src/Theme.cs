@@ -49,6 +49,7 @@ namespace Orchard
             Add("HoverRow","F6F7F1","263E32","323232");
             Add("PlantName","223D30","E4F5EB","F2F2F2");
             Add("IconGround","FAF2DF","554535","444444");
+            Add("VersionText","666666","B5B5B5","B5B5B5");
             Add("LogoText","214B38","B4EBCB","F4F4F4");
             Add("HeroTitle","193F2C","E5F8EC","F5F5F5");
             Add("Greeting","244B33","E5F8EC","F5F5F5");

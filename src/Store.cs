@@ -17,6 +17,16 @@ namespace Orchard
         public double? E, N, Latitude, Longitude;
         public string Species="", Variety="", Rootstock="", Year="", Location="", Notes="", Status="Planted";
         public string VarietyDescription="";
+        public bool Archived;
+        public string ArchiveDate,ArchiveReason;
+        // Only the old preset codes are translated. User text may itself be "Other".
+        public bool CustomArchiveReason;
+        internal static bool ValidArchiveDate(string value)
+        {
+            DateTime date;
+            return String.IsNullOrEmpty(value) || DateTime.TryParseExact(value,"yyyy-MM-dd",
+                System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out date);
+        }
         public int? PlantingMonth, PlantingDay;
         public RipeningPeriod? Ripening;
         public bool AutomaticSeedlingRootstock;
@@ -61,6 +71,7 @@ namespace Orchard
         [DataMember] public bool Grouped;
         [DataMember] public string Mode;
         [DataMember(EmitDefaultValue=false)] public int? PinnedDay;
+        [DataMember(EmitDefaultValue=false)] public bool TableDayLocked;
 
         internal HarvestMode SelectedMode {
             get {
@@ -79,6 +90,21 @@ namespace Orchard
         readonly string root, manifest, photos;
         readonly FileStream session;
         public List<Tree> Trees { get; private set; }
+        internal IEnumerable<Tree> ActivePlants { get { return Trees.Where(t=>!t.Archived); } }
+
+        internal void SetArchived(Tree plant,bool archived,string reason=null)
+        {
+            var next=new List<Tree>(Trees);
+            int i=next.IndexOf(plant);
+            if(i<0) throw new InvalidOperationException(Lang.T("The plant has changed."));
+            var copy=plant.WithPhotos(new List<string>(plant.Photos));
+            copy.Archived=archived;
+            copy.ArchiveDate=archived?DateTime.Today.ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture):null;
+            copy.ArchiveReason=archived && !String.IsNullOrWhiteSpace(reason)?reason:null;
+            copy.CustomArchiveReason=copy.ArchiveReason!=null;
+            next[i]=copy;
+            Save(next);
+        }
         // Publish a new list only after the combined manifest has been replaced.
         internal List<UserOption> UserOptions {get; private set;}
         readonly Lazy<Catalog> catalog=new Lazy<Catalog>(()=>new Catalog());
@@ -124,6 +150,8 @@ namespace Orchard
                    (t.VarietyDescription!=null && t.VarietyDescription.Length>100000) ||
                    t.Location==null || t.Location.Length>300 || t.Notes==null || t.Notes.Length>100000 ||
                    (t.Ripening.HasValue && !t.Ripening.Value.IsValid) ||
+                   !Tree.ValidArchiveDate(t.ArchiveDate) ||
+                   (t.ArchiveReason!=null && t.ArchiveReason.Length>100000) ||
                    !t.Date.IsValid || (t.Status!="Planted" && t.Status!="Planned") || t.Photos==null ||
                    t.Photos.Any(p=>p==null || !Regex.IsMatch(p,@"\A[a-f0-9]{64}\.(jpg|png|gif|bmp)\z")))
                     throw new InvalidDataException(Lang.T("The orchard contains an invalid tree or photo reference."));
@@ -233,12 +261,12 @@ namespace Orchard
             return new HarvestView();
         }
 
-        internal void SaveHarvestView(HarvestMode mode,IEnumerable<string> expanded,int? pinnedDay)
+        internal void SaveHarvestView(HarvestMode mode,IEnumerable<string> expanded,int? pinnedDay,bool tableDayLocked)
         {
             string temp=Path.Combine(root,Guid.NewGuid().ToString("N")+".tmp");
             try {
                 var view=new HarvestView{
-                    Mode=mode.ToString(),Grouped=mode==HarvestMode.Species,PinnedDay=pinnedDay,
+                    Mode=mode.ToString(),Grouped=mode==HarvestMode.Species,PinnedDay=pinnedDay,TableDayLocked=tableDayLocked,
                     Expanded=expanded.OrderBy(s=>s,StringComparer.OrdinalIgnoreCase).ToArray()
                 };
                 using(var stream=File.Create(temp))

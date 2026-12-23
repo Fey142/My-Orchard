@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.7.0
+
+### Plant archive
+
+- Choose **Archive** on a plant card to keep a record of a plant you removed or no longer plan to grow. Add an optional reason in your own words. My Orchard records the local date when you confirm and displays it as DD-MM-YYYY.
+- Search **Plants → Archived** to review the original status, location, photos, notes and other details. The active lists, map, harvest calendar and active counts exclude archived plants.
+- Use the circular arrows to restore the previous Planted or Planned status. ZIP backups include archived plants. Existing records from earlier versions open as active.
+- The shredder in **Archived** and the trash icon on a plant card or in **Edit plant** now ask for confirmation on the button itself. Click **Confirm deletion** to delete permanently. Press **Esc** or click elsewhere to cancel without losing unsaved edits.
+
+### Plant cards and navigation
+
+- The top bar shows the running version beside **My Orchard**. The taller plant header shows more of the species illustration and blends it into the background with less visible banding.
+- The **+** beside **Photos** adds pictures without an empty upload area on the card. Archive and delete stay at the bottom as you scroll. Button borders now render correctly at 125% Windows scaling.
+- Empty views keep the orchard illustration in proportion as the window resizes. When there are no planned plants, the shortcut in **Planned** opens the form with that status selected.
+- New controls and tooltips are available in English, Slovenian and German.
+
+### Harvest Overview
+
+- All three views now share a crosshair, date marker and list of plants ripening on the selected day. Click to pin a date. Click another day or use the arrow keys to move the pin. Click the pinned day again or press **Esc** to release it.
+- The pinned date survives view changes and restarts. Each timeline includes a short usage hint and an entry count. **Individual plants** shows the ripening legend, and grouped views also explain overlapping varieties.
+
 ## 0.6.0
 
 ### Plant cards and photos

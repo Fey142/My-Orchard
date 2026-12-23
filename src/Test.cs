@@ -131,6 +131,53 @@ namespace Orchard
                 Check(new App(reopened).UI<ComboBox>("PlantSort").SelectedIndex==0,"invalid saved sort falls back to A-Z");
             }
         }
+        static void CheckHarvestCursor(App ui)
+        {
+            var plot=ui.UI<Grid>("HarvestPlot");
+            var marker=ui.UI<Grid>("HarvestMarker");
+            var scale=ui.harvestScale;
+            var hint=ui.Text("HarvestPinHint");
+            Check(hint.Visibility==Visibility.Visible && hint.Text.Contains("Esc"),
+                "pin and Esc instructions appear above the timeline: "+ui.harvestMode);
+            foreach(int width in new[]{820,1536}) {
+                plot.Measure(new Size(width,Double.PositiveInfinity));
+                plot.Arrange(new Rect(0,0,width,plot.DesiredSize.Height));
+                plot.UpdateLayout();
+                var origin=scale.TranslatePoint(new Point(0,scale.ActualHeight),plot);
+                Func<int,double> x=day=>origin.X+(day+.5)*scale.ActualWidth/RipeningPeriod.Days;
+                Check(ui.DayInPlot(new Point(x(0),origin.Y+1))==0 &&
+                    ui.DayInPlot(new Point(x(365),plot.ActualHeight-1))==365 &&
+                    ui.DayInPlot(new Point(x(0),origin.Y-1))==-1 &&
+                    ui.DayInPlot(new Point(origin.X-1,origin.Y+1))==-1,
+                    "cursor covers only dated tracks from January to December: "+ui.harvestMode+" "+width);
+                int july=RipeningPeriod.Index(7,13);
+                ui.InspectPosition(new Point(x(july),plot.ActualHeight-4),true);
+                plot.UpdateLayout();
+                Check(ui.Text("SummaryDate").Text=="13 Jul" && ui.UI<WrapPanel>("SummaryPlants").Children.Count>=2 &&
+                    Math.Abs(marker.TranslatePoint(new Point(5,0),plot).X-x(july))<1 &&
+                    Math.Abs(marker.ActualHeight+origin.Y-plot.ActualHeight)<1 && !marker.IsHitTestVisible,
+                    "marker, date and plants align across rows: "+ui.harvestMode+" "+width);
+                var gap=new Point(x(RipeningPeriod.Index(2,29)),origin.Y+5);
+                ui.InspectPosition(gap,false);
+                Check(ui.TableDayPinned && ui.Text("SummaryDate").Text=="13 Jul" &&
+                    Math.Abs(marker.TranslatePoint(new Point(5,0),plot).X-x(july))<1 &&
+                    ui.UI<WrapPanel>("SummaryPlants").Children.Count>=2,
+                    "moving the pointer keeps the clicked date, line and plant list pinned");
+                ui.InspectPosition(gap,true);
+                Check(ui.Text("SummaryDate").Text=="29 Feb" && ui.TableDayPinned,"click moves table pin to a day with no harvest");
+                var anchor=new Point(x(july),origin.Y+10);
+                ui.InspectPosition(anchor,true);
+                ui.InspectPosition(anchor,true);
+                Check(!ui.TableDayPinned,"second click on the same day unlocks the timeline");
+                ui.InspectPosition(gap,false);
+                Check(ui.Text("SummaryDate").Text=="29 Feb" && ui.pinnedDay==july &&
+                    ui.UI<WrapPanel>("SummaryPlants").Children.OfType<TextBlock>().Single().Text=="No plants ripening",
+                    "leap day in a gap does not replace pinned date");
+                ui.InspectPosition(new Point(origin.X-1,origin.Y+5),false);
+                Check(ui.Text("SummaryDate").Text=="13 Jul","leaving track restores pinned date");
+            }
+        }
+
         static void CheckHarvestGroups(App ui)
         {
             var list=ui.UI<StackPanel>("HarvestRows");
@@ -141,6 +188,7 @@ namespace Orchard
             var groups=toggles.Select(b=>(HarvestGroup)b.Tag).ToArray();
             Check(groups.Select(g=>g.Species).SequenceEqual(new[]{"Plum","Medlar","Apple","Pear","Mulberry"}) &&
                 toggles.All(b=>b.IsChecked==false),"species summaries sorted chronologically, initially collapsed");
+            CheckHarvestCursor(ui);
             var apple=groups[2];
             Check(apple.CountLabel=="2 varieties" && apple.Range.ToString()=="13–26 Jul" && apple.Active.Count(day=>day)==14 &&
                 apple.Overlap.Count(d=>d)==7 && apple.Hint(apple.Range.Start).Contains("Gala") && apple.Hint(apple.Range.Start).Contains("Alba"),
@@ -150,19 +198,20 @@ namespace Orchard
             var children=list.Children.OfType<StackPanel>().ToArray();
             Check(children[2].Children.Cast<Grid>().Select(r=>((Tree)r.Tag).Variety).SequenceEqual(new[]{"Alba","Gala"}),
                 "expanded group keeps its plant order");
+            CheckHarvestCursor(ui);
             toggles[2].IsChecked=false;
             Check(children[2].Visibility==Visibility.Collapsed && children[3].Visibility==Visibility.Visible,
                 "species can be collapsed independently");
             ui.ChangeHarvestMode(HarvestMode.Everything);
-            var band=ui.UI<StackPanel>("SummaryTimeline").Children.OfType<HarvestTimeline>().Last();
-            band.InspectDay(RipeningPeriod.Index(7,13),true);
+            CheckHarvestCursor(ui);
             Check(list.Children.Count==0 && ui.Text("SummaryCounts").Text=="6 plants · 5 species" &&
                 ui.Text("SummaryDate").Text=="13 Jul" && ui.UI<WrapPanel>("SummaryPlants").Children.Count>=2,
                 "combined harvest shows all dated plants in a single timeline");
-            band.InspectDay(RipeningPeriod.Index(4,1),false);
+            ui.InspectDay(RipeningPeriod.Index(4,1),false);
             Check(ui.UI<WrapPanel>("SummaryPlants").Children.OfType<TextBlock>().Single().Text=="No plants ripening",
                 "a gap in the combined harvest has no plants");
             ui.ChangeHarvestMode(HarvestMode.Individual);
+            CheckHarvestCursor(ui);
             Check(ui.db.Trees.SequenceEqual(original) && list.Children.Count==7 && missing.Children.Count==0,
                 "ungrouping restores the list without changing the plants");
 
@@ -195,6 +244,173 @@ namespace Orchard
                 new Tree{Ripening=RipeningPeriod.Week(12,29)},new Tree{Ripening=RipeningPeriod.Week(1,9)}});
             Check(winter.Range.ToString()=="29 Dec – 15 Jan" && winter.Range.Length==18 && winter.Active.Count(d=>d)==14 &&
                 !winter.Active[4] && winter.Active[0] && winter.Active[365],"winter summary wraps across New Year without spanning summer");
+        }
+
+        static void CheckArchive(string root,bool create)
+        {
+            string folder=Path.Combine(root,"archive"), zip=Path.Combine(root,"archive.zip");
+            const string reason="Poškodbe zaradi vetra.\r\nZamenjava čez leto.";
+            string dayFile=Path.Combine(root,"archive-day.txt");
+            var legacy=Path.Combine(root,"before-archive");
+            Directory.CreateDirectory(legacy);
+            File.WriteAllText(Path.Combine(legacy,"orchard.json"),
+                "{\"Version\":1,\"Trees\":[{\"Id\":\"11111111111111111111111111111111\",\"Species\":\"Apple\",\"Variety\":\"Gala\",\"Rootstock\":\"M9\",\"Year\":\"2020\",\"Notes\":\"Old\",\"Location\":\"Gate\",\"Status\":\"Planned\",\"Photos\":[]}]}");
+            using(var old=new Store(legacy))
+                Check(!old.NeedsRecovery && old.ActivePlants.Single().Status=="Planned" && old.Trees.Single().Notes=="Old",
+                    "pre-archive orchard opens as active with original data");
+            using(var store=new Store(folder)) {
+                if(create) {
+                    store.Upsert(new Tree{Species="Apple",Variety="Gala",Status="Planned",Notes="Test",Location="Gate",
+                        Latitude=46,Longitude=15,Year="2020",PlantingMonth=7,Rootstock="M9",VarietyDescription="Custom",
+                        Ripening=RipeningPeriod.Week(7,4)},new[]{@"..\references\fruit-icons\apple.png"});
+                    store.Upsert(new Tree{Species="Pear",E=500000,N=95000},new string[0]);
+                }
+                var ui=new App(store);
+                Action<string> click=k=>ui.Btn(k).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if(create) {
+                    click("Planned");
+                    var archive=ui.Btn("BeginArchive");
+                    var label=(StackPanel)archive.Content;
+                    Check(label.Children.OfType<System.Windows.Shapes.Path>().Any() && label.Children.OfType<TextBlock>().Single().Text=="Archive" &&
+                        System.Windows.Automation.AutomationProperties.GetName(archive)=="Archive plant" &&
+                        archive.Parent==ui.UI<Border>("ArchiveFooter").Child && ui.UI<Border>("ArchiveFooter").Visibility==Visibility.Visible,
+                        "fixed archive footer has folder icon, label and accessible name");
+                    var trash=ui.Btn("DeleteFromCard");
+                    var editorIcon=((Panel)ui.Btn("Delete").Content).Children.OfType<System.Windows.Shapes.Path>().Single();
+                    var confirm=ui.Text("ConfirmCardDelete");
+                    Check(trash.Parent==archive.Parent && confirm.Visibility==Visibility.Collapsed &&
+                        ((StackPanel)trash.Content).Children.OfType<System.Windows.Shapes.Path>().Single().Style==editorIcon.Style &&
+                        System.Windows.Automation.AutomationProperties.GetName(trash)=="Delete" && (string)trash.ToolTip=="Delete",
+                        "card delete shortcut uses editor trash icon and accessible name next to archive");
+                    click("DeleteFromCard");
+                    Check(confirm.Visibility==Visibility.Visible && confirm.Text=="Confirm deletion" && store.Trees.Count==2 &&
+                        System.Windows.Automation.AutomationProperties.GetName(trash)==confirm.Text && (string)trash.ToolTip==confirm.Text,
+                        "first click expands delete without deleting");
+                    click("Planted");
+                    Check(ui.current.Species=="Pear" && confirm.Visibility==Visibility.Collapsed && (string)trash.ToolTip=="Delete",
+                        "switching plants cancels inline deletion");
+                    click("DeleteFromCard"); click("Planned");
+                    Check(store.Trees.Count==2 && ui.current.Species=="Apple" && confirm.Visibility==Visibility.Collapsed,
+                        "another plant needs a fresh confirmation");
+                    click("DeleteFromCard"); click("Edit");
+                    var editorDelete=ui.Btn("Delete");
+                    var editorLabel=ui.Text("ConfirmEditorDelete");
+                    Check(confirm.Visibility==Visibility.Collapsed && editorLabel.Visibility==Visibility.Collapsed &&
+                        editorDelete.Style==trash.Style,"editor starts with the same unarmed trash button as the card");
+                    ui.Input("NotesInput").Text="Draft note";
+                    click("Delete");
+                    Check(ui.editing && editorLabel.Visibility==Visibility.Visible && editorLabel.Text=="Confirm deletion" &&
+                        System.Windows.Automation.AutomationProperties.GetName(editorDelete)==editorLabel.Text && store.Trees.Count==2,
+                        "first editor click asks inline without deleting");
+                    ui.CancelDelete();
+                    Check(ui.editing && ui.Input("NotesInput").Text=="Draft note" && ui.original.Notes=="Test" &&
+                        editorLabel.Visibility==Visibility.Collapsed && (string)editorDelete.ToolTip=="Delete",
+                        "cancel deletion retains unsaved edits");
+                    click("Delete"); ui.Mode(false);
+                    Check(editorLabel.Visibility==Visibility.Collapsed && store.Trees.Count==2,"leaving editor disarms deletion");
+                    ui.Edit(null); click("Delete");
+                    Check(editorDelete.Visibility==Visibility.Collapsed && ui.pendingDeleteButton==null,"new plant has no delete action");
+                    ui.Mode(false);
+                    var plus=ui.Btn("AddPhotos");
+                    Check(plus.Parent==ui.Text("PhotosHeading").Parent && ((TextBlock)plus.Content).Text=="\uE710" &&
+                        System.Windows.Automation.AutomationProperties.GetName(plus)=="Add photos" && (string)plus.ToolTip=="Add photos",
+                        "add photos is a labeled plus next to Photos");
+                    click("BeginArchive");
+                    ui.Input("ArchiveReason").Text="Cancelled reason";
+                    click("CancelArchive");
+                    Check(ui.current.Species=="Apple" && store.ActivePlants.Count()==2 && ui.current.ArchiveDate==null &&
+                        ui.current.ArchiveReason==null,"cancel archive leaves date and reason empty");
+                    Check(!Tree.ValidArchiveDate("2025-02-29") && Tree.ValidArchiveDate("2024-02-29"),"archive date checks");
+                    click("BeginArchive");
+                    Check(ui.Input("ArchiveReason").Text=="" && ui.win.FindName("ArchiveDate")==null &&
+                        ui.win.FindName("Dead")==null,"one empty free-text field, no date or presets");
+                    ui.Input("ArchiveReason").Text=reason;
+                    var before=DateTime.Today;
+                    click("ConfirmArchive");
+                    var recorded=store.Trees.Single(t=>t.Species=="Apple").ArchiveDate;
+                    Check(new[]{before,DateTime.Today}.Any(d=>d.ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture)==recorded),
+                        "archive records local date on confirmation");
+                    File.WriteAllText(dayFile,recorded);
+                    Check(ui.list.Items.Count==0 && store.Trees.Count==2,"archive removes from planned without deleting");
+                    Check(ui.UI<Border>("ArchiveFooter").Visibility==Visibility.Collapsed,"empty results hide archive footer");
+                    click("All"); Check(ui.list.Items.Count==1 && ui.current.Species=="Pear","All excludes archived");
+                    Check(ui.UI<WrapPanel>("Photos").Children.Count==0 && ui.UI<WrapPanel>("Photos").Margin.Bottom==0 &&
+                        plus.Visibility==Visibility.Visible,"empty card has no first-photo placeholder");
+                    click("Planted"); Check(ui.list.Items.Count==1,"Planted only active");
+                    ui.online=true; ui.DrawMarkers();
+                    Check(ui.markers.Children.Count==1,"map excludes archived marker");
+                    ui.online=false; ui.RenderHarvest();
+                    Check(ui.Text("HarvestCount").Text.StartsWith("With ripening period: 0 of 1 ") && ui.Text("UndatedCount").Text=="1","harvest excludes archived plant");
+                    click("BeginArchive"); click("ConfirmArchive");
+                    var pear=store.Trees.Single(t=>t.Species=="Pear");
+                    Check(!store.ActivePlants.Any() && !String.IsNullOrEmpty(pear.ArchiveDate) && pear.ArchiveReason==null,
+                        "archive without reason still records date");
+                    ui.RenderHarvest();
+                    Check(ui.Text("UndatedCount").Text=="0","undated archive hidden");
+                    store.Export(zip);
+                }
+                click("Archived");
+                Check(ui.list.Items.Count==2,"archived filter and persistence");
+                foreach(var action in new[]{"RestorePlant","DeleteArchived"}) {
+                    var button=ui.Btn(action);
+                    string name=action=="RestorePlant"?"Restore plant":"Delete permanently";
+                    bool hasIcon=button.Content is Viewbox || ((StackPanel)button.Content).Children.OfType<Viewbox>().Any();
+                    Check(hasIcon && (string)button.ToolTip==name &&
+                        System.Windows.Automation.AutomationProperties.GetName(button)==name,
+                        "archive icon, tooltip and accessible name for "+name);
+                }
+                Check(ui.UI<Border>("ArchiveFooter").Visibility==Visibility.Collapsed && ui.Btn("AddPhotos").Visibility==Visibility.Collapsed,
+                    "archived cards hide archive and add photos actions");
+                click("DeleteFromCard");
+                Check(store.Trees.Count==2 && ui.pendingDeleteButton==null,"card delete cannot bypass the archived plant controls");
+                var shredder=ui.Btn("DeleteArchived");
+                var prompt=ui.Text("ConfirmArchiveDelete");
+                click("DeleteArchived");
+                Check(store.Trees.Count==2 && prompt.Visibility==Visibility.Visible && prompt.Text=="Confirm deletion" &&
+                    (string)shredder.ToolTip==prompt.Text && System.Windows.Automation.AutomationProperties.GetName(shredder)==prompt.Text,
+                    "archive shredder asks inline on first click");
+                ui.list.SelectedIndex=ui.list.SelectedIndex==0?1:0;
+                Check(store.Trees.Count==2 && prompt.Visibility==Visibility.Collapsed && (string)shredder.ToolTip=="Delete permanently",
+                    "switching archived records disarms shredder");
+                Check(ArchiveDateLabel("2026-03-05")=="05-03-2026" && ArchiveDateLabel("2024-02-29")=="29-02-2024" &&
+                    ArchiveDateLabel(null)=="","archive date label uses day-month-year and supports undated records");
+                ui.Input("Search").Text="Gala";
+                Check(ui.list.Items.Count==1 && ui.current.ArchiveDate==File.ReadAllText(dayFile) && ui.current.ArchiveReason==reason && ui.current.CustomArchiveReason && ui.Text("ArchiveSummary").Text.Contains(ArchiveDateLabel(ui.current.ArchiveDate)) && ui.Text("ArchiveSummary").Text.Contains(reason) &&
+                    ui.current.Status=="Planned" && ui.Btn("Edit").Visibility==Visibility.Collapsed,"archived search and details");
+                if(!create) {
+                    click("RestorePlant");
+                    click("DeleteArchived"); click("DeleteArchived");
+                    Check(ui.pendingDeleteButton==null && store.Trees.Count==2,"shredder cannot delete an active plant");
+                    Check(ui.filter=="All" && ui.current.Status=="Planned" && !ui.current.Archived && ui.current.ArchiveReason==null && ui.current.ArchiveDate==null && ui.current.Latitude==46 &&
+                        ui.current.Notes=="Test" && ui.current.Rootstock=="M9" && ui.current.Location=="Gate" && ui.current.Ripening.HasValue &&
+                        ui.current.VarietyDescription=="Custom" && ui.current.PlantingMonth==7,"restore original planned plant and details");
+                    click("Archived"); click("RestorePlant");
+                    Check(ui.current.Status=="Planted" && store.ActivePlants.Count()==2,"restore planted status");
+                    ui.online=true; ui.DrawMarkers();
+                    Check(ui.markers.Children.Count==2,"restored map markers");
+                    ui.RenderHarvest();
+                    Check(ui.Text("HarvestCount").Text.StartsWith("With ripening period: 1 of 2 "),"restored harvest");
+                    click("DeleteFromCard"); click("DeleteFromCard");
+                    Check(store.Trees.Single().Species=="Apple" && ui.current.Species=="Apple" &&
+                        ui.Text("ConfirmCardDelete").Visibility==Visibility.Collapsed,"second click deletes only the selected plant and resets confirmation");
+                    click("Edit"); click("Delete"); click("Delete");
+                    Check(!ui.editing && store.Trees.Count==0 && ui.current==null && ui.pendingDeleteButton==null,
+                        "second editor click deletes the selected record and exits the editor");
+                    using(var backup=new Store(Path.Combine(root,"archive-restored"))) {
+                        backup.Restore(zip);
+                        var a=backup.Trees.Single(t=>t.Species=="Apple");
+                        Check(backup.Trees.All(t=>t.Archived) && a.ArchiveReason==reason && a.CustomArchiveReason && a.ArchiveDate==File.ReadAllText(dayFile) &&
+                            a.Status=="Planned" && File.Exists(backup.Photo(a.Photos.Single())),"archive ZIP preserves photo, status, date and reason");
+                        var restored=new App(backup);
+                        Action<string> press=k=>restored.Btn(k).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        press("Archived"); restored.Refresh(a.Id);
+                        press("DeleteArchived"); press("DeleteArchived");
+                        Check(backup.Trees.Single().Species=="Pear" && restored.current.Archived &&
+                            restored.pendingDeleteButton==null && restored.Text("ConfirmArchiveDelete").Visibility==Visibility.Collapsed,
+                            "second archive click deletes only selected plant and resets confirmation");
+                    }
+                }
+            }
         }
 
         static void CheckPhotoUndo(string root,bool create)
@@ -246,6 +462,7 @@ namespace Orchard
                     store.ChangePhotos(apple(),names.ToList());
                     ui.Refresh(apple().Id);
                     ui.Edit(apple());
+                    Check(ui.UI<Grid>("CardReader").Visibility==Visibility.Collapsed,"editor hides pinned archive action");
                     remove(1); undo(1);
                     Check(ui.paths.SequenceEqual(names.Select(store.Photo)),"edit draft restores order");
                     remove(0); ui.Mode(false);
@@ -374,7 +591,7 @@ namespace Orchard
                 ui.ChangeLanguage("de");
                 ui.Mode(false);
                 ui.ShowHarvest();
-                Check(ui.Text("HarvestCount").Text.Contains("1 von 1") && Lang.Plants(2)=="2 Pflanzen","German harvest");
+                Check(ui.Text("HarvestCount").Text.Contains("1 von 1 Eintrag") && Lang.Plants(2)=="2 Pflanzen","German harvest");
                 ui.Edit(null);
                 ui.boxes[1].Accept(fruits.Single(x=>x.Name=="Saskatoon"));
                 Check(ui.Input("RootInput").Text=="","own roots not preselected for Saskatoon");
@@ -448,7 +665,7 @@ namespace Orchard
                 click("Slovenian"); click("CloseSettings");
                 ui.Mode(false);
                 ui.ShowHarvest();
-                Check(ui.Text("HarvestCount").Text.Contains("1 od 1") && (string)ui.Btn("AllHarvest").Content=="Združi vse","Slovenian harvest");
+                Check(ui.Text("HarvestCount").Text.Contains("1 od 1 vnosa") && (string)ui.Btn("AllHarvest").Content=="Združi vse","Slovenian harvest");
                 ui.Edit(null);
                 ui.boxes[1].Accept(fruits.Single(x=>x.Name=="Apple"));
                 ui.boxes[2].Accept(ui.boxes[2].Suggestions("nakljucni").First(x=>x.Name==SuggestBox.ChanceSeedling));
@@ -559,7 +776,8 @@ namespace Orchard
                     var ui=new App(store);
                     ui.ShowHarvest();
                     if(create) Check(ui.harvestMode==HarvestMode.Individual,"first harvest visit defaults to chronological order");
-                    else Check(ui.harvestMode==mode && ui.pinnedDay==0,"harvest mode and pinned day after restart: "+mode);
+                    else Check(ui.harvestMode==mode && ui.pinnedDay==0 && ui.TableDayPinned,
+                        "harvest mode, pinned day and table lock after restart: "+mode);
                     ui.ChangeHarvestMode(HarvestMode.Species);
                     var headers=ui.UI<Panel>("HarvestRows").Children.OfType<System.Windows.Controls.Primitives.ToggleButton>().ToArray();
                     if(create) {
@@ -567,10 +785,11 @@ namespace Orchard
                         headers[1].IsChecked=true;
                         headers[2].IsChecked=true;
                         headers[1].IsChecked=false;
-                        ui.ChangeHarvestMode(HarvestMode.Everything);
-                        var timeline=ui.UI<StackPanel>("SummaryTimeline").Children.OfType<HarvestTimeline>().Last();
-                        timeline.InspectDay(0,true);
-                        timeline.InspectDay(182,false);
+                        ui.ChangeHarvestMode(mode);
+                        ui.InspectDay(0,true);
+                        ui.ChangeHarvestMode(mode==HarvestMode.Everything?HarvestMode.Species:HarvestMode.Everything);
+                        Check(ui.TableDayPinned && ui.selectedDay==0 && ui.UI<FrameworkElement>("HarvestPin").Visibility==Visibility.Visible,
+                            "pinned day stays visible when switching views from "+mode);
                         ui.ChangeHarvestMode(mode);
                     } else {
                         Check(headers.Length==3 && headers[0].IsChecked==true && headers[1].IsChecked==false &&
@@ -1295,6 +1514,7 @@ namespace Orchard
                     CheckRemovedOptions(root);
                     CheckChanceSeedling(root,args[0]=="create");
                     CheckPlantingDates(root,args[0]=="create");
+                    CheckArchive(root,args[0]=="create");
                     CheckHarvest(root,args[0]=="create");
                     CheckRipeningPicker(root,args[0]=="create");
                     Check(VarietyNote.DocumentPage(1923,"11")==19 && VarietyNote.DocumentPage(1928,"8–9")==12 &&
@@ -1345,11 +1565,23 @@ namespace Orchard
                     Check(selection.Select(r=>r[0]).Distinct().Count()==27 && selection.All(r=>catalog.Search(r[0],r[1],r[2]).Any(x=>x.Name==r[2] && x.Source.Contains(r[4]=="SI22"?"SI 2022":"SI 2026"))),"all Slovenian selection entries searchable by species and edition");
                     if(args[0]=="create") {
                         Check(data.Trees.Count==0,"empty orchard");
+                        Check(ui.scene.Stretch==Stretch.UniformToFill,"preserve empty orchard illustration proportions");
+                        ui.Btn("Planned").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.Text("Greeting").Text=="No plants to display","planned empty state in a new orchard");
+                        ui.Btn("Start").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.editing && ui.Draft().Status=="Planned" && ui.MayDiscard(),"quick add starts planned without unsaved changes");
+                        ui.Cancel();
+                        ui.Refresh(null,true);
                         var picker=ui.boxes[0];
                         Func<string[]> orchardOptions=()=>picker.Suggestions("").Select(x=>x.Name).ToArray();
                         Check(orchardOptions().SequenceEqual(new[]{"All fruit species"}),"only All in empty orchard");
                         data.Trees.Add(new Tree{Species="Apple",Variety="Gala"});
+                        ui.Btn("Planned").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.NoPlannedPlants && ui.Btn("Start").Content.ToString().Contains("Add plants"),"quick add when only planted records exist");
                         data.Trees.Add(new Tree{Species="Jablana",Variety="Jazz",Status="Planned"});
+                        ui.Input("Search").Text="zzz-no-such-variety";
+                        Check(!ui.NoPlannedPlants && (string)ui.Btn("Start").Content=="Clear filters","planned search mismatch offers clear filters");
+                        ui.Refresh(null,true);
                         ui.Refresh(null);
                         Check(orchardOptions().SequenceEqual(new[]{"All fruit species","Apple"}) &&
                             ui.boxes[1].Suggestions("").Any(x=>x.Name=="Aronia"),"two apple aliases, no Aronia, full editor catalog");
@@ -1475,10 +1707,11 @@ namespace Orchard
                             banner.Arrange(new Rect(0,0,810,205));
                             ui.PaintHeader();
                             var drawing=(DrawingGroup)((DrawingBrush)banner.Background).Drawing;
-                            var rect=drawing.Children.OfType<ImageDrawing>().Single().Rect;
-                            Check(Math.Abs(rect.Width/rect.Height-1.5)<0.00001 && Math.Abs(rect.Width-banner.ActualWidth*.4)<.001 && rect.Top<=.001 &&
+                            var layer=drawing.Children.OfType<DrawingGroup>().Single();
+                            var rect=layer.Children.OfType<ImageDrawing>().Single().Rect;
+                            Check(Math.Abs(rect.Width/rect.Height-1.5)<0.00001 && layer.OpacityMask!=null && Math.Abs(rect.Width-banner.ActualWidth*.405)<.001 && rect.Top<=.001 &&
                                 Math.Abs(rect.Right-banner.ActualWidth)<0.001 && rect.Bottom>=banner.ActualHeight-.001,
-                                "aspect-preserving 40% species header "+fields[0]);
+                                "aspect-preserving blended species header "+fields[0]);
                             sample.Variety="Unlisted test cultivar 917";
                             ui.Display();
                             Check(ui.headerImage==speciesImage && catalog.PhotoFor(sample)==null,
@@ -1511,13 +1744,25 @@ namespace Orchard
                             Check(ui.headerImage is BitmapFrame && ui.UI<Border>("Banner").ToolTip.ToString().Contains("ChatGPT") &&
                                 (cultivarImage.Source==null)==(variety=="Unknown test cultivar 917"),"header and separate variety "+variety);
                             var host=ui.UI<Border>("Banner");
-                            foreach(var size in new[]{new Size(715,218),new Size(1590,315)}) {
+                            foreach(var size in new[]{new Size(500,180),new Size(715,218),new Size(1560,295),new Size(2400,295)}) {
                                 host.Height=size.Height;
                                 host.Measure(size);
                                 host.Arrange(new Rect(size));
                                 ui.PaintHeader();
                                 var group=(DrawingGroup)((DrawingBrush)host.Background).Drawing;
-                                var image=group.Children.OfType<ImageDrawing>().Single();
+                                var image=group.Children.OfType<DrawingGroup>().Single().Children.OfType<ImageDrawing>().Single();
+                                var fade=(GeometryDrawing)group.Children.Last();
+                                double start=fade.Bounds.Left;
+                                Check(start>=Math.Min(600,host.ActualWidth*.595)-.01 &&
+                                    (size.Width<1500 || (start<=host.ActualWidth*.41 && image.Rect.Width<=host.ActualHeight*2.15+.01)),
+                                    "header protects text and limits crop "+size.Width);
+                                var tile=(BitmapSource)((ImageBrush)fade.Brush).ImageSource;
+                                var pixels=new byte[tile.PixelWidth*4*tile.PixelHeight];
+                                tile.CopyPixels(pixels,tile.PixelWidth*4,0);
+                                int stride=tile.PixelWidth*4;
+                                Check(Enumerable.Range(0,tile.PixelHeight).All(y=>pixels[y*stride+3]==255 && pixels[(y+1)*stride-1]==0) &&
+                                    Enumerable.Range(0,tile.PixelHeight).Select(y=>pixels[y*stride+tile.PixelWidth/2*4]).Distinct().Count()>1,
+                                    "dithered header fades from opaque to transparent "+size.Width);
                                 Check(Math.Abs(host.ActualWidth-size.Width)<1 && Math.Abs(image.Rect.Right-host.ActualWidth)<0.001 &&
                                     Math.Abs(image.Rect.Width/image.Rect.Height-ui.headerImage.Width/ui.headerImage.Height)<0.00001,
                                     "header aspect ratio and right edge "+size.Width);

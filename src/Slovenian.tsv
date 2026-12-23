@@ -9,6 +9,7 @@ UiRipening	Ripening	Zorenje
 UiOverlappingVarieties	Overlapping varieties	Prekrivanje sort
 UiIndividualPlants	Individual plants	Posamezne rastline
 UiGroupBySpecies	Group by species	Združi po vrstah
+UiHarvestPinHint	Click the timeline to pin a date. Click the same date again or press Esc to unpin it.	S klikom na časovnico pripnete datum. S ponovnim klikom na isti datum ali s tipko Esc ga sprostite.
 UiGroupEverything	Group everything	Združi vse
 UiAllPlants	All plants	Vse rastline
 UiNoRipeningDate	No ripening date	Brez obdobja zorenja
@@ -50,6 +51,7 @@ UiWelcomeToMyOrchard	Welcome to My Orchard	Dobrodošli v My Orchard
 UiAddPhotos	Add photos	Dodaj fotografije
 UiPhotos	Photos	Fotografije
 UiNotes	Notes	Zapiski
+UiConfirmDelete	Confirm deletion	Potrdi brisanje
 UiDelete	Delete	Izbriši
 UiSavePlant	Save plant	Shrani rastlino
 UiFruitSpecies	Fruit species *	Sadna vrsta *
@@ -146,6 +148,9 @@ UiOpenPDF2010	Open PDF 2010	Odpri PDF 2010
 UiOpenPDF1928	Open PDF 1928	Odpri PDF 1928
 UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični sadjar 1923
 -	Your trees will appear here.	Tu bodo prikazane vaše rastline.
+-	No plants to display	Ni rastlin za prikaz
+-	Add the plants you plan to grow.	Dodajte načrtovane rastline za sajenje.
+-	Add plants	Dodaj rastline
 -	No matching trees.	Ni ustreznih rastlin.
 -	No matching trees	Ni ustreznih rastlin
 -	Keep photos, planting details and notes for every tree in your orchard. Add a tree to get started.	Za vsako rastlino shranite fotografije, podatke o sajenju in zapiske. Za začetek dodajte prvo rastlino.
@@ -162,7 +167,6 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Remove photo	Odstrani fotografijo
 -	Add more	Dodaj še
 -	Choose photos or drop them here	Izberite ali spustite fotografije
--	Add the first photo of this tree	Dodaj prvo fotografijo rastline
 -	My Orchard   ·   Photo\s	My Orchard   ·   Fotografija\s
 -	\sof\s	\sod\s
 -	Photo unavailable	Fotografija ni na voljo
@@ -171,8 +175,6 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Editing tree	Urejanje rastline
 -	Save changes	Shrani spremembe
 -	Discard unsaved changes?	Želite zavreči neshranjene spremembe?
--	Delete\s	Želite izbrisati rastlino\s
--	\sand its photos from this orchard?	\sin njene fotografije iz sadovnjaka?
 -	Could not delete the tree.\n\n	Rastline ni bilo mogoče izbrisati.\n\n
 -	My Orchard   ·   Working...	My Orchard   ·   Obdelovanje …
 -	Enter the fruit species.	Vnesite sadno vrsto.
@@ -382,3 +384,13 @@ fruit.grape	Table grape	Namizno grozdje
 -	day	dan
 -	days	dni
 -	With ripening period	Z obdobjem zorenja
+UiArchived	Archived	Arhivirane
+UiArchiveAction	Archive	Arhiviraj
+UiArchivePlant	Archive plant	Arhiviraj rastlino
+UiRestorePlant	Restore plant	Obnovi rastlino
+UiPermanentDelete	Delete permanently	Trajno izbriši
+UiArchiveReason	Reason (optional)	Razlog (neobvezno)
+-	Removed	Odstranjena
+-	Dead	Odmrla
+-	Other	Drugo
+-	Archived plant	Arhivirana rastlina

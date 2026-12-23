@@ -1,14 +1,33 @@
-My Orchard 0.6.0 for Windows 11
+My Orchard 0.7.0 for Windows 11
 
 Getting started
+The top bar shows the running version beside My Orchard.
 Double-click My Orchard.exe in the My Orchard folder. You can use the app
 without installing it, connecting to the internet, or signing in. Keep it
 in a folder where you have permission to save files.
 
-Upgrading from 0.5.0 or earlier
+Upgrading from 0.6.0 or earlier
 Use Backups > Export backup in the old app. Extract the new ZIP to a
 separate writable folder. Open the new app and choose Backups > Restore
 backup. Check your records and photos before removing the old folder.
+
+Plant archive
+All, Planted and Planned list active plants. On a plant card, choose
+Archive at the bottom. Type a reason or leave it blank. Choose
+Archive plant to save it with today's local date. Choose Cancel
+to leave the plant unchanged. To delete an active plant instead, select
+the trash icon next to Archive or in Edit plant. Select Confirm deletion
+on the same button to delete permanently. Press Esc or click elsewhere
+to cancel the deletion and keep your unsaved edits.
+Archived cards show dates as DD-MM-YYYY.
+Archived plants keep their details, notes and photos but do not appear on
+the map or in Harvest Overview. Select Archived to search and view them.
+Select the circular arrows (Restore plant) to return a record to its
+previous Planted or Planned status. To delete an archived plant, click
+the shredder, then Confirm deletion on the same button. Press Esc or
+click elsewhere to cancel. Permanent deletion cannot be undone.
+Backups include the archive. Restore them with version 0.7.0 or later.
+Older records open as active.
 
 Language / Jezik / Sprache
 Open Settings (gear icon) > Language and choose English, Slovenščina or Deutsch.
@@ -90,14 +109,15 @@ Harvest Overview
 • Group by species shows one row per species. Select the species to
   expand or collapse its plants. Hover over a bar to see which varieties
   are ripening on that day.
-• Group everything combines all dated plants in one row. Move the pointer
-  across the calendar to see the plants for a day. Click to pin a date.
-  With the timeline selected, press Left or Right to move one day at a time.
-  When the pointer leaves the timeline, the pinned date returns.
+• Group everything combines all dated plants in one row.
+• In all three views, move the pointer over the timeline to see which
+  plants ripen on a given day. Click to pin the date and plant list.
+  Click another day or press Left or Right to move the pin. Click the
+  pinned date again or press Esc to resume following the pointer.
 • In both grouped views, green shows recorded ripening periods. Dark green
   means two or more distinct named varieties overlap. Gaps remain blank,
   even within the date range shown for the group.
-• No ripening date lists all plants without a period, including records
+• No ripening date lists active plants without a period, including records
   from 0.2.2. Choose Edit on a plant row and save to refresh the overview.
   To edit a dated plant, use Individual plants or expand its species.
 • The last view, expanded species and pinned date are saved locally in
@@ -109,8 +129,9 @@ Finding plants and varieties
   Ripening time (January to December). Missing dates come last in date
   orders. Ties use A–Z. The app remembers the sort order on this device.
 • All fruit species lists the species in your planted and planned records.
-  Search plants and status filters do not narrow the options. Select All
-  fruit species or click × to clear the filter. It clears automatically
+  Archived lists only species in the archive. Searching does not narrow
+  the species options. Select All fruit species or click × to clear the
+  filter. It clears automatically
   if the last plant of that species is deleted or moved to another species.
 • Under Saskatoon, choose a variety to read its offline summary. Open
   source opens the cited website in your browser.
@@ -130,6 +151,7 @@ cultivar photograph appears separately below the variety details. Hover
 over an image for its source. Your personal photos stay in Photos.
 
 Photos
+Select + next to Photos on the plant card to add photos.
 When editing a tree, choose photos or drag them into Photos. The app
 accepts JPG, PNG, GIF, and BMP files up to 64 MB and 100 megapixels each.
 The Plants list always shows the fruit species icon or a neutral leaf

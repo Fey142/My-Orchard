@@ -131,10 +131,111 @@ namespace Orchard
 
         HarvestMode harvestMode;
         int? pinnedDay;
+        bool tableDayLocked;
+        bool TableDayPinned { get { return tableDayLocked && inspectedHarvest!=null; } }
+        HarvestGroup inspectedHarvest;
+        HarvestTimeline harvestScale;
+        int selectedDay,restingDay;
+
+        // One scale spans the entire plot, including gaps and expanded groups.
+        // Leave row hit testing alone so the existing band tooltips keep working.
+        void SetupHarvestCursor()
+        {
+            var plot=UI<Grid>("HarvestPlot");
+            plot.SizeChanged+=(s,e)=>PositionHarvestMarker();
+            UI<ScrollViewer>("HarvestPage").ScrollChanged+=(s,e)=>PositionHarvestMarker();
+            plot.PreviewMouseMove+=(s,e)=>InspectPosition(e.GetPosition(plot),false);
+            plot.MouseLeave+=(s,e)=>InspectDay(restingDay,false);
+            plot.PreviewMouseLeftButtonDown+=(s,e)=>{
+                if(!InspectPosition(e.GetPosition(plot),true)) return;
+                plot.Focus();
+                e.Handled=true;
+            };
+            // Group toggles already handle QueryCursor with a hand. Override it only on the date tracks.
+            plot.AddHandler(Mouse.QueryCursorEvent,new QueryCursorEventHandler((s,e)=>{
+                if(DayInPlot(e.GetPosition(plot))<0) return;
+                e.Cursor=Cursors.Cross;
+                e.Handled=true;
+            }),true);
+            plot.KeyDown+=(s,e)=>{
+                if(!plot.IsKeyboardFocused || (e.Key!=Key.Left && e.Key!=Key.Right)) return;
+                InspectDay((selectedDay+(e.Key==Key.Right?1:-1)+RipeningPeriod.Days)%RipeningPeriod.Days,true);
+                e.Handled=true;
+            };
+        }
+
+        int DayInPlot(Point point)
+        {
+            var plot=UI<Grid>("HarvestPlot");
+            if(harvestScale==null || harvestScale.ActualWidth<=0 || point.Y>=plot.ActualHeight) return -1;
+            var p=plot.TranslatePoint(point,harvestScale);
+            return p.Y<harvestScale.ActualHeight || p.X<0 || p.X>=harvestScale.ActualWidth ? -1 : harvestScale.DayAt(p.X);
+        }
+
+        bool InspectPosition(Point point,bool pin)
+        {
+            int day=DayInPlot(point);
+            if(pin && day<0) return false;
+            if(TableDayPinned) {
+                if(!pin) return day>=0;
+                if(day==pinnedDay) {
+                    ReleaseTableDay();
+                    return true;
+                }
+            }
+            InspectDay(day<0?restingDay:day,pin);
+            return day>=0;
+        }
+
+        void ReleaseTableDay()
+        {
+            // Keep the last day as the default when leaving the timeline.
+            tableDayLocked=false;
+            Show("HarvestPin",false);
+            SaveHarvestView();
+        }
+
+        void InspectDay(int day,bool pin)
+        {
+            if(inspectedHarvest==null) return;
+            if(selectedDay!=day) {
+                selectedDay=day;
+                PositionHarvestMarker();
+                ShowRipeningPlants(inspectedHarvest,day);
+            }
+            if(pin && (day!=pinnedDay || !tableDayLocked)) {
+                tableDayLocked=true;
+                Show("HarvestPin",true);
+                pinnedDay=restingDay=day;
+                SaveHarvestView();
+            }
+        }
+
+        void PositionHarvestMarker()
+        {
+            if(harvestScale==null || harvestScale.ActualWidth<=0) return;
+            var marker=UI<Grid>("HarvestMarker");
+            var plot=UI<Grid>("HarvestPlot");
+            var origin=harvestScale.TranslatePoint(new Point(0,harvestScale.ActualHeight),plot);
+            double x=origin.X+(selectedDay+.5)*harvestScale.ActualWidth/RipeningPeriod.Days;
+            marker.Margin=new Thickness(0,origin.Y,0,0);
+            marker.RenderTransform=new TranslateTransform(x-marker.Width/2,0);
+
+            // A long table can put the regular date readout below the viewport.
+            var page=UI<ScrollViewer>("HarvestPage");
+            double bottom=page.TranslatePoint(new Point(0,page.ViewportHeight),plot).Y;
+            bool clipped=bottom>origin.Y+36 && bottom<plot.ActualHeight+34;
+            Show("HarvestEdgeDate",clipped);
+            if(clipped) {
+                var badge=UI<Border>("HarvestEdgeDate");
+                Canvas.SetLeft(badge,Math.Max(0,Math.Min(plot.ActualWidth-badge.Width,x-badge.Width/2)));
+                Canvas.SetTop(badge,Math.Min(bottom,plot.ActualHeight)-34);
+            }
+        }
 
         void SaveHarvestView()
         {
-            db.SaveHarvestView(harvestMode,expandedSpecies,pinnedDay);
+            db.SaveHarvestView(harvestMode,expandedSpecies,pinnedDay,tableDayLocked);
         }
 
         void ChangeHarvestMode(HarvestMode mode)
@@ -147,10 +248,12 @@ namespace Orchard
 
         void SetupHarvest()
         {
+            SetupHarvestCursor();
             Click("HarvestTab",()=>ShowHarvest());
             var view=db.LoadHarvestView();
             harvestMode=view.SelectedMode;
             if(view.PinnedDay>=0 && view.PinnedDay<RipeningPeriod.Days) pinnedDay=view.PinnedDay;
+            tableDayLocked=pinnedDay.HasValue && view.TableDayLocked;
             expandedSpecies.UnionWith(view.Expanded);
             Click("IndividualHarvest",()=>ChangeHarvestMode(HarvestMode.Individual));
             Click("GroupHarvest",()=>ChangeHarvestMode(HarvestMode.Species));
@@ -290,61 +393,75 @@ namespace Orchard
             Btn("IndividualHarvest").Tag=harvestMode==HarvestMode.Individual?"active":null;
             Btn("GroupHarvest").Tag=grouped?"active":null;
             Btn("AllHarvest").Tag=combined?"active":null;
-            Show("HarvestLegend",grouped || combined);
+            Show("HarvestOverlapLegend",grouped || combined);
             var names=StringComparer.CurrentCultureIgnoreCase;
-            var all=db.Trees.OrderBy(t=>t.Ripening.HasValue?t.Ripening.Value.Start:Int32.MaxValue)
+            var all=db.ActivePlants.OrderBy(t=>t.Ripening.HasValue?t.Ripening.Value.Start:Int32.MaxValue)
                 .ThenBy(t=>catalog.SpeciesSortName(t.Species),names).ThenBy(t=>t.Variety,names)
                 .ThenBy(t=>t.Location,names).ToList();
             var dated=UI<StackPanel>("HarvestRows");
             var missing=UI<StackPanel>("UndatedRows");
+            harvestScale=null;
+            inspectedHarvest=null;
             dated.Children.Clear();
             missing.Children.Clear();
             var withDates=all.Where(t=>t.Ripening.HasValue).ToList();
-            Show("HarvestSummary",combined && withDates.Count>0);
+            bool hasDates=withDates.Count>0;
+            Show("HarvestSummary",combined && hasDates);
+            Show("HarvestPinHint",hasDates);
+            Show("HarvestMarker",hasDates);
+            Show("HarvestEdgeDate",false);
+            Show("HarvestFooter",hasDates);
+            var plot=UI<Grid>("HarvestPlot");
+            plot.Focusable=hasDates;
+            System.Windows.Automation.AutomationProperties.SetName(plot,Lang.T("Inspect ripening by day"));
             UI<StackPanel>("SummaryTimeline").Children.Clear();
             UI<WrapPanel>("SummaryPlants").Children.Clear();
             if(!combined) dated.Children.Add(HarvestRow(null,true));
-            if(combined) {
-                if(withDates.Count>0) RenderSummary(new HarvestGroup(catalog,Lang.T("All plants"),withDates));
-            } else if(grouped) {
+            if(hasDates) {
+                inspectedHarvest=new HarvestGroup(catalog,Lang.T("All plants"),withDates);
+                harvestScale=combined?RenderSummary(inspectedHarvest):
+                    ((Grid)dated.Children[0]).Children.OfType<HarvestTimeline>().Single();
+                harvestScale.SizeChanged+=(s,e)=>PositionHarvestMarker();
+                var today=DateTime.Today;
+                int first=RipeningPeriod.Index(today.Month,today.Day);
+                if(!inspectedHarvest.Active[first]) first=Array.IndexOf(inspectedHarvest.Overlap,true);
+                restingDay=pinnedDay ?? (first<0?inspectedHarvest.Range.Start:first);
+                selectedDay=-1;
+                InspectDay(restingDay,false);
+            }
+            Show("HarvestPin",TableDayPinned);
+            if(grouped) {
                 var groups=withDates.GroupBy(t=>catalog.SpeciesSortName(t.Species),StringComparer.OrdinalIgnoreCase)
                     .Select(g=>new HarvestGroup(catalog,g.Key,g)).OrderBy(g=>g.Range.Start).ThenBy(g=>g.Species,names);
                 foreach(var group in groups) AddHarvestGroup(dated,group,revealId);
-            } else {
+            } else if(!combined) {
                 foreach(var tree in withDates) AddHarvestPlant(dated,tree,revealId);
             }
             foreach(var tree in all.Where(t=>!t.Ripening.HasValue)) AddHarvestPlant(missing,tree,revealId);
             int count=withDates.Count;
-            Text("HarvestCount").Text=Lang.Translated?Lang.T("With ripening period")+": "+count+Lang.T(" of ")+db.Trees.Count:count+" of "+db.Trees.Count+" plants with a ripening period";
+            int total=all.Count;
+            string entries=Lang.Code=="sl" ? (total%100==1?"vnosa":"vnosov") :
+                Lang.Code=="de" ? (total==1?"Eintrag":"Einträgen") : (total==1?"entry":"entries");
+            Text("HarvestCount").Text=Lang.T("With ripening period")+": "+count+Lang.T(" of ")+total+" "+entries;
             Text("UndatedCount").Text=missing.Children.Count.ToString(CultureInfo.InvariantCulture);
             Show("HarvestEmpty",count==0);
-            Text("HarvestEmpty").Text=db.Trees.Count==0?Lang.T("Add a plant to start your harvest calendar."):
+            Text("HarvestEmpty").Text=all.Count==0?Lang.T("Add a plant to start your harvest calendar."):
                 Lang.T("Edit a plant below to add its ripening period.");
             Show("UndatedEmpty",missing.Children.Count==0);
             if(missing.Children.Count>0) missing.Children.Insert(0,HarvestRow(null,false));
         }
 
-        void RenderSummary(HarvestGroup group)
+        HarvestTimeline RenderSummary(HarvestGroup group)
         {
             int species=group.Plants.Select(t=>catalog.HarvestSpeciesKey(t.Species)).Distinct(StringComparer.OrdinalIgnoreCase).Count();
             int count=group.Plants.Length;
             Text("SummaryCounts").Text=Lang.Plants(count)+" · "+Lang.Count(species,"species","species","vrsta","vrsti","vrste","vrst");
             Text("SummaryRange").Text=group.Range.ToString();
             var timeline=UI<StackPanel>("SummaryTimeline");
-            timeline.Children.Add(new HarvestTimeline(theme,null));
-            var band=new HarvestTimeline(theme,group.Range,group,true);
-            timeline.Children.Add(band);
-            band.DayChanged+=day=>ShowRipeningPlants(group,day);
-            band.DayPinned+=day=>{
-                if(day==pinnedDay) return;
-                pinnedDay=day;
-                SaveHarvestView();
-            };
-            // Start on a meaningful date until the user pins one.
-            var today=DateTime.Today;
-            int first=RipeningPeriod.Index(today.Month,today.Day);
-            if(!group.Active[first]) first=Array.IndexOf(group.Overlap,true);
-            band.InspectDay(pinnedDay ?? (first<0?group.Range.Start:first),false);
+            var scale=new HarvestTimeline(theme,null);
+            timeline.Children.Add(scale);
+            timeline.Children.Add(new HarvestTimeline(theme,group.Range,group,true));
+            return scale;
         }
 
         void ShowRipeningPlants(HarvestGroup group,int day)
@@ -484,49 +601,20 @@ namespace Orchard
         GeometryGroup bands;
 
 
-        readonly bool interactive;
-        int selectedDay=-1,restingDay=-1;
-        public event Action<int> DayChanged,DayPinned;
+        readonly bool summary;
 
-        int DayAt(double x)
+        internal int DayAt(double x)
         {
             return Math.Max(0,Math.Min(RipeningPeriod.Days-1,(int)(x*RipeningPeriod.Days/ActualWidth)));
         }
 
-        internal void InspectDay(int day,bool pin)
-        {
-            if(restingDay<0 || pin) restingDay=day;
-            if(selectedDay!=day) {
-                selectedDay=day;
-                if(DayChanged!=null) DayChanged(day);
-                InvalidateVisual();
-            }
-            if(pin && DayPinned!=null) DayPinned(day);
-        }
-
-        public HarvestTimeline(Palette theme,RipeningPeriod? period,HarvestGroup group=null,bool interactive=false)
+        public HarvestTimeline(Palette theme,RipeningPeriod? period,HarvestGroup group=null,bool summary=false)
         {
             this.theme=theme;
             this.period=period;
             this.group=group;
-            this.interactive=interactive;
-            if(interactive) {
-                Focusable=true;
-                Cursor=Cursors.Cross;
-                System.Windows.Automation.AutomationProperties.SetName(this,Lang.T("Inspect ripening by day"));
-                MouseMove+=(s,e)=>InspectDay(DayAt(e.GetPosition(this).X),false);
-                MouseLeave+=(s,e)=>InspectDay(restingDay,false);
-                MouseLeftButtonDown+=(s,e)=>{
-                    Focus();
-                    InspectDay(DayAt(e.GetPosition(this).X),true);
-                    e.Handled=true;
-                };
-                KeyDown+=(s,e)=>{
-                    if(e.Key!=Key.Left && e.Key!=Key.Right) return;
-                    InspectDay((selectedDay+(e.Key==Key.Right?1:-1)+RipeningPeriod.Days)%RipeningPeriod.Days,true);
-                    e.Handled=true;
-                };
-            } else if(group!=null) {
+            this.summary=summary;
+            if(!summary && group!=null) {
                 var hint=new TextBlock{MaxWidth=340,TextWrapping=TextWrapping.Wrap};
                 ToolTip=hint;
                 int previous=-1;
@@ -537,7 +625,7 @@ namespace Orchard
                 };
             }
             VerticalAlignment=VerticalAlignment.Center;
-            Height=interactive?62:period.HasValue?42:48;
+            Height=summary?62:period.HasValue?42:48;
             if(period.HasValue) {
                 var range=period.Value;
                 if(group==null) ToolTip=range.First+" – "+range.Last+" · "+Lang.Days(range.Length);
@@ -550,7 +638,7 @@ namespace Orchard
         // ends of a range that wraps from December to January.
         protected override HitTestResult HitTestCore(PointHitTestParameters hit)
         {
-            if(interactive && new Rect(RenderSize).Contains(hit.HitPoint)) return new PointHitTestResult(this,hit.HitPoint);
+            if(summary && new Rect(RenderSize).Contains(hit.HitPoint)) return new PointHitTestResult(this,hit.HitPoint);
             return bands!=null && bands.FillContains(hit.HitPoint)
                 ? new PointHitTestResult(this,hit.HitPoint) : null;
         }
@@ -609,7 +697,7 @@ namespace Orchard
             if(header) return;
 
             var range=period.Value;
-            double thickness=interactive?26:18;
+            double thickness=summary?26:18;
             bands=new GeometryGroup();
             Action<int,int> add=(start,end)=>bands.Children.Add(new RectangleGeometry(
                 new Rect(start*unit,(height-thickness)/2,(end-start+1)*unit,thickness),4,4));
@@ -635,18 +723,6 @@ namespace Orchard
                 }
             }
             dc.Pop();
-            if(interactive && selectedDay>=0) {
-                var marker=new Pen(theme["DayMarker"],2);
-                double x=(selectedDay+.5)*unit;
-                dc.DrawLine(marker,new Point(x,0),new Point(x,height));
-                var triangle=new StreamGeometry();
-                using(var ctx=triangle.Open()) {
-                    ctx.BeginFigure(new Point(x-5,0),true,true);
-                    ctx.LineTo(new Point(x+5,0),true,false);
-                    ctx.LineTo(new Point(x,7),true,false);
-                }
-                dc.DrawGeometry(marker.Brush,null,triangle);
-            }
         }
     }
 }
