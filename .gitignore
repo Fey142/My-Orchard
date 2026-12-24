@@ -39,11 +39,14 @@
 !/src/PlantingDate.cs
 !/src/Harvest.cs
 !/src/Art.cs
+!/src/OrchardPanorama.png
 !/src/Catalog.cs
 !/src/Map.cs
 !/src/MapProjection.cs
 !/src/OnlineMap.cs
 !/src/MapTiles.cs
+!/src/MapLoading.cs
+!/src/MapLoadingTests.cs
 !/src/AutoMaps.cs
 !/src/Pof.cs
 !/src/PofMap.cs

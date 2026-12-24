@@ -37,12 +37,20 @@ namespace Orchard
 
     sealed partial class App
     {
-        internal const string ReleaseVersion="0.7.1";
+        // This project uses the Framework compiler directly. Opt into the
+        // operating system's protocol selection before the first HTTP client.
+        static App() {
+            AppContext.SetSwitch("Switch.System.Net.DontEnableSystemDefaultTlsVersions",false);
+            AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
+        }
+
+        internal const string ReleaseVersion="0.8.0";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
-        readonly ImageBrush scene=new ImageBrush(Art.Scene(false)){Stretch=Stretch.UniformToFill};
-        readonly ImageSource orchardHeader=Art.Scene(true);
+        static readonly ImageSource panorama=Art.Scene();
+        readonly ImageBrush scene=new ImageBrush(panorama){Stretch=Stretch.UniformToFill};
+        readonly ImageSource orchardHeader=panorama;
         string filter="All", draftStatus;
         Tree current, original, pendingDeletePlant;
         Button pendingDeleteButton;
@@ -267,9 +275,9 @@ namespace Orchard
         {
             var reader=UI<ScrollViewer>("Reader");
             var banner=UI<Border>("Banner");
-            // Fit the whole landscape when space permits, leaving room for the action below.
+            // Keep the original banner proportions independently of the source image.
             banner.Height=current==null && reader.ActualWidth>0
-                ?Math.Min(reader.ActualWidth*scene.ImageSource.Height/scene.ImageSource.Width,reader.ActualHeight*.52)
+                ?Math.Min(reader.ActualWidth*280.0/900,reader.ActualHeight*.52)
                 :Double.NaN;
         }
 
@@ -296,7 +304,6 @@ namespace Orchard
                 .Select(catalog.PlantRow);
             OrderPlantList(rows,id,(string)UI<ComboBox>("PlantSort").SelectedValue);
             Text("Count").Text=list.Items.Count.ToString();
-            Text("ListEmpty").Text=NoPlannedPlants ? Lang.T("No plants to display") : db.Trees.Count==0 ? Lang.T("Your trees will appear here.") : Lang.T("No matching trees.");
             Show("ListEmpty",list.Items.Count==0);
             Display();
         }
@@ -312,13 +319,21 @@ namespace Orchard
             SizeWelcomeScene();
             SelectHeader(current);
             if(!found) {
+                bool emptyArchive=filter=="Archived" && !db.Trees.Any(t=>t.Archived);
+                Show("Prompt",!emptyArchive);
+                Show("Start",!emptyArchive);
+                if(emptyArchive) {
+                    Text("ListEmpty").Text=Text("Greeting").Text=Lang.T("No archived plants.");
+                    return;
+                }
                 if(NoPlannedPlants) {
-                    Text("Greeting").Text=Lang.T("No plants to display");
+                    Text("ListEmpty").Text=Text("Greeting").Text=Lang.T("No plants to display");
                     Text("Prompt").Text=Lang.T("Add the plants you plan to grow.");
                     Btn("Start").Content="+   "+Lang.T("Add plants");
                     return;
                 }
                 bool empty=db.Trees.Count==0;
+                Text("ListEmpty").Text=empty?Lang.T("Your trees will appear here."):Lang.T("No matching trees.");
                 Text("Greeting").Text=empty?Lang.T("Welcome to My Orchard"):Lang.T("No matching trees");
                 Text("Prompt").Text=empty?Lang.T("Keep photos, planting details and notes for every tree in your orchard. Add a tree to get started."):Lang.T("Try a different search or clear the filters to see all your trees.");
                 Btn("Start").Content=empty?Lang.T("+   Add your first tree"):Lang.T("Clear filters");

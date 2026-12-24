@@ -33,6 +33,9 @@ namespace Orchard
             Add("Line","DFE5DC","344F42","414141");
             Add("HarvestOverlap","103C2C","34835C","34835C");
             Add("HarvestActive","347650","7CCC97","7CCC97");
+            Add("HarvestMixed","898D4A","898D4A","898D4A");
+            Add("HarvestPlanned","DC983A","FFD396","FFD396");
+            Add("HarvestPlannedOverlap","A6600C","DC983A","DC983A");
             Add("OnAccent","FFFFFF","0C291C","102239");
             Add("SelectedChip","FFFFFF","335844","424242");
             Add("AccentText","1C5739","B0F1CC","C8DEFF");

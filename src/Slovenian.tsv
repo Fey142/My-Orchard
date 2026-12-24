@@ -3,10 +3,14 @@ UiSettings	Settings	Nastavitve
 UiBackups	Backups	Varnostne kopije
 UiReferences	References	Viri
 UiPlants	Plants	Rastline
+UiCalendar	Calendar	Koledar
 UiOrchardMap	Orchard Map	Zemljevid sadovnjaka
 UiHarvestOverview	Harvest Overview	Pregled zorenja
 UiRipening	Ripening	Zorenje
-UiOverlappingVarieties	Overlapping varieties	Prekrivanje sort
+UiShowPlannedHarvest	Show planned plants	Prikaži načrtovane rastline
+-	Planned plants are hidden.	Načrtovane rastline so skrite.
+UiPlantedRipening	Ripening of planted plants	Zorenje posajenih rastlin
+UiPlannedRipening	Ripening of planned plants	Zorenje načrtovanih rastlin
 UiIndividualPlants	Individual plants	Posamezne rastline
 UiGroupBySpecies	Group by species	Združi po vrstah
 UiHarvestPinHint	Click the timeline to pin a date. Click the same date again or press Esc to unpin it.	S klikom na časovnico pripnete datum. S ponovnim klikom na isti datum ali s tipko Esc ga sprostite.
@@ -149,6 +153,7 @@ UiOpenPDF1928	Open PDF 1928	Odpri PDF 1928
 UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični sadjar 1923
 -	Your trees will appear here.	Tu bodo prikazane vaše rastline.
 -	No plants to display	Ni rastlin za prikaz
+-	No archived plants.	Ni arhiviranih rastlin.
 -	Add the plants you plan to grow.	Dodajte načrtovane rastline za sajenje.
 -	Add plants	Dodaj rastline
 -	No matching trees.	Ni ustreznih rastlin.
@@ -191,6 +196,10 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	My Orchard backup (*.zip)	Varnostna kopija My Orchard (*.zip)
 -	Loading map…	Nalaganje zemljevida …
 -	Some images unavailable. Retry or use another layer.	Nekateri posnetki niso na voljo. Poskusite znova.
+-	Preparing POF RGB…	Pripravljam ortofoto POF RGB …
+-	Map ready	Zemljevid je naložen
+-	Preparing map…	Pripravljam zemljevid …
+-	POF unavailable. Showing fallback imagery.	POF ni na voljo. Prikazana je rezervna podlaga.
 -	Loading CLSS POF RGB…	Nalagam CLSS POF RGB…
 -	CLSS download limit reached. Using fallback where available.	Dosežena je omejitev prenosov CLSS. Kjer je mogoče, bo prikazana rezervna podlaga.
 -	Auto · GURS DOF025 · Slovenia	Samodejno · GURS DOF025 · Slovenija

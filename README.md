@@ -6,11 +6,11 @@
 
 **My Orchard is a free Windows desktop application for home growers and fruit enthusiasts.** Plan plantings, keep a record of each plant, and explore traditional and regional fruit cultivars. The orchard journal works offline without an account. The map displays satellite and aerial imagery online without an API key.
 
-[Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Plant archive](#plant-archive) · [Harvest Overview](#harvest-overview) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
+[Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Orchard 0.7.1](https://github.com/Fey142/My-Orchard/releases/tag/0.7.1)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Orchard 0.8.0](https://github.com/Fey142/My-Orchard/releases/tag/0.8.0)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.7.1/My-Orchard-0.7.1-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.7.1/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.0/My-Orchard-0.8.0-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.0/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -18,7 +18,7 @@
 
 *The Beličnik card in My Orchard 0.7.0. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.7.1** · [Orchard Map in Slovenia](#aerial-imagery-for-slovenia) now uses 16 cm GURS imagery. Zoom in to download the visible sheets, then revisit the area offline.
+**New in 0.8.0** · Use [Calendar](#calendar) to compare planned and planted harvests or hide planned plants. Open **Location** for the map with progress and manual retry. The empty archive now has its own message, and a new panorama appears in empty views.
 
 ## About My Orchard
 
@@ -29,7 +29,7 @@ The project has a particular interest in Slovenian and Central European fruit gr
 ## Key features
 
 - Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface, all 74 species names and 472 distinct cultivar summaries are available offline.
-- Plan the harvest with a [ripening calendar](#harvest-overview) for individual plants, each species or the whole orchard.
+- Plan the harvest with a [ripening calendar](#calendar) for individual plants, each species or the whole orchard.
 - Search plants by text, status and species. **All fruit species** lists species from active records, or from the archive when **Archived** is selected. **Add plant** and **Edit plant** still offer the full catalog.
 - Sort by species and variety, planting year or ripening time. The app remembers the last sort order.
 - Choose **Daylight Blaze**, **Mossy Midnight** or **Charcoal Grove** under **Settings → Color Palette**. These names stay in English in all three languages.
@@ -84,15 +84,17 @@ The latest catalog review added 165 combinations across 20 previously covered sp
 
 Start with **Planned** plants and a written location such as “North fence”. If there are no planned plants, the shortcut in **Planned** opens the form with this status selected. You can use the tree list and location descriptions without setting up a map.
 
-Open **Orchard Map** and search for a place or coordinates. Imagery loads automatically. Zoom around the pointer with the wheel, drag to pan, or select **Fit to view**. Select a fruit marker to open its tree. Click an empty location and choose **Add tree here** to open a new record with coordinates. Only **Save plant** writes the record.
+The map shows progress while downloading and preparing imagery. Wide views use lower-resolution imagery. If loading fails, the last usable layer stays aligned with your markers. Select **Retry** when the connection is available again.
+
+Open **Location** and search for a place or coordinates. Imagery loads automatically. Zoom around the pointer with the wheel, drag to pan, or select **Fit to view**. Select a fruit marker to open its tree. Click an empty location and choose **Add tree here** to open a new record with coordinates. Only **Save plant** writes the record.
 
 To position a tree, use the pin beside **Location**, click the trunk position, and choose **Confirm location**. The coordinates remain in the draft until you save the tree. **Cancel** returns to the form without changing the prior position. Coordinates and written descriptions are stored separately.
 
-## Harvest Overview
+## Calendar
 
 Want to know what ripens together in September, or where the gaps are in summer? Open **Add plant** or **Edit plant** and set **Ripening period** from your own observations. Select **13 Jul** to mark **13–19 Jul**, then choose **26 Jul** to extend the range. Confirm and save the plant. The three-month picker centers the selected month. For ranges longer than 100 days it tries swapping the dates once, then asks for a correction if needed. This optional period repeats annually, can cross New Year and is independent of **Planting Date**.
 
-[![Harvest Overview showing three varieties ripening on 16 September and two plants without dates](docs/screenshots/harvest-overview.png?v=0.7.0)](docs/screenshots/harvest-overview.png)
+[![Calendar showing three varieties ripening on 16 September and two plants without dates](docs/screenshots/harvest-overview.png?v=0.7.0)](docs/screenshots/harvest-overview.png)
 
 *In this sample orchard, Zlati delišes, Conference and Rdeči delišes ripen together on 16 September. The blank stretch before Ontario in October shows a gap in the recorded periods.*
 
@@ -104,7 +106,9 @@ Want to know what ripens together in September, or where the gaps are in summer?
 
 In all three views, click the timeline to pin the date and the list of ripening plants. Click another date or use the arrow keys to move the pin. Click the pinned date again or press **Esc** to release it.
 
-The timeline divides each month into weekly intervals. Green marks recorded periods. In both grouped views, dark green marks days when distinct named varieties overlap. Days without a recorded period stay blank.
+Green bands show planted plants and amber bands show planned plants. In grouped views, olive marks dates shared by both. Darker shades mark overlapping varieties of the same status. Gaps remain blank.
+
+Turn off **Show planned plants** to see only planted plants in all three views, counts and lists, including **No ripening date**. Calendar remembers your choice, view, expanded groups and pinned date.
 
 **No ripening date** keeps active plants without a period visible, including those from earlier versions. Choose **Edit** to add a period. Saving immediately updates the overview. The app remembers your last view, expanded species and pinned day.
 
@@ -139,7 +143,7 @@ These views show 0.7.0 with fictional plant records. Select an image to open it 
 | [Plants](docs/screenshots/tree-details.png) | [Add plant](docs/screenshots/add-tree.png) |
 | --- | --- |
 | [![Apple card with the new footer](docs/screenshots/tree-details.png?v=0.7.0)](docs/screenshots/tree-details.png) | [![Planning a Conference pear](docs/screenshots/add-tree.png?v=0.7.0)](docs/screenshots/add-tree.png) |
-| [Harvest Overview](docs/screenshots/harvest-overview.png) | [Orchard Map](docs/screenshots/orchard-map.png) |
+| [Calendar](docs/screenshots/harvest-overview.png) | [Location](docs/screenshots/orchard-map.png) |
 | [![Combined ripening timeline in September](docs/screenshots/harvest-overview.png?v=0.7.0)](docs/screenshots/harvest-overview.png) | [![Ten active plants on a synthetic test plot](docs/screenshots/orchard-map.png?v=0.7.0)](docs/screenshots/orchard-map.png) |
 
 See the [archived plant card](#plant-archive) above. The map uses a synthetic test plot supplied to the local GeoTIFF viewer. The illustration is not aerial imagery or a bundled map.
@@ -156,7 +160,7 @@ The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog ph
 
 The version number appears beside **My Orchard** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. Keep both DLLs beside it. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Orchard using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.7.0 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
+**Upgrading from 0.7.1 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
 
 ### Reference books
 
@@ -186,7 +190,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\src\restore-books.ps1 
 
 ### Automatic satellite and aerial imagery
 
-Select **Orchard Map** or the pin beside **Location** to open the map. Press **Ctrl+F** to focus the map search. Type a place name such as `Ljubljana` and press **Enter** or choose **Search**. Click a suggestion or use the arrow keys and **Enter**. To narrow results, add a region or country after a comma, e.g. `Springfield, Massachusetts`. The search accepts names without accents. Selecting a town moves the view. Click the trunk location separately to place a tree.
+Select **Location** or the pin beside **Location** to open the map. Press **Ctrl+F** to focus the map search. Type a place name such as `Ljubljana` and press **Enter** or choose **Search**. Click a suggestion or use the arrow keys and **Enter**. To narrow results, add a region or country after a comma, e.g. `Springfield, Massachusetts`. The search accepts names without accents. Selecting a town moves the view. Click the trunk location separately to place a tree.
 
 Place names come from a local [GeoNames](https://www.geonames.org/) extract of worldwide towns and cities with additional settlements in Slovenia. Coverage is incomplete and does not include street addresses. Search text stays on your device. Displaying the resulting area requests map imagery online.
 
@@ -215,7 +219,7 @@ The global view covers the Web Mercator range (approximately 85.05° S to 85.05�
 
 The map uses GURS when you zoom in on Slovenia. Search for a nearby town or enter latitude and longitude. Click the trunk position, check the orange dot and choose **Add tree here**. To move an existing tree, use the location pin in **Edit plant** and confirm the new point before saving.
 
-My Orchard 0.7.1 prefers **GURS CLSS 2023–2025 POF RGB** (16 cm per pixel). Zoom in to level 17 or closer and pause over your orchard. My Orchard uses the [CLSS viewer](https://clss.si/) through the Microsoft Edge WebView2 Runtime to select the visible kilometre squares and follow their public POF links. It checks each GeoTIFF's D96/TM registration, dimensions and pixel spacing before displaying it. The original 6250 × 6250 sheets form a continuous map, with smaller previews for wider views.
+My Orchard 0.8.0 prefers **GURS CLSS 2023–2025 POF RGB** (16 cm per pixel). Zoom in to level 17 or closer and pause over your orchard. My Orchard uses the [CLSS viewer](https://clss.si/) through the Microsoft Edge WebView2 Runtime to select the visible kilometre squares and follow their public POF links. It checks each GeoTIFF's D96/TM registration, dimensions and pixel spacing before displaying it. The original 6250 × 6250 sheets form a continuous map, with smaller previews for wider views.
 
 Only views covering up to 10 sheets trigger new downloads. The app fetches one missing sheet at a time and counts up to 20 attempts per rolling 24 hours on this Windows profile. The [provider's limits](https://assets.flycom.si/clss/navodila_pregledovalnik_clss.pdf#page=7) also apply to downloads made elsewhere. A single file can exceed 80 MB. Zooming out or leaving the area cancels work that is no longer needed.
 
@@ -240,7 +244,7 @@ English is the default. Open the gear icon and choose **Settings → Language**.
 3. Choose a rootstock or **Unknown**. Set the status to **Planned** or **Planted**.
 4. Add a location, planting date, photos, or notes as needed. Click **Save plant**.
 5. Find the tree in the list. Use **Edit plant** and **Save changes** to update it.
-6. Open **Harvest Overview** and choose **Edit** beside a plant under **No ripening date**. Add a period and save to see it on the timeline.
+6. Open **Calendar** and choose **Edit** beside a plant under **No ripening date**. Add a period and save to see it on the timeline.
 7. Choose **Backups → Export backup** and keep the ZIP on a separate device.
 
 ## Technology stack
@@ -257,7 +261,7 @@ English is the default. Open the gear icon and choose **Settings → Language**.
 
 ## Privacy and local data storage
 
-The journal and local map require no cloud service. Opening **Orchard Map** or the location picker automatically requests imagery when using the online map. The app does not request map tiles at startup. Each selected provider (EOX, GURS, basemap.at, swisstopo or OpenAerialMap) receives your IP address and the requested tile area, which can reveal the approximate orchard location. The app renders markers locally and sends no tree records, notes or personal photos.
+The journal and local map require no cloud service. Opening **Location** or the location picker automatically requests imagery when using the online map. The app does not request map tiles at startup. Each selected provider (EOX, GURS, basemap.at, swisstopo or OpenAerialMap) receives your IP address and the requested tile area, which can reveal the approximate orchard location. The app renders markers locally and sends no tree records, notes or personal photos.
 
 The app caches viewed tiles under `%LOCALAPPDATA%\My Orchard Public` in separate `CLSS-2023-2025`, `GURS`, `EOX2016`, `basemap.at`, `swisstopo` and `OpenAerialMap` folders. These caches can reveal viewed areas. The CLSS folder includes downloaded sheets, the viewer profile and the local request counter. The viewer receives the centers of requested kilometre squares. Map caches are separate from orchard backups.
 

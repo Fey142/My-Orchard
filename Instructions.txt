@@ -1,4 +1,4 @@
-My Orchard 0.7.1 for Windows 11
+My Orchard 0.8.0 for Windows 11
 
 Getting started
 The top bar shows the running version beside My Orchard.
@@ -7,7 +7,7 @@ without installing it, connecting to the internet, or signing in. Keep it
 in a folder where you have permission to save files. Keep both DLLs,
 Catalog and references beside the executable.
 
-Upgrading from 0.7.0 or earlier
+Upgrading from 0.7.1 or earlier
 Use Backups > Export backup in the old app. Extract the new ZIP to a
 separate writable folder. Open the new app and choose Backups > Restore
 backup. Check your records and photos before removing the old folder.
@@ -22,7 +22,7 @@ on the same button to delete permanently. Press Esc or click elsewhere
 to cancel the deletion and keep your unsaved edits.
 Archived cards show dates as DD-MM-YYYY.
 Archived plants keep their details, notes and photos but do not appear on
-the map or in Harvest Overview. Select Archived to search and view them.
+the map or in Calendar. Select Archived to search and view them.
 Select the circular arrows (Restore plant) to return a record to its
 previous Planted or Planned status. To delete an archived plant, click
 the shredder, then Confirm deletion on the same button. Press Esc or
@@ -102,11 +102,11 @@ Ripening period
   changes in the picker. Clear removes the range from the form.
   Save the plant to apply your changes.
 
-Harvest Overview
+Calendar
 • Individual plants lists plants by the start of their ripening period.
   Compare full dates on the annual timeline. Thin lines divide each
   month into seven-day intervals starting on the first of the month.
-  Hover over a green bar to see details.
+  Hover over a bar to see details.
 • Group by species shows one row per species. Select the species to
   expand or collapse its plants. Hover over a bar to see which varieties
   are ripening on that day.
@@ -115,9 +115,8 @@ Harvest Overview
   plants ripen on a given day. Click to pin the date and plant list.
   Click another day or press Left or Right to move the pin. Click the
   pinned date again or press Esc to resume following the pointer.
-• In both grouped views, green shows recorded ripening periods. Dark green
-  means two or more distinct named varieties overlap. Gaps remain blank,
-  even within the date range shown for the group.
+• Green bands show planted plants and amber bands show planned plants. In grouped views, olive marks dates shared by both. Darker shades mark overlapping varieties of the same status. Gaps remain blank.
+• Turn off Show planned plants to see only planted plants in all three views, counts and lists, including No ripening date. Calendar remembers your choice, view, expanded groups and pinned date.
 • No ripening date lists active plants without a period, including records
   from 0.2.2. Choose Edit on a plant row and save to refresh the overview.
   To edit a dated plant, use Individual plants or expand its species.
@@ -164,8 +163,9 @@ within five seconds to restore it. Changes in a form take effect on save.
 Removing a photo from a saved card takes effect immediately. The original
 file you imported stays intact.
 
-Orchard Map
-Open Orchard Map. Type a town such as Ljubljana and press Enter or
+Location
+The map shows progress while downloading and preparing imagery. Wide views use lower-resolution imagery. If loading fails, the last usable layer stays aligned with your markers. Select Retry when the connection is available again.
+Open Location. Type a town such as Ljubljana and press Enter or
 select Search. Click a suggestion or use the arrow keys and Enter.
 You can omit accents or add a country, e.g. Sydney, Australia.
 Place search moves the map. Click separately to mark a tree.

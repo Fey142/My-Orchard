@@ -67,6 +67,8 @@ namespace Orchard
         public readonly Tree[] Plants;
         public readonly RipeningPeriod Range;
         public readonly bool[] Active=new bool[RipeningPeriod.Days];
+        public readonly bool[] Planted=new bool[RipeningPeriod.Days];
+        public readonly bool[] Planned=new bool[RipeningPeriod.Days];
         public readonly bool[] Overlap=new bool[RipeningPeriod.Days];
         public readonly string CountLabel;
 
@@ -79,12 +81,14 @@ namespace Orchard
             bool wraps=false;
             foreach(var tree in Plants) {
                 var period=tree.Ripening.Value;
+                var statusDays=tree.Status=="Planned"?Planned:Planted;
                 string variety=catalog.HarvestVarietyKey(tree);
                 if(variety!=null) varieties.Add(variety);
                 int start=period.Start, length=period.Length;
                 wraps|=period.End<start;
                 for(int i=0;i<length;i++) {
                     int day=(start+i)%Active.Length;
+                    statusDays[day]=true;
                     Active[day]=true;
                     if(variety==null) continue;
                     if(firstVariety[day]==null) firstVariety[day]=variety;
@@ -233,9 +237,11 @@ namespace Orchard
             }
         }
 
+        bool IncludePlanned { get { return UI<CheckBox>("ShowPlannedHarvest").IsChecked==true; } }
+
         void SaveHarvestView()
         {
-            db.SaveHarvestView(harvestMode,expandedSpecies,pinnedDay,tableDayLocked);
+            db.SaveHarvestView(harvestMode,expandedSpecies,pinnedDay,tableDayLocked,!IncludePlanned);
         }
 
         void ChangeHarvestMode(HarvestMode mode)
@@ -255,6 +261,11 @@ namespace Orchard
             if(view.PinnedDay>=0 && view.PinnedDay<RipeningPeriod.Days) pinnedDay=view.PinnedDay;
             tableDayLocked=pinnedDay.HasValue && view.TableDayLocked;
             expandedSpecies.UnionWith(view.Expanded);
+            var planned=UI<CheckBox>("ShowPlannedHarvest");
+            planned.IsChecked=!view.HidePlanned;
+            RoutedEventHandler filterChanged=(s,e)=>{ SaveHarvestView(); RenderHarvest(); };
+            planned.Checked+=filterChanged;
+            planned.Unchecked+=filterChanged;
             Click("IndividualHarvest",()=>ChangeHarvestMode(HarvestMode.Individual));
             Click("GroupHarvest",()=>ChangeHarvestMode(HarvestMode.Species));
             Click("AllHarvest",()=>ChangeHarvestMode(HarvestMode.Everything));
@@ -393,9 +404,12 @@ namespace Orchard
             Btn("IndividualHarvest").Tag=harvestMode==HarvestMode.Individual?"active":null;
             Btn("GroupHarvest").Tag=grouped?"active":null;
             Btn("AllHarvest").Tag=combined?"active":null;
-            Show("HarvestOverlapLegend",grouped || combined);
             var names=StringComparer.CurrentCultureIgnoreCase;
-            var all=db.ActivePlants.OrderBy(t=>t.Ripening.HasValue?t.Ripening.Value.Start:Int32.MaxValue)
+            bool includePlanned=IncludePlanned;
+            Show("HarvestPlannedSwatch",includePlanned);
+            Show("HarvestPlannedLabel",includePlanned);
+            var all=db.ActivePlants.Where(t=>includePlanned || t.Status=="Planted")
+                .OrderBy(t=>t.Ripening.HasValue?t.Ripening.Value.Start:Int32.MaxValue)
                 .ThenBy(t=>catalog.SpeciesSortName(t.Species),names).ThenBy(t=>t.Variety,names)
                 .ThenBy(t=>t.Location,names).ToList();
             var dated=UI<StackPanel>("HarvestRows");
@@ -445,7 +459,8 @@ namespace Orchard
             Text("HarvestCount").Text=Lang.T("With ripening period")+": "+count+Lang.T(" of ")+total+" "+entries;
             Text("UndatedCount").Text=missing.Children.Count.ToString(CultureInfo.InvariantCulture);
             Show("HarvestEmpty",count==0);
-            Text("HarvestEmpty").Text=all.Count==0?Lang.T("Add a plant to start your harvest calendar."):
+            Text("HarvestEmpty").Text=all.Count==0 && !includePlanned && db.ActivePlants.Any()
+                ?Lang.T("Planned plants are hidden."):all.Count==0?Lang.T("Add a plant to start your harvest calendar."):
                 Lang.T("Edit a plant below to add its ripening period.");
             Show("UndatedEmpty",missing.Children.Count==0);
             if(missing.Children.Count>0) missing.Children.Insert(0,HarvestRow(null,false));
@@ -576,7 +591,7 @@ namespace Orchard
             } else {
                 add(label(heading?Lang.T("Variety"):Value(Lang.Variety(plant.Variety))));
                 add(label(heading?Lang.T("Location"):Value(plant.Location)));
-                if(dated) add(new HarvestTimeline(theme,heading?null:plant.Ripening));
+                if(dated) add(new HarvestTimeline(theme,heading?null:plant.Ripening,planned:!heading && plant.Status=="Planned"));
             }
             if(!heading && group==null) {
                 var edit=new Button{Content=Lang.T("Edit"),Margin=new Thickness(9,6,9,6),Padding=new Thickness(5,2,5,2),
@@ -601,19 +616,20 @@ namespace Orchard
         GeometryGroup bands;
 
 
-        readonly bool summary;
+        readonly bool summary,planned;
 
         internal int DayAt(double x)
         {
             return Math.Max(0,Math.Min(RipeningPeriod.Days-1,(int)(x*RipeningPeriod.Days/ActualWidth)));
         }
 
-        public HarvestTimeline(Palette theme,RipeningPeriod? period,HarvestGroup group=null,bool summary=false)
+        public HarvestTimeline(Palette theme,RipeningPeriod? period,HarvestGroup group=null,bool summary=false,bool planned=false)
         {
             this.theme=theme;
             this.period=period;
             this.group=group;
             this.summary=summary;
+            this.planned=planned;
             if(!summary && group!=null) {
                 var hint=new TextBlock{MaxWidth=340,TextWrapping=TextWrapping.Wrap};
                 ToolTip=hint;
@@ -673,6 +689,7 @@ namespace Orchard
             var monthLine=new Pen(theme["MonthEdge"],.95);
             var weekLine=new Pen(theme["WeekEdge"],.75);
             var bandLine=new Pen(theme["BandEdge"],.8);
+            var plannedLine=new Pen(theme["HarvestPlannedOverlap"],.8);
             for(int month=1;month<=12;month++) {
                 int days=RipeningPeriod.MonthLength(month);
                 double x=RipeningPeriod.Index(month,1)*unit, width=days*unit;
@@ -706,12 +723,21 @@ namespace Orchard
             } else if(range.End>=range.Start) add(range.Start,range.End);
             else { add(range.Start,RipeningPeriod.Days-1); add(0,range.End); }
             bands.Freeze();
-            dc.DrawGeometry(theme["HarvestActive"],null,bands);
+            dc.DrawGeometry(theme[planned?"HarvestPlanned":"HarvestActive"],null,bands);
             dc.PushClip(bands);
             if(group!=null) {
-                var overlap=theme["HarvestOverlap"];
-                ForEachRun(group.Overlap,(start,end)=>dc.DrawRectangle(overlap,null,
+                ForEachRun(group.Overlap,(start,end)=>dc.DrawRectangle(theme["HarvestOverlap"],null,
                     new Rect(start*unit,0,(end-start+1)*unit,height)));
+                // Shared dates use one solid colour even for two plants of the same variety.
+                for(int day=0;day<group.Planned.Length;) {
+                    if(!group.Planned[day]) { day++; continue; }
+                    int start=day++;
+                    bool mixed=group.Planted[start], overlap=group.Overlap[start];
+                    while(day<group.Planned.Length && group.Planned[day] &&
+                        group.Planted[day]==mixed && (mixed || group.Overlap[day]==overlap)) day++;
+                    var fill=theme[mixed?"HarvestMixed":overlap?"HarvestPlannedOverlap":"HarvestPlanned"];
+                    dc.DrawRectangle(fill,null,new Rect(start*unit,0,(day-start)*unit,height));
+                }
             }
             for(int month=1;month<=12;month++) {
                 int start=RipeningPeriod.Index(month,1);
@@ -719,7 +745,9 @@ namespace Orchard
                     int day=start+i;
                     if(group==null ? day==range.Start || !range.Contains(day) :
                         day==0 || !group.Active[day] || !group.Active[day-1] || group.Overlap[day]) continue;
-                    dc.DrawLine(bandLine,new Point(day*unit,0),new Point(day*unit,height));
+                    bool amber=planned || (group!=null && group.Planned[day]);
+                    if(amber && group!=null && group.Planted[day]) continue;
+                    dc.DrawLine(amber?plannedLine:bandLine,new Point(day*unit,0),new Point(day*unit,height));
                 }
             }
             dc.Pop();

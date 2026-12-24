@@ -30,7 +30,7 @@ namespace Orchard
         }
 
         public readonly string Root;
-        public Pof(string root) { Root=root; ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; }
+        public Pof(string root) { Root=root; }
         public string Folder(string id) { return Path.Combine(Root,id); }
         static readonly SemaphoreSlim decoder=new SemaphoreSlim(2);
         readonly HashSet<string> damaged=new HashSet<string>();
@@ -109,7 +109,18 @@ namespace Orchard
             }
         }
         static readonly HttpClient client=new HttpClient(new HttpClientHandler{UseCookies=false,AllowAutoRedirect=false});
-        public async Task Download(string id,Uri url,CancellationToken cancel) {
+#if TEST
+        internal Func<HttpRequestMessage,CancellationToken,Task<HttpResponseMessage>> TestSend;
+#endif
+        Task<HttpResponseMessage> OpenSheet(HttpRequestMessage request,CancellationToken token) {
+#if TEST
+            if(TestSend!=null) return TestSend(request,token);
+#endif
+            return client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,token);
+        }
+        // A null total means the current phase has no measurable end yet.
+        internal delegate void Report(bool preparing,long completed,long? total);
+        public async Task Download(string id,Uri url,CancellationToken cancel,Report report=null) {
             if(url==null || PublicLink(id,url.AbsoluteUri)==null) throw new InvalidDataException();
             if(Available(id)) return;
             if(Directory.Exists(Folder(id))) Reject(id);
@@ -123,7 +134,7 @@ namespace Orchard
                 try {
                     using(var req=new HttpRequestMessage(HttpMethod.Get,url)) {
                         req.Headers.UserAgent.ParseAdd("MyOrchard/"+App.ReleaseVersion+" (Windows desktop)");
-                        using(var reply=await client.SendAsync(req,HttpCompletionOption.ResponseHeadersRead,token).ConfigureAwait(false)) {
+                        using(var reply=await OpenSheet(req,token).ConfigureAwait(false)) {
                             if((int)reply.StatusCode==429 || reply.StatusCode==HttpStatusCode.Forbidden || reply.Headers.RetryAfter!=null) {
                                 var pause=Path.Combine(Root,"pause");
                                 File.WriteAllText(pause,"");
@@ -138,6 +149,8 @@ namespace Orchard
                             const long max=192*1024*1024;
                             long? size=reply.Content.Headers.ContentLength;
                             if(size>max) throw new InvalidDataException();
+                            if(report!=null) report(false,0,size);
+                            var clock=System.Diagnostics.Stopwatch.StartNew();
                             using(var input=await reply.Content.ReadAsStreamAsync().ConfigureAwait(false))
                             using(token.Register(()=>input.Dispose()))
                             using(var output=File.Create(part)) {
@@ -146,12 +159,17 @@ namespace Orchard
                                 while((n=await input.ReadAsync(block,0,block.Length,token).ConfigureAwait(false))>0) {
                                     if(output.Length+n>max) throw new InvalidDataException();
                                     output.Write(block,0,n);
+                                    if(report!=null && (clock.ElapsedMilliseconds>=80 || output.Length==size)) {
+                                        report(false,output.Length,size);
+                                        clock.Restart();
+                                    }
                                 }
                                 if(size.HasValue && output.Length!=size) throw new InvalidDataException();
                             }
                         }
                     }
-                    await Task.Run(()=>Install(id,part,token),token).ConfigureAwait(false);
+                    if(report!=null) report(true,0,null);
+                    await Task.Run(()=>Install(id,part,token,report),token).ConfigureAwait(false);
                 } finally { if(File.Exists(part)) File.Delete(part); }
             }
         }
@@ -184,7 +202,7 @@ namespace Orchard
         }
         // Decode the entire file before publishing it. Keep native GeoTIFF
         // samples and two small overviews, not a resampled country mosaic.
-        internal void Install(string id,string part,CancellationToken cancel) {
+        internal void Install(string id,string part,CancellationToken cancel,Report report=null) {
             string temp=part+".cache";
             Directory.CreateDirectory(temp);
             try {
@@ -194,6 +212,7 @@ namespace Orchard
                     var small=new int[1250*1250];
                     for(int y=0;y<6250;y+=50) {
                         cancel.ThrowIfCancellationRequested();
+                        if(report!=null && y%500==0) report(true,y,6250);
                         src.CopyPixels(new Int32Rect(0,y,6250,50),strip,6250*4,0);
                         for(int row=0;row<50;row+=5)
                         for(int col=0;col<6250;col+=5) {
@@ -207,6 +226,7 @@ namespace Orchard
                             small[((y+row)/5)*1250+col/5]=b/25+(g/25<<8)+(r/25<<16);
                         }
                     }
+                    if(report!=null) report(true,0,null);
                     var overview=BitmapSource.Create(1250,1250,96,96,PixelFormats.Bgr32,null,small,5000);
                     Save(Path.Combine(temp,"1250.png"),overview);
                     Save(Path.Combine(temp,"250.png"),new TransformedBitmap(overview,new ScaleTransform(.2,.2)));

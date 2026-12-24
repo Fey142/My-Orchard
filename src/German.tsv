@@ -3,10 +3,14 @@ UiSettings	Settings	Einstellungen
 UiBackups	Backups	Sicherungen
 UiReferences	References	Quellen
 UiPlants	Plants	Pflanzen
+UiCalendar	Calendar	Kalender
 UiOrchardMap	Orchard Map	Obstgartenkarte
 UiHarvestOverview	Harvest Overview	Reifeübersicht
 UiRipening	Ripening	Reifezeit
-UiOverlappingVarieties	Overlapping varieties	Überlappende Sorten
+UiShowPlannedHarvest	Show planned plants	Geplante Pflanzen anzeigen
+-	Planned plants are hidden.	Geplante Pflanzen sind ausgeblendet.
+UiPlantedRipening	Ripening of planted plants	Reifezeit gepflanzter Pflanzen
+UiPlannedRipening	Ripening of planned plants	Reifezeit geplanter Pflanzen
 UiIndividualPlants	Individual plants	Einzelne Pflanzen
 UiGroupBySpecies	Group by species	Nach Obstart
 UiHarvestPinHint	Click the timeline to pin a date. Click the same date again or press Esc to unpin it.	Klicken Sie auf die Zeitleiste, um ein Datum zu fixieren. Klicken Sie erneut auf dasselbe Datum oder drücken Sie Esc, um es zu lösen.
@@ -149,6 +153,7 @@ UiOpenPDF1928	Open PDF 1928	PDF 1928 öffnen
 UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadjar 1923 öffnen
 -	Your trees will appear here.	Hier erscheinen Ihre Pflanzen.
 -	No plants to display	Keine Pflanzen zum Anzeigen
+-	No archived plants.	Keine archivierten Pflanzen.
 -	Add the plants you plan to grow.	Fügen Sie Pflanzen hinzu, die Sie pflanzen möchten.
 -	Add plants	Pflanzen hinzufügen
 -	No matching trees.	Keine passenden Pflanzen.
@@ -191,6 +196,10 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	My Orchard backup (*.zip)	My Orchard-Sicherung (*.zip)
 -	Loading map…	Karte wird geladen …
 -	Some images unavailable. Retry or use another layer.	Einige Bilder sind nicht verfügbar. Bitte erneut versuchen.
+-	Preparing POF RGB…	POF RGB wird aufbereitet…
+-	Map ready	Karte geladen
+-	Preparing map…	Karte wird vorbereitet…
+-	POF unavailable. Showing fallback imagery.	POF nicht verfügbar. Ersatzkarte wird angezeigt.
 -	Loading CLSS POF RGB…	CLSS POF RGB wird geladen…
 -	CLSS download limit reached. Using fallback where available.	CLSS-Downloadlimit erreicht. Wo verfügbar, wird die Ersatzkarte angezeigt.
 -	Auto · GURS DOF025 · Slovenia	Automatisch · GURS DOF025 · Slowenien

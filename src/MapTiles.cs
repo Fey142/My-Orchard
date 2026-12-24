@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -13,9 +14,33 @@ namespace Orchard
     internal static class MapTiles
     {
         static readonly SemaphoreSlim slots=new SemaphoreSlim(2);
+#if TEST
+        internal static Func<HttpRequestMessage,CancellationToken,Task<HttpResponseMessage>> TestSend;
+        internal static string root=Path.Combine(Path.GetTempPath(),"test-map-"+Guid.NewGuid().ToString("N"));
+#else
         static readonly string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "My Orchard Public");
+#endif
         static readonly HttpClient client=Client();
+
+        // On a service outage, check the rest of that provider's tiles
+        // locally instead of incurring a timeout for each one.
+        internal sealed class Batch {
+            readonly Dictionary<string,int> failures=new Dictionary<string,int>();
+            public bool Blocked(string provider) {
+                lock(failures) {
+                    int n;
+                    return failures.TryGetValue(provider,out n) && n>=2;
+                }
+            }
+            public void Record(string provider,int failuresToAdd) {
+                lock(failures) {
+                    int n;
+                    failures.TryGetValue(provider,out n);
+                    failures[provider]=failuresToAdd==0?0:n+failuresToAdd;
+                }
+            }
+        }
 
         // A missing OpenAerialMap tile means that the EOX background stays visible.
         internal static readonly BitmapFrame Empty=Blank();
@@ -64,6 +89,9 @@ namespace Orchard
             return path;
         }
         static async Task<HttpResponseMessage> Send(HttpRequestMessage request,bool oam,CancellationToken cancel) {
+#if TEST
+            if(TestSend!=null) return await TestSend(request,cancel).ConfigureAwait(false);
+#endif
             var response=await client.SendAsync(request,cancel).ConfigureAwait(false);
             if(!oam || (int)response.StatusCode!=302) return response;
             var target=response.Headers.Location;
@@ -75,7 +103,6 @@ namespace Orchard
         }
 
         static HttpClient Client() {
-            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             var c=new HttpClient(new HttpClientHandler {UseCookies=false,AllowAutoRedirect=false}) {
                 BaseAddress=new Uri("https://tile.openstreetmap.org/"),
                 Timeout=TimeSpan.FromSeconds(12),MaxResponseContentBufferSize=1024*1024
@@ -103,55 +130,78 @@ namespace Orchard
                 "&LAYER=SI.GURS.ZPDZ:DOF025&STYLE=&TILEMATRIXSET=EPSG:3794_BDOF5&TILEMATRIX=EPSG:3794_BDOF5:"+fields[1]+
                 "&TILECOL="+fields[2]+"&TILEROW="+Path.GetFileNameWithoutExtension(fields[3])+"&FORMAT=image%2Fpng";
         }
-        public static async Task<BitmapFrame> Load(string path,CancellationToken cancel) {
+        public static async Task<BitmapFrame> Load(string path,CancellationToken cancel,Action stale=null,Batch batch=null) {
+            cancel.ThrowIfCancellationRequested();
+            bool aerial=path.StartsWith("DOF025/",StringComparison.Ordinal);
+            bool satellite=path.StartsWith("EOX2016/",StringComparison.Ordinal);
+            bool oam=path.StartsWith("OAM/",StringComparison.Ordinal);
+            string cacheFolder=Path.Combine(root,aerial?"GURS":satellite?"EOX2016":oam?"OpenAerialMap":
+                path.StartsWith("AT/",StringComparison.Ordinal)?"basemap.at":
+                path.StartsWith("CH/",StringComparison.Ordinal)?"swisstopo":"OpenStreetMap");
+            string file=Path.Combine(cacheFolder,path.Replace('/','-'));
+            string tag=null;
+            BitmapFrame previous=null;
+            try {
+                if(File.Exists(file) && new FileInfo(file).Length<=1024*1024) {
+                    var saved=File.ReadAllBytes(file);
+                    previous=oam && saved.Length==0?Empty:Decode(saved);
+                    string[] meta=File.Exists(file+".info")?File.ReadAllLines(file+".info"):new string[0];
+                    long expiry;
+                    if(meta.Length>=1 && Int64.TryParse(meta[0],out expiry) && expiry>DateTime.UtcNow.Ticks)
+                        return oam?Coverage(previous):previous;
+                    if(meta.Length>=2) tag=meta[1];
+                }
+            } catch(Exception) { /* A missing timestamp does not invalidate decoded pixels. */ }
             await slots.WaitAsync(cancel).ConfigureAwait(false);
             try {
                 cancel.ThrowIfCancellationRequested();
-                bool aerial=path.StartsWith("DOF025/",StringComparison.Ordinal);
-                bool satellite=path.StartsWith("EOX2016/",StringComparison.Ordinal);
-                bool oam=path.StartsWith("OAM/",StringComparison.Ordinal);
-                string cacheFolder=Path.Combine(root,aerial?"GURS":satellite?"EOX2016":oam?"OpenAerialMap":
-                    path.StartsWith("AT/",StringComparison.Ordinal)?"basemap.at":
-                    path.StartsWith("CH/",StringComparison.Ordinal)?"swisstopo":"OpenStreetMap");
-                string file=Path.Combine(cacheFolder,path.Replace('/','-'));
-                string tag=null;
-                BitmapFrame previous=null;
                 try {
-                    if(File.Exists(file) && new FileInfo(file).Length<=1024*1024) {
-                        var saved=File.ReadAllBytes(file);
-                        previous=oam && saved.Length==0?Empty:Decode(saved);
-                        string[] meta=File.ReadAllLines(file+".info");
-                        long expiry;
-                        if(meta.Length>=1 && Int64.TryParse(meta[0],out expiry) && expiry>DateTime.UtcNow.Ticks)
-                            return oam?Coverage(previous):previous;
-                        if(meta.Length>=2) tag=meta[1];
-                    }
-                } catch(Exception) { previous=null; }
-                using(var request=new HttpRequestMessage(HttpMethod.Get,aerial?AerialUrl(path):satellite?SatelliteUrl(path):DetailUrl(path))) {
-                    EntityTagHeaderValue etag;
-                    if(previous!=null && EntityTagHeaderValue.TryParse(tag,out etag)) request.Headers.IfNoneMatch.Add(etag);
-                    using(var response=await Send(request,oam,cancel).ConfigureAwait(false)) {
-                        bool valid=response.StatusCode==HttpStatusCode.NotModified && previous!=null;
-                        bool absent=oam && (response.StatusCode==HttpStatusCode.NoContent || response.StatusCode==HttpStatusCode.NotFound);
-                        if(!valid && !absent) response.EnsureSuccessStatusCode();
-                        byte[] bytes=valid?null:absent?new byte[0]:await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
-                        var result=valid?previous:absent?Empty:Decode(bytes);
-                        var cache=response.Headers.CacheControl;
-                        if(cache==null || !cache.NoStore) {
-                            DateTimeOffset now=DateTimeOffset.UtcNow;
-                            var expires=cache!=null && cache.MaxAge.HasValue ?
-                                now+cache.MaxAge.Value-(response.Headers.Age??TimeSpan.Zero) :
-                                (response.Content.Headers.Expires??(oam?now.AddHours(1):now.AddDays(7)));
-                            if(cache!=null && cache.NoCache) expires=now;
-                            try {
-                                Directory.CreateDirectory(cacheFolder);
-                                if(!valid) File.WriteAllBytes(file,bytes);
-                                File.WriteAllLines(file+".info",new[]{expires.UtcDateTime.Ticks.ToString(),
-                                    response.Headers.ETag!=null?response.Headers.ETag.ToString():valid?tag:""});
-                            } catch(IOException) {} catch(UnauthorizedAccessException) {}
+                    if(batch!=null && batch.Blocked(cacheFolder)) throw new IOException("Provider unavailable.");
+                    using(var request=new HttpRequestMessage(HttpMethod.Get,aerial?AerialUrl(path):satellite?SatelliteUrl(path):DetailUrl(path))) {
+                        EntityTagHeaderValue etag;
+                        if(previous!=null && EntityTagHeaderValue.TryParse(tag,out etag)) request.Headers.IfNoneMatch.Add(etag);
+                        HttpResponseMessage answer;
+                        try { answer=await Send(request,oam,cancel).ConfigureAwait(false); }
+                        catch {
+                            if(!cancel.IsCancellationRequested && batch!=null) batch.Record(cacheFolder,1);
+                            throw;
                         }
-                        return oam?Coverage(result):result;
+                        using(var response=answer) {
+                            cancel.ThrowIfCancellationRequested();
+                            if(batch!=null) {
+                                int status=(int)response.StatusCode;
+                                if(status==429 || status==403 || response.Headers.RetryAfter!=null) batch.Record(cacheFolder,2);
+                                else if(status>=500 || status==408) batch.Record(cacheFolder,1);
+                                else if(response.IsSuccessStatusCode) batch.Record(cacheFolder,0);
+                            }
+                            bool valid=response.StatusCode==HttpStatusCode.NotModified && previous!=null;
+                            bool absent=oam && (response.StatusCode==HttpStatusCode.NoContent || response.StatusCode==HttpStatusCode.NotFound);
+                            if(!valid && !absent) response.EnsureSuccessStatusCode();
+                            byte[] bytes=valid?null:absent?new byte[0]:await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                            var result=valid?previous:absent?Empty:Decode(bytes);
+                            cancel.ThrowIfCancellationRequested();
+                            var cache=response.Headers.CacheControl;
+                            if(cache==null || !cache.NoStore) {
+                                DateTimeOffset now=DateTimeOffset.UtcNow;
+                                var expires=cache!=null && cache.MaxAge.HasValue ?
+                                    now+cache.MaxAge.Value-(response.Headers.Age??TimeSpan.Zero) :
+                                    (response.Content.Headers.Expires??(oam?now.AddHours(1):now.AddDays(7)));
+                                if(cache!=null && cache.NoCache) expires=now;
+                                try {
+                                    Directory.CreateDirectory(cacheFolder);
+                                    if(!valid) File.WriteAllBytes(file,bytes);
+                                    File.WriteAllLines(file+".info",new[]{expires.UtcDateTime.Ticks.ToString(),
+                                        response.Headers.ETag!=null?response.Headers.ETag.ToString():valid?tag:""});
+                                } catch(IOException) {} catch(UnauthorizedAccessException) {}
+                            }
+                            return oam?Coverage(result):result;
+                        }
                     }
+                } catch(Exception) {
+                    cancel.ThrowIfCancellationRequested();
+                    if(previous==null) throw;
+                    if(stale!=null) stale();
+                    return oam?Coverage(previous):previous;
                 }
             } finally {slots.Release();}
         }

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.8.0
+
+The main tabs are now **Plants**, **Location** and **Calendar**. The map and harvest tools remain in their familiar positions.
+
+### Calendar
+
+- Turn off **Show planned plants** to limit all three calendar views, counts and undated lists to planted plants. The calendar remembers this choice after restart.
+- Distinguish planted and planned plants with green and amber bands and a two-item legend in all three calendar views. Grouped timelines show shared dates in olive (#898D4A) across all themes.
+
+### Plants
+
+- Replaced the drawn orchard with a panoramic image in empty views and on cards without species artwork.
+- The Archived filter now shows a dedicated empty message when the archive is empty. Search and filter suggestions appear only when archived plants exist but none match.
+
+### Location
+
+- Fixed loading at maximum zoom-out by using Windows TLS defaults. Showing Retry no longer resizes the map or starts a new request.
+- Show download and preparation progress in English, Slovenian and German using tile counts, received bytes or processed image rows. An indeterminate bar covers work of unknown length.
+- Use overview imagery for wide views and switch to local 16 cm POF sheets at orchard scale in Slovenia. Keep the last usable imagery aligned with the map during loading or provider outages.
+- Reuse pending tiles, cancel obsolete requests and limit concurrent downloads. A single Retry action lets users retry a failed view without an automatic retry loop.
+
 ## 0.7.1
 
 ### Orchard Map in Slovenia

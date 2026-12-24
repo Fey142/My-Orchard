@@ -131,6 +131,62 @@ namespace Orchard
                 Check(new App(reopened).UI<ComboBox>("PlantSort").SelectedIndex==0,"invalid saved sort falls back to A-Z");
             }
         }
+        static void CheckPlannedBands(string root)
+        {
+            using(var store=new Store(Path.Combine(root,"planned-bands"))) {
+                store.Trees.Add(new Tree{Species="Apple",Variety="Gala",Status="Planted",Ripening=RipeningPeriod.Week(7,1)});
+                store.Trees.Add(new Tree{Species="Apple",Variety="Alba",Status="Planned",Ripening=RipeningPeriod.Week(7,5)});
+                store.Trees.Add(new Tree{Species="Apple",Variety="Ontario",Status="Planned",Ripening=RipeningPeriod.Week(7,9)});
+                var ui=new App(store);
+                ui.ShowHarvest();
+                foreach(var language in new[]{"sl","de","en"}) {
+                    ui.ChangeLanguage(language);
+                    foreach(HarvestMode mode in Enum.GetValues(typeof(HarvestMode))) {
+                        ui.ChangeHarvestMode(mode);
+                        var legend=ui.UI<StackPanel>("HarvestLegend");
+                        var controls=(DockPanel)legend.Parent;
+                        controls.Measure(new Size(Double.PositiveInfinity,Double.PositiveInfinity));
+                        Check(legend.Children.Count==4 && ui.Text("HarvestPlantedLabel").Text==Lang.T("Ripening of planted plants") &&
+                            ui.Text("HarvestPlannedLabel").Text==Lang.T("Ripening of planned plants") &&
+                            controls.DesiredSize.Width<=750,"two legend entries and controls fit "+language+" "+mode+" "+controls.DesiredSize.Width);
+                    }
+                }
+                foreach(ColorPalette palette in Enum.GetValues(typeof(ColorPalette))) {
+                    ui.UI<RadioButton>(palette.ToString()).IsChecked=true;
+                    foreach(HarvestMode mode in Enum.GetValues(typeof(HarvestMode))) {
+                        ui.ChangeHarvestMode(mode);
+                        var rows=ui.UI<StackPanel>("HarvestRows").Children;
+                        HarvestTimeline bar;
+                        if(mode==HarvestMode.Individual)
+                            bar=rows.OfType<Grid>().First(r=>r.Tag is Tree && ((Tree)r.Tag).Status=="Planned").Children.OfType<HarvestTimeline>().Single();
+                        else if(mode==HarvestMode.Species)
+                            bar=((Grid)rows.OfType<System.Windows.Controls.Primitives.ToggleButton>().Single().Content).Children.OfType<HarvestTimeline>().Single();
+                        else bar=ui.UI<StackPanel>("SummaryTimeline").Children.OfType<HarvestTimeline>().Last();
+                        int width=366*4,height=(int)bar.Height;
+                        bar.Measure(new Size(width,height));
+                        bar.Arrange(new Rect(0,0,width,height));
+                        var bitmap=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);
+                        bitmap.Render(bar);
+                        Func<int,int,Color> sample=(day,offset)=>{
+                            var pixel=new byte[4];
+                            bitmap.CopyPixels(new Int32Rect(4*RipeningPeriod.Index(7,day)+2,height/2+offset,1,1),pixel,4,0);
+                            return Color.FromRgb(pixel[2],pixel[1],pixel[0]);
+                        };
+                        var amber=ui.theme["HarvestPlanned"].Color;
+                        Check(((SolidColorBrush)ui.UI<Border>("HarvestPlannedSwatch").Background).Color==amber &&
+                            sample(8,0)==amber,"rendered planned band matches legend "+mode+" "+palette);
+                        if(mode!=HarvestMode.Individual) {
+                            var olive=Color.FromRgb(0x89,0x8D,0x4A);
+                            Check(sample(4,0)==ui.theme["HarvestActive"].Color &&
+                                Enumerable.Range(5,3).All(d=>sample(d,-5)==olive && sample(d,0)==olive && sample(d,5)==olive) &&
+                                sample(10,-4)==ui.theme["HarvestPlannedOverlap"].Color && sample(13,0)==amber,
+                                "solid olive only on shared dates with original colours on either side "+mode+" "+palette);
+                        } else Check(sample(6,0)==amber,"individual planned band stays amber "+palette);
+                    }
+                }
+            }
+        }
+
         static void CheckHarvestCursor(App ui)
         {
             var plot=ui.UI<Grid>("HarvestPlot");
@@ -268,6 +324,19 @@ namespace Orchard
                 var ui=new App(store);
                 Action<string> click=k=>ui.Btn(k).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 if(create) {
+                    click("Archived");
+                    ui.Input("Search").Text="zzz-no-plant";
+                    foreach(var pair in new[]{"sl|Ni arhiviranih rastlin.","de|Keine archivierten Pflanzen.","en|No archived plants."}) {
+                        var parts=pair.Split('|');
+                        ui.ChangeLanguage(parts[0]);
+                        Check(ui.list.Items.Count==0 && ui.Text("Greeting").Text==parts[1] && ui.Text("ListEmpty").Text==parts[1] &&
+                            ui.Text("Prompt").Visibility==Visibility.Collapsed && ui.Btn("Start").Visibility==Visibility.Collapsed,
+                            "empty archive ignores search and hides suggestions "+parts[0]);
+                    }
+                    click("All");
+                    Check(ui.Text("Prompt").Visibility==Visibility.Visible && ui.Btn("Start").Visibility==Visibility.Visible &&
+                        (string)ui.Btn("Start").Content=="Clear filters","switching from empty archive restores normal search actions");
+                    ui.Input("Search").Clear();
                     click("Planned");
                     var archive=ui.Btn("BeginArchive");
                     var label=(StackPanel)archive.Content;
@@ -351,6 +420,18 @@ namespace Orchard
                 }
                 click("Archived");
                 Check(ui.list.Items.Count==2,"archived filter and persistence");
+                ui.Input("Search").Text="zzz-no-plant";
+                foreach(var lang in new[]{"sl","de","en"}) {
+                    ui.ChangeLanguage(lang);
+                    Check(ui.list.Items.Count==0 && ui.Text("Greeting").Text==Lang.T("No matching trees") &&
+                        ui.Text("ListEmpty").Text==Lang.T("No matching trees.") && ui.Text("Prompt").Visibility==Visibility.Visible &&
+                        ui.Text("Prompt").Text==Lang.T("Try a different search or clear the filters to see all your trees.") &&
+                        ui.Btn("Start").Visibility==Visibility.Visible && (string)ui.Btn("Start").Content==Lang.T("Clear filters"),
+                        "nonempty archive with no matches keeps localized guidance "+lang);
+                }
+                ui.Input("Search").Clear();
+                Check(ui.list.Items.Count==2 && ui.current.Archived && ui.UI<StackPanel>("Welcome").Visibility==Visibility.Collapsed &&
+                    ui.Text("ListEmpty").Visibility==Visibility.Collapsed,"archived cards return after clearing search");
                 foreach(var action in new[]{"RestorePlant","DeleteArchived"}) {
                     var button=ui.Btn(action);
                     string name=action=="RestorePlant"?"Restore plant":"Delete permanently";
@@ -758,12 +839,70 @@ namespace Orchard
             }
         }
 
+        static void CheckHarvestFilter(string root,bool create)
+        {
+            string folder=Path.Combine(root,"calendar-filter");
+            using(var store=new Store(folder)) {
+                if(create) {
+                    store.Upsert(new Tree{Species="Apple",Variety="Gala",Ripening=RipeningPeriod.Week(7,1)},new string[0]);
+                    store.Upsert(new Tree{Species="Apple",Variety="Alba",Status="Planned",Ripening=RipeningPeriod.Week(7,4)},new string[0]);
+                    store.Upsert(new Tree{Species="Pear",Status="Planned",Ripening=RipeningPeriod.Week(8,1)},new string[0]);
+                    store.Upsert(new Tree{Species="Plum"},new string[0]);
+                    store.Upsert(new Tree{Species="Pear",Status="Planned"},new string[0]);
+                }
+                var path=Path.Combine(folder,"orchard.json");
+                var original=File.ReadAllBytes(path);
+                var ui=new App(store);
+                ui.ShowHarvest();
+                var toggle=ui.UI<CheckBox>("ShowPlannedHarvest");
+                Check(toggle.IsChecked==create && ui.inspectedHarvest.Plants.Length==(create?3:1),
+                    create?"planned visible by default":"planted-only calendar after restart");
+                if(!create) Check(ui.harvestMode==HarvestMode.Everything && ui.TableDayPinned,
+                    "saved filter coexists with selected view and pinned day");
+                foreach(HarvestMode mode in Enum.GetValues(typeof(HarvestMode))) {
+                    ui.ChangeHarvestMode(mode);
+                    toggle.IsChecked=true;
+                    Check(ui.inspectedHarvest.Plants.Length==3 && ui.inspectedHarvest.Overlap.Any(v=>v) &&
+                        ui.Text("UndatedCount").Text=="2" && ui.Text("HarvestPlannedLabel").Visibility==Visibility.Visible,
+                        "planned plants return "+mode);
+                    toggle.IsChecked=false;
+                    ui.InspectDay(RipeningPeriod.Index(7,5),true);
+                    Check(ui.inspectedHarvest.Plants.Single().Variety=="Gala" && !ui.inspectedHarvest.Planned.Any(v=>v) &&
+                        ui.UI<WrapPanel>("SummaryPlants").Children.Count==1 && ui.Text("HarvestCount").Text.Contains("1 of 2") &&
+                        ui.Text("UndatedCount").Text=="1" && ui.Text("HarvestPlannedLabel").Visibility==Visibility.Collapsed,
+                        "calendar filters bands, selection, legend, and undated records "+mode);
+                    var rows=ui.UI<Panel>("HarvestRows").Children;
+                    if(mode==HarvestMode.Individual)
+                        Check(rows.OfType<Grid>().Count(r=>r.Tag is Tree)==1,"one planted row");
+                    if(mode==HarvestMode.Species)
+                        Check(((HarvestGroup)rows.OfType<System.Windows.Controls.Primitives.ToggleButton>().Single().Tag).Plants.Length==1,
+                            "planned-only species removed and mixed species filtered");
+                    if(mode==HarvestMode.Everything)
+                        Check(ui.Text("SummaryCounts").Text.StartsWith("1 plant "),"combined count only includes planted plants");
+                }
+                ui.ChangeHarvestMode(HarvestMode.Everything);
+                foreach(var language in new[]{"sl","de","en"}) {
+                    ui.ChangeLanguage(language);
+                    var heading=(DockPanel)toggle.Parent;
+                    heading.Measure(new Size(Double.PositiveInfinity,Double.PositiveInfinity));
+                    Check((string)toggle.Content==Lang.T("Show planned plants") && toggle.IsChecked==false && heading.DesiredSize.Width<=750,
+                        "localized harvest filter fits "+language+" "+heading.DesiredSize.Width);
+                }
+                Check(original.SequenceEqual(File.ReadAllBytes(path)) && store.ActivePlants.Count()==5,
+                    "calendar filter leaves all plant records intact");
+                if(!create) {
+                    toggle.IsChecked=true;
+                    Check(!store.LoadHarvestView().HidePlanned,"turning planned plants back on persists");
+                }
+            }
+        }
+
         static void CheckHarvestView(string root,bool create)
         {
             using(var legacy=new Store(Path.Combine(root,"legacy-view"))) {
                 File.WriteAllText(Path.Combine(root,"legacy-view","harvest-view.json"),"{\"Grouped\":true,\"Expanded\":[\"id:apple\"]}");
                 var old=legacy.LoadHarvestView();
-                Check(old.SelectedMode==HarvestMode.Species && old.Expanded.Single()=="id:apple","legacy species preferences load");
+                Check(!old.HidePlanned && old.SelectedMode==HarvestMode.Species && old.Expanded.Single()=="id:apple","legacy species preferences load");
             }
             foreach(HarvestMode mode in Enum.GetValues(typeof(HarvestMode))) {
                 string folder=Path.Combine(root,"harvest-view-"+mode);
@@ -1309,6 +1448,7 @@ namespace Orchard
                     var ui=new App(data);
                     Check(ui.requests==null && !ui.online && !ui.settle.IsEnabled,"no map requests at application startup");
                     CheckPof(ui,root,args[0]=="create");
+                    if(args[0]=="create") CheckMapLoading(ui,root);
                     var reference=new Point(15,46);
                     Check((MapProjection.Ground(reference)-new Point(500000,95576.318)).Length<.002,"D96 central meridian");
                     foreach(var geo in new[]{new Point(13.6,45.55),new Point(16.5,46.8),reference})
@@ -1516,6 +1656,7 @@ namespace Orchard
                     CheckChanceSeedling(root,args[0]=="create");
                     CheckPlantingDates(root,args[0]=="create");
                     CheckArchive(root,args[0]=="create");
+                    if(args[0]=="create") CheckPlannedBands(root);
                     CheckHarvest(root,args[0]=="create");
                     CheckRipeningPicker(root,args[0]=="create");
                     Check(VarietyNote.DocumentPage(1923,"11")==19 && VarietyNote.DocumentPage(1928,"8–9")==12 &&
@@ -1523,6 +1664,7 @@ namespace Orchard
                         VarietyNote.DocumentPage(2014,"21")==22 && VarietyNote.DocumentPage(2018,"35")==36 &&
                         VarietyNote.DocumentPage(2022,"33")==33 && VarietyNote.DocumentPage(2026,"33")==35,
                         "citation pages in seven local PDF editions");
+                    CheckHarvestFilter(root,args[0]=="create");
                     CheckHarvestView(root,args[0]=="create");
                     CheckSettings(root,args[0]=="create");
                     CheckLanguage(root,args[0]=="create");
@@ -1566,7 +1708,20 @@ namespace Orchard
                     Check(selection.Select(r=>r[0]).Distinct().Count()==27 && selection.All(r=>catalog.Search(r[0],r[1],r[2]).Any(x=>x.Name==r[2] && x.Source.Contains(r[4]=="SI22"?"SI 2022":"SI 2026"))),"all Slovenian selection entries searchable by species and edition");
                     if(args[0]=="create") {
                         Check(data.Trees.Count==0,"empty orchard");
-                        Check(ui.scene.Stretch==Stretch.UniformToFill,"preserve empty orchard illustration proportions");
+                        ui.Btn("Archived").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.Text("Greeting").Text=="No archived plants." && ui.Btn("Start").Visibility==Visibility.Collapsed,
+                            "new orchard shows empty archive instead of welcome");
+                        var sourcePhoto=(System.Windows.Media.Imaging.BitmapSource)ui.scene.ImageSource;
+                        Check(sourcePhoto.PixelWidth==2172 && sourcePhoto.PixelHeight==724 && ui.orchardHeader==sourcePhoto &&
+                            ui.scene.Stretch==Stretch.UniformToFill,"full-resolution orchard panorama shared with fallback header");
+                        foreach(ColorPalette palette in Enum.GetValues(typeof(ColorPalette))) {
+                            ui.UI<RadioButton>(palette.ToString()).IsChecked=true;
+                            foreach(string status in new[]{"All","Planned","Archived","Planted"}) {
+                                ui.Btn(status).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                                Check(ui.UI<Border>("Banner").Background==ui.scene,"orchard panorama "+status+" "+palette);
+                            }
+                        }
+                        ui.UI<RadioButton>("DaylightBlaze").IsChecked=true;
                         ui.Btn("Planned").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         Check(ui.Text("Greeting").Text=="No plants to display","planned empty state in a new orchard");
                         ui.Btn("Start").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

@@ -104,7 +104,9 @@ namespace Orchard
         void RenderSlovenia(HashSet<string> active) {
             PlanSheets(active);
             if(gaps.Count==0) return;
-            int z=matrixAtLevel[level-7];
+            // At regional scales use the coarser WMTS overview, rather
+            // than fetching detail much finer than one screen pixel.
+            int z=level<=16?matrixAtLevel[level-8]:matrixAtLevel[level-7];
             double step=256*metres[z];
             int top=Math.Max(0,(int)Math.Floor((196500-viewBounds.Bottom)/step));
             int left=Math.Max(0,(int)Math.Floor((viewBounds.Left-370000)/step));

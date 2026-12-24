@@ -46,10 +46,7 @@ namespace Orchard
             SetupPlaceSearch();
             Click("GoogleSatellite",OpenGoogleSatellite);
             UI<System.Windows.Documents.Hyperlink>("DetailSource").Click+=(s,e)=>OpenLink(DetailUrl(detail));
-            Click("RetryTiles",()=>{
-                if(detail==Detail.Slovenia) { unavailable.Clear();resumePof=DateTime.MinValue;RenderTiles(); }
-                else RequestTiles();
-            });
+            Click("RetryTiles",RetryMap);
             Click("ExitPick",()=>FinishPick(false));
             Click("AddHere",()=>{
                 if(!clickedPoint.HasValue || editing) return;
@@ -152,7 +149,7 @@ namespace Orchard
             detail=Detail.None;
             ClearSheets();
             Text("TileStatus").Text="";
-            Show("RetryTiles",false);
+            ResetLoad();
         }
         void ShowPoint(MapLocation p) {
             Text("Coordinates").Text=(!online || aerial) && p.Grid.HasValue?
@@ -244,6 +241,7 @@ namespace Orchard
                 mapCenter.X=Math.Max(0,Math.Min(1,mapCenter.X));
                 mapCenter.Y=Math.Max(0,Math.Min(1,mapCenter.Y));
             }
+            PositionPriorMap();
             var active=new HashSet<string>();
             var source=PresentationSource.FromVisual(tiles);
             var dpi=source==null?Matrix.Identity:source.CompositionTarget.TransformToDevice;
@@ -257,11 +255,15 @@ namespace Orchard
             foreach(string k in visibleTiles.Keys.Where(k=>!active.Contains(k)).ToList()){
                 var image=visibleTiles[k];
                 if(image.Tag!=null) ((CancellationTokenSource)image.Tag).Cancel();
+                failedTiles.Remove(k);
                 tiles.Children.Remove(image);visibleTiles.Remove(k);
             }
             PositionMarkers();
             settle.Stop();
-            settle.Start();
+            if(NeedsLoad()) {
+                ShowLoading();
+                settle.Start();
+            } else FinishTiles();
         }
         Image Tile(string path,HashSet<string> active,bool overlay) {
             active.Add(path);
@@ -291,53 +293,6 @@ namespace Orchard
                     image.Height=Math.Round(((y+1)*size-origin.Y)*dpi.M22)/dpi.M22-top;
                     Canvas.SetLeft(image,left);Canvas.SetTop(image,top);
                 }
-        }
-        async void RequestTiles() {
-            if(!online || requests==null) return;
-            var cancel=requests.Token;
-            RequestSheet();
-            Show("RetryTiles",false);
-            Text("TileStatus").Text=Lang.T("Loading map…");
-            var batch=visibleTiles.Where(p=>p.Value.Source==null && !loading.Contains(p.Value))
-                .OrderBy(p=>Panel.GetZIndex(p.Value)==2?-1:Panel.GetZIndex(p.Value)).ThenBy(p=>Math.Abs(Canvas.GetLeft(p.Value)+p.Value.Width/2-Mid.X)+
-                            Math.Abs(Canvas.GetTop(p.Value)+p.Value.Height/2-Mid.Y)).ToArray();
-            foreach(var pair in batch) loading.Add(pair.Value);
-            await Task.WhenAll(batch.Select(pair=>Fetch(pair.Key,pair.Value,cancel)));
-            if(!cancel.IsCancellationRequested) {
-                bool pending=visibleTiles.Values.Any(i=>loading.Contains(i));
-                bool failed=!pending && visibleTiles.Values.Any(i=>i.Source==null);
-                if(adjustOverview && wanted.Count==0 && !pending && !failed && !HasDetail()) {
-                    // A close-up of a 10 m mosaic is unreadable. Keep the point
-                    // centered and let subsequent manual zoom gestures take priority.
-                    fitted=false;
-                    level=14;
-                    RenderTiles();
-                    noDetailOverview=true;
-                    return;
-                }
-                Text("TileStatus").Text=automatic?AutoStatus(pending,failed):aerial && visibleTiles.Count==0?Lang.T("Outside coverage. Use Fit to view."):pending?Lang.T("Loading map…"):failed?Lang.T("Map incomplete. Check your connection."):satellite?Lang.T("2016–17 · 10 m/pixel · Use coordinates for trees"):aerial?Lang.T("Source: 25 cm/pixel · aerial photo"):Lang.T("Scroll to zoom · Drag to pan");
-                Show("RetryTiles",failed || (detail==Detail.Slovenia && gaps.Count>0 && LocalView(level,viewCount) && !pofLimited));
-            }
-        }
-        async Task Fetch(string path,Image image,CancellationToken cancel) {
-            using(var target=CancellationTokenSource.CreateLinkedTokenSource(cancel)) {
-                image.Tag=target;
-                try {
-                    var token=target.Token;
-                    var frame=path.StartsWith("POF/",StringComparison.Ordinal)
-                        ?await Task.Run(()=>pof.Load(path,token),token)
-                        :await Task.Run(()=>MapTiles.Load(path,token),token);
-                    if(!token.IsCancellationRequested) image.Source=frame;
-                } catch(Exception) {
-                    if(!target.IsCancellationRequested && path.StartsWith("POF/",StringComparison.Ordinal)) {
-                        var id=path.Split('/')[1];
-                        pof.Reject(id);
-                        unavailable[id]=DateTime.UtcNow.AddMinutes(15);
-                        RenderTiles();
-                    }
-                }
-                finally { image.Tag=null;loading.Remove(image); }
-            }
         }
     }
 }

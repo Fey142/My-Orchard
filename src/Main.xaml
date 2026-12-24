@@ -415,8 +415,8 @@
      <Border x:Name="Tabs" Grid.Column="1" Background="{DynamicResource PanelStrip}" CornerRadius="10" Padding="2" VerticalAlignment="Center" HorizontalAlignment="Center">
       <StackPanel Orientation="Horizontal">
        <Button x:Name="TreesTab" Style="{StaticResource Chip}" Tag="active" Content="{DynamicResource UiPlants}"/>
-       <Button x:Name="MapTab" Style="{StaticResource Chip}" Content="{DynamicResource UiOrchardMap}"/>
-       <Button x:Name="HarvestTab" Style="{StaticResource Chip}" Content="{DynamicResource UiHarvestOverview}"/>
+       <Button x:Name="MapTab" Style="{StaticResource Chip}" Content="{DynamicResource UiLocation}"/>
+       <Button x:Name="HarvestTab" Style="{StaticResource Chip}" Content="{DynamicResource UiCalendar}"/>
       </StackPanel>
      </Border>
     </Grid>
@@ -428,16 +428,42 @@
       <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="14" Background="{DynamicResource HarvestBadge}" Padding="13,5">
        <TextBlock x:Name="HarvestCount" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Green}"/>
       </Border>
+      <CheckBox x:Name="ShowPlannedHarvest" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,16,0"
+                Content="{DynamicResource UiShowPlannedHarvest}" FontSize="13" Foreground="{DynamicResource Text}" Cursor="Hand">
+       <CheckBox.Template>
+        <ControlTemplate TargetType="CheckBox">
+         <Border x:Name="SwitchFrame" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Padding="5,6">
+          <StackPanel Orientation="Horizontal">
+           <Border x:Name="Track" Background="{DynamicResource Muted}" Width="32" Height="18" CornerRadius="9" Padding="3,0">
+            <Ellipse x:Name="Knob" Fill="{DynamicResource CanvasBase}" Width="12" Height="12" HorizontalAlignment="Left"/>
+           </Border>
+           <ContentPresenter VerticalAlignment="Center" Margin="8,0,0,0"/>
+          </StackPanel>
+         </Border>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsChecked" Value="True">
+           <Setter TargetName="Track" Property="Background" Value="{DynamicResource Green}"/>
+           <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource OnAccent}"/>
+           <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+          </Trigger>
+          <Trigger Property="IsMouseOver" Value="True">
+           <Setter TargetName="SwitchFrame" Property="Background" Value="{DynamicResource HoverRow}"/>
+          </Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True">
+           <Setter TargetName="SwitchFrame" Property="BorderBrush" Value="{DynamicResource FocusEdge}"/>
+          </Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate>
+       </CheckBox.Template>
+      </CheckBox>
       <TextBlock Text="{DynamicResource UiHarvestOverview}" FontFamily="Georgia" FontSize="26" Foreground="{DynamicResource Green}"/>
      </DockPanel>
      <DockPanel Margin="2,0,2,12">
       <StackPanel x:Name="HarvestLegend" DockPanel.Dock="Right" Orientation="Horizontal">
        <Border Background="{DynamicResource HarvestActive}" Width="20" Height="10" CornerRadius="3"/>
-       <TextBlock Text="{DynamicResource UiRipening}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,0,0"/>
-       <StackPanel x:Name="HarvestOverlapLegend" Orientation="Horizontal" Margin="18,0,0,0" Visibility="Collapsed">
-        <Border Background="{DynamicResource HarvestOverlap}" Width="20" Height="10" CornerRadius="3"/>
-        <TextBlock Text="{DynamicResource UiOverlappingVarieties}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,0,0"/>
-       </StackPanel>
+       <TextBlock x:Name="HarvestPlantedLabel" Text="{DynamicResource UiPlantedRipening}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,0,0"/>
+       <Border x:Name="HarvestPlannedSwatch" Background="{DynamicResource HarvestPlanned}" Width="20" Height="10" CornerRadius="3" Margin="14,0,0,0"/>
+       <TextBlock x:Name="HarvestPlannedLabel" Text="{DynamicResource UiPlannedRipening}" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource Muted}" Margin="6,0,0,0"/>
       </StackPanel>
       <Border CornerRadius="10" Background="{DynamicResource ViewStrip}" HorizontalAlignment="Left" Padding="2">
        <StackPanel Orientation="Horizontal">
@@ -527,7 +553,7 @@
       <TextBlock x:Name="Coordinates" TextWrapping="Wrap" Text="{DynamicResource UiClickForCoordinates}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"/>
      </DockPanel>
      <TextBlock x:Name="LocalLegend" DockPanel.Dock="Bottom" Margin="4,8,4,0" FontSize="12" Foreground="{DynamicResource Muted}" Text="GURS · DOF025 · D96/TM (EPSG:3794)"/>
-     <DockPanel x:Name="OnlineLegend" DockPanel.Dock="Bottom" Margin="4,7,4,0">
+     <DockPanel x:Name="OnlineLegend" MinHeight="68" DockPanel.Dock="Bottom" Margin="4,7,4,0">
       <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
       <TextBlock x:Name="DetailCredit" Visibility="Collapsed" TextAlignment="Right" FontSize="12">
        <Hyperlink x:Name="DetailSource" Foreground="{DynamicResource Link}"><Run x:Name="DetailLabel"/></Hyperlink>
@@ -542,10 +568,15 @@
       </TextBlock>
       <TextBlock x:Name="StreetCredit" VerticalAlignment="Center" FontSize="13"><Hyperlink x:Name="Attribution" Foreground="{DynamicResource Link}">© OpenStreetMap contributors</Hyperlink></TextBlock>
       </StackPanel>
-      <Button x:Name="RetryTiles" DockPanel.Dock="Right" Content="{DynamicResource UiRetry}" Margin="0,0,12,0" Visibility="Collapsed"/>
-      <TextBlock x:Name="TileStatus" VerticalAlignment="Center" TextWrapping="Wrap"/>
+      <Button x:Name="RetryTiles" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource UiRetry}" Margin="8,0,12,0" Visibility="Hidden"/>
+      <Grid VerticalAlignment="Center">
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="11"/></Grid.RowDefinitions>
+       <TextBlock x:Name="TileStatus" VerticalAlignment="Center" TextWrapping="Wrap" MaxHeight="54" AutomationProperties.LiveSetting="Polite"/>
+       <ProgressBar x:Name="MapProgress" Grid.Row="1" Height="5" Margin="0,6,0,0" Visibility="Hidden" BorderThickness="0" Background="{DynamicResource PanelStrip}" Foreground="{DynamicResource Green}" AutomationProperties.LabeledBy="{Binding ElementName=TileStatus}"/>
+      </Grid>
      </DockPanel>
      <Canvas x:Name="MapView" Background="{DynamicResource PanelStrip}" ClipToBounds="True" Cursor="Hand" UseLayoutRounding="False">
+      <Canvas x:Name="PriorMap" IsHitTestVisible="False"/>
       <Canvas x:Name="Tiles" IsHitTestVisible="False"/>
       <Image x:Name="MapImage" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
       <Canvas x:Name="Markers"/>

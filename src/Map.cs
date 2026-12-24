@@ -266,7 +266,9 @@ namespace Orchard
         {
             if(online) {
                 var anchor=mapCenter+(cursor-Mid)/Scale;
-                level=Math.Min(22,Math.Max(MinLevel,level+Math.Sign(delta)));
+                int next=Math.Min(22,Math.Max(MinLevel,level+Math.Sign(delta)));
+                if(level==next) return;
+                level=next;
                 mapCenter=anchor-(cursor-Mid)/Scale;
                 fitted=false;RenderTiles();return;
             }

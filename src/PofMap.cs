@@ -106,6 +106,7 @@ namespace Orchard
         async void RequestSheet() {
             if(pofBusy || wanted.Count==0 || requests==null) return;
             pofBusy=true;
+            sheetPreparing=false;sheetDone=0;sheetTotal=null;
             currentSheet=wanted[0];
             sheetRequest=CancellationTokenSource.CreateLinkedTokenSource(requests.Token);
             var cancel=sheetRequest.Token;
@@ -120,7 +121,14 @@ namespace Orchard
                     var uri=await ClssViewer.Find(win,currentSheet,Path.Combine(pof.Root,"Viewer"),cancel);
                     cancel.ThrowIfCancellationRequested();
                     if(uri==null) throw new InvalidDataException();
-                    await pof.Download(currentSheet,uri,cancel);
+                    await pof.Download(currentSheet,uri,cancel,(preparing,done,total)=>{
+                        if(cancel.IsCancellationRequested) return;
+                        win.Dispatcher.BeginInvoke(new Action(()=>{
+                            if(cancel.IsCancellationRequested || sheetRequest==null || sheetRequest.Token!=cancel) return;
+                            sheetPreparing=preparing;sheetDone=done;sheetTotal=total;
+                            ShowLoading();
+                        }));
+                    });
                 }
             } catch(Exception ex) {
                 if(!cancel.IsCancellationRequested) {
@@ -129,7 +137,10 @@ namespace Orchard
                 }
             } finally {
                 sheetRequest.Dispose();sheetRequest=null;pofBusy=false;
-                if(online && requests!=null && detail==Detail.Slovenia) RenderTiles();
+                if(online && requests!=null && detail==Detail.Slovenia) {
+                    if(!cancel.IsCancellationRequested && wanted.Contains(currentSheet)) RenderTiles();
+                    else if(!settle.IsEnabled && wanted.Count>0) RequestSheet();
+                }
             }
         }
 #if TEST

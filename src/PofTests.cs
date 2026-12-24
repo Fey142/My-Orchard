@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
+using System.Threading.Tasks;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
@@ -48,6 +50,25 @@ namespace Orchard
                 bool mismatch=false;
                 try {p.Install("462_101",path,CancellationToken.None);} catch(InvalidDataException){mismatch=true;}
                 Check(mismatch && !p.Available("462_101"),"CLSS rejects a neighbouring sheet with incorrect registration");
+                // Run the real streaming and decoding path without using the provider or its quota.
+                var transfer=new Pof(Path.Combine(root,"stream-test"));
+                var uri=new Uri(url.Replace("400_45","461_101"));
+                long length=new FileInfo(path).Length,received=0,rows=0;
+                bool finalizing=false;
+                transfer.TestSend=(request,token)=>Task.FromResult(new HttpResponseMessage {
+                    Content=new StreamContent(File.OpenRead(path))
+                });
+                transfer.Download("461_101",uri,CancellationToken.None,(preparing,done,total)=>{
+                    if(!preparing) {
+                        if(total!=length || done<received || done>length) throw new InvalidDataException();
+                        received=done;
+                    } else if(total.HasValue) {
+                        if(received!=length || total!=6250 || done<rows || done>6250) throw new InvalidDataException();
+                        rows=done;
+                    } else if(rows>0) finalizing=true;
+                }).GetAwaiter().GetResult();
+                Check(received==length && rows>0 && finalizing && transfer.Available("461_101"),
+                    "CLSS streamed bytes, measured raster rows and indeterminate finalization");
                 p.Install("461_101",path,CancellationToken.None);
             }
             Check(!p.Reserve(day.AddHours(23),true) && p.Reserve(day.AddHours(24),false),"CLSS rolling cap survives restart");

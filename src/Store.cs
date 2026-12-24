@@ -72,6 +72,7 @@ namespace Orchard
         [DataMember] public string Mode;
         [DataMember(EmitDefaultValue=false)] public int? PinnedDay;
         [DataMember(EmitDefaultValue=false)] public bool TableDayLocked;
+        [DataMember(EmitDefaultValue=false)] public bool HidePlanned;
 
         internal HarvestMode SelectedMode {
             get {
@@ -261,12 +262,13 @@ namespace Orchard
             return new HarvestView();
         }
 
-        internal void SaveHarvestView(HarvestMode mode,IEnumerable<string> expanded,int? pinnedDay,bool tableDayLocked)
+        internal void SaveHarvestView(HarvestMode mode,IEnumerable<string> expanded,int? pinnedDay,bool tableDayLocked,bool hidePlanned)
         {
             string temp=Path.Combine(root,Guid.NewGuid().ToString("N")+".tmp");
             try {
                 var view=new HarvestView{
                     Mode=mode.ToString(),Grouped=mode==HarvestMode.Species,PinnedDay=pinnedDay,TableDayLocked=tableDayLocked,
+                    HidePlanned=hidePlanned,
                     Expanded=expanded.OrderBy(s=>s,StringComparer.OrdinalIgnoreCase).ToArray()
                 };
                 using(var stream=File.Create(temp))
