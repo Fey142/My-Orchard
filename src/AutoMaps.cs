@@ -64,6 +64,7 @@ namespace Orchard
             var next=DetailAt(LonLat(mapCenter),level);
             if(detail!=next) {
                 detail=next;
+                if(detail!=Detail.Slovenia) ClearSheets();
                 Show("AirCredit",detail==Detail.Slovenia);
                 Show("DetailCredit",detail!=Detail.None && detail!=Detail.Slovenia);
                 UI<System.Windows.Documents.Run>("DetailLabel").Text=
@@ -79,10 +80,13 @@ namespace Orchard
             }
         }
         bool HasDetail() {
-            return visibleTiles.Values.Any(i=>Panel.GetZIndex(i)==1 && i.Source!=null && i.Source!=MapTiles.Empty);
+            return visibleTiles.Values.Any(i=>Panel.GetZIndex(i)>0 && i.Source!=null && i.Source!=MapTiles.Empty);
         }
         string AutoStatus(bool pending,bool failed) {
+            if(wanted.Count>0) return Lang.T("Loading CLSS POF RGB…")+" ("+wanted.Count+")";
             if(pending) return Lang.T("Loading map…");
+            if(pofLimited) return Lang.T("CLSS download limit reached. Using fallback where available.");
+            if(hasPof && !failed) return gaps.Count==0?"GURS · POF RGB · 16 cm":"GURS · POF RGB + DOF025";
             if(failed) return Lang.T("Some images unavailable. Retry or use another layer.");
             if(HasDetail()) {
                 switch(detail) {
@@ -98,28 +102,18 @@ namespace Orchard
         // Keep the entire Auto canvas in Web Mercator. Place native GURS
         // tiles using their projected corners, including local grid rotation.
         void RenderSlovenia(HashSet<string> active) {
+            PlanSheets(active);
+            if(gaps.Count==0) return;
             int z=matrixAtLevel[level-7];
             double step=256*metres[z];
-            var area=Rect.Empty;
-            foreach(var corner in new[]{new Point(),new Point(0,2*Mid.Y),new Point(2*Mid.X,0),new Point(2*Mid.X,2*Mid.Y)}) {
-                Point p=MapProjection.Ground(FromScreen(corner));
-                area.Union(new Point((p.X-370000)/step,(196500-p.Y)/step));
-            }
-            for(int y=Math.Max(0,(int)Math.Floor(area.Top));y<rows[z] && y<area.Bottom;y++)
-            for(int x=Math.Max(0,(int)Math.Floor(area.Left));x<columns[z] && x<area.Right;x++) {
+            int top=Math.Max(0,(int)Math.Floor((196500-viewBounds.Bottom)/step));
+            int left=Math.Max(0,(int)Math.Floor((viewBounds.Left-370000)/step));
+            for(int y=top;y<rows[z] && 196500-y*step>viewBounds.Top;y++)
+            for(int x=left;x<columns[z] && 370000+x*step<viewBounds.Right;x++) {
                 Point origin=new Point(370000+x*step,196500-y*step);
-                Point tl=ToScreen(MapProjection.Geographic(origin));
-                Vector across=ToScreen(MapProjection.Geographic(origin+new Vector(step,0)))-tl;
-                Vector down=ToScreen(MapProjection.Geographic(origin-new Vector(0,step)))-tl;
+                if(!NeedsFallback(origin,step)) continue;
                 var img=Tile(String.Format(Inv,"DOF025/{0}/{1}/{2}.png",z,x,y),active,true);
-                Canvas.SetLeft(img,tl.X);
-                Canvas.SetTop(img,tl.Y);
-                img.SnapsToDevicePixels=false;
-                img.Width=img.Height=256;
-                // Overlap by less than a screen pixel to hide antialiased seams.
-                across*=1+.7/across.Length;
-                down*=1+.7/down.Length;
-                img.RenderTransform=new MatrixTransform(across.X/256,across.Y/256,down.X/256,down.Y/256,0,0);
+                ProjectTile(img,origin,step);
             }
         }
 

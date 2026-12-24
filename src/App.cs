@@ -37,7 +37,7 @@ namespace Orchard
 
     sealed partial class App
     {
-        internal const string ReleaseVersion="0.7.0";
+        internal const string ReleaseVersion="0.7.1";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;

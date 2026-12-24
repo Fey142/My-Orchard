@@ -8,9 +8,9 @@
 
 [Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Plant archive](#plant-archive) · [Harvest Overview](#harvest-overview) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Orchard 0.7.0](https://github.com/Fey142/My-Orchard/releases/tag/0.7.0)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Orchard 0.7.1](https://github.com/Fey142/My-Orchard/releases/tag/0.7.1)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.7.0/My-Orchard-0.7.0-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.7.0/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.7.1/My-Orchard-0.7.1-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.7.1/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -18,7 +18,7 @@
 
 *The Beličnik card in My Orchard 0.7.0. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.7.0** · [Archive a plant](#plant-archive) to keep its history when you remove or relocate it. [Pin a date](#harvest-overview) in any harvest view to see which plants ripen together.
+**New in 0.7.1** · [Orchard Map in Slovenia](#aerial-imagery-for-slovenia) now uses 16 cm GURS imagery. Zoom in to download the visible sheets, then revisit the area offline.
 
 ## About My Orchard
 
@@ -154,9 +154,9 @@ The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog ph
 2. In File Explorer, right-click the ZIP and choose **Extract All**. Use a folder where you can save files.
 3. Open the extracted **My Orchard** folder and double-click **My Orchard.exe**.
 
-The version number appears beside **My Orchard** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on 64-bit Windows 11. The executable is unsigned. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Orchard using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
+The version number appears beside **My Orchard** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. Keep both DLLs beside it. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Orchard using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.6.0 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
+**Upgrading from 0.7.0 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
 
 ### Reference books
 
@@ -166,7 +166,7 @@ Consult the [edition guide](Catalog/Sadni-izbor.md), [source register](Catalog/s
 
 ### Build and run from source
 
-Only developers need this step. The build uses Windows PowerShell 5.1 and the .NET Framework compiler. No NuGet restore is required.
+Only developers need this step. The build uses Windows PowerShell 5.1 and the .NET Framework compiler. The first build downloads the pinned Microsoft.Web.WebView2 1.0.4402.50 SDK from NuGet and verifies its SHA-256 checksum. Later builds can reuse the cached SDK. Include `Microsoft.Web.WebView2.Core.dll`, `WebView2Loader.dll` (x64) and the [third-party notices](THIRD_PARTY_NOTICES.md) alongside the executable in a portable build.
 
 1. Clone or extract the project into a writable folder. Open PowerShell in its root.
 2. Close any running copy before rebuilding. Run the following commands in order.
@@ -194,7 +194,7 @@ The map displays detailed imagery over the worldwide Sentinel-2 layer. It select
 
 | Area | Detail layer | Appears from zoom |
 | --- | --- | --- |
-| Slovenia | GURS DOF025 | 13 |
+| Slovenia | GURS CLSS POF RGB, with DOF025 fallback | 13 for cached detail, 17 for new sheets |
 | Austria | basemap.at Orthofoto | 13 |
 | Switzerland | SWISSIMAGE | 13 |
 | Other areas | OpenAerialMap where available | 15 |
@@ -215,11 +215,15 @@ The global view covers the Web Mercator range (approximately 85.05° S to 85.05�
 
 The map uses GURS when you zoom in on Slovenia. Search for a nearby town or enter latitude and longitude. Click the trunk position, check the orange dot and choose **Add tree here**. To move an existing tree, use the location pin in **Edit plant** and confirm the new point before saving.
 
-Geodetska uprava Republike Slovenije supplies [DOF025 aerial orthophotos](https://www.e-prostor.gov.si/podrocja/drzavni-topografski-sistem/daljinsko-zaznavanje/) through its public WMTS service. The source has a 25 cm ground pixel size. Further zoom enlarges the image. Imagery dates vary by location and crowns can obscure trunks. Check positions on site when accuracy matters.
+My Orchard 0.7.1 prefers **GURS CLSS 2023–2025 POF RGB** (16 cm per pixel). Zoom in to level 17 or closer and pause over your orchard. My Orchard uses the [CLSS viewer](https://clss.si/) through the Microsoft Edge WebView2 Runtime to select the visible kilometre squares and follow their public POF links. It checks each GeoTIFF's D96/TM registration, dimensions and pixel spacing before displaying it. The original 6250 × 6250 sheets form a continuous map, with smaller previews for wider views.
 
-### Local map setup
+Only views covering up to 10 sheets trigger new downloads. The app fetches one missing sheet at a time and counts up to 20 attempts per rolling 24 hours on this Windows profile. The [provider's limits](https://assets.flycom.si/clss/navodila_pregledovalnik_clss.pdf#page=7) also apply to downloads made elsewhere. A single file can exceed 80 MB. Zooming out or leaving the area cancels work that is no longer needed.
 
-The current map reader targets Slovenian GURS DOF025 imagery. It expects a GeoTIFF with a model transformation matrix, PixelIsArea registration, D96/TM (EPSG:3794) coordinates, and a resolution of 0.25 m per pixel.
+Previously loaded sheets are available offline, including after a restart. Missing areas use [GURS DOF025](https://www.e-prostor.gov.si/podrocja/drzavni-topografski-sistem/daljinsko-zaznavanje/) (25 cm) where available, including at overview scales, when the limit is reached, or if WebView2 or the viewer is unavailable. The integration uses the public viewer and may require updates if its interface changes. Check positions on site when accuracy matters.
+
+### Optional custom map for private builds
+
+The CLSS cache requires no setup. A separately configured private build can override the automatic map with a local GURS DOF025 file. It expects a GeoTIFF with a model transformation matrix, PixelIsArea registration, D96/TM (EPSG:3794) coordinates, and a resolution of 0.25 m per pixel.
 
 1. Supply a compatible, lawfully obtained image at `references/orchard-orthophoto.tif`.
 2. Copy [OrchardLocation.example.cs](src/OrchardLocation.example.cs) to `src/OrchardLocation.local.cs` if the local file does not already exist. Set the center to the image midpoint in easting and northing.
@@ -255,7 +259,7 @@ English is the default. Open the gear icon and choose **Settings → Language**.
 
 The journal and local map require no cloud service. Opening **Orchard Map** or the location picker automatically requests imagery when using the online map. The app does not request map tiles at startup. Each selected provider (EOX, GURS, basemap.at, swisstopo or OpenAerialMap) receives your IP address and the requested tile area, which can reveal the approximate orchard location. The app renders markers locally and sends no tree records, notes or personal photos.
 
-The app caches viewed tiles under `%LOCALAPPDATA%\My Orchard Public` in separate `GURS`, `EOX2016`, `basemap.at`, `swisstopo` and `OpenAerialMap` folders. These caches can reveal viewed areas.
+The app caches viewed tiles under `%LOCALAPPDATA%\My Orchard Public` in separate `CLSS-2023-2025`, `GURS`, `EOX2016`, `basemap.at`, `swisstopo` and `OpenAerialMap` folders. These caches can reveal viewed areas. The CLSS folder includes downloaded sheets, the viewer profile and the local request counter. The viewer receives the centers of requested kilometre squares. Map caches are separate from orchard backups.
 
 Use a private, writable directory outside any automatically shared folder.
 

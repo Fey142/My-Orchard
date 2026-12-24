@@ -1308,6 +1308,7 @@ namespace Orchard
                 using(var data=new Store(Path.Combine(root,"Data"))) {
                     var ui=new App(data);
                     Check(ui.requests==null && !ui.online && !ui.settle.IsEnabled,"no map requests at application startup");
+                    CheckPof(ui,root,args[0]=="create");
                     var reference=new Point(15,46);
                     Check((MapProjection.Ground(reference)-new Point(500000,95576.318)).Length<.002,"D96 central meridian");
                     foreach(var geo in new[]{new Point(13.6,45.55),new Point(16.5,46.8),reference})

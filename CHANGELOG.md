@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.1
+
+### Orchard Map in Slovenia
+
+- Prefer GURS CLSS 2023–2025 POF RGB imagery at 16 cm per pixel. The map selects visible 1 km squares and aligns adjacent sheets in D96/TM.
+- Save validated GeoTIFFs and reduced overviews locally for offline use. Downloads start only after the map settles at orchard scale, with a limit of 10 visible sheets and 20 download attempts per rolling 24 hours.
+- Use DOF025 for areas without available POF imagery. The footer identifies the imagery source and the map keeps existing plant coordinates and markers.
+- Use the public CLSS viewer through Microsoft Edge WebView2 to locate new sheets. Previously downloaded sheets work offline. The Windows ZIP includes both required DLLs.
+
 ## 0.7.0
 
 ### Plant archive

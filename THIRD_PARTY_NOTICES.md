@@ -43,6 +43,7 @@ Use [variety-photos.tsv](Catalog/variety-photos.tsv) as the **per-image attribut
 | OpenAerialMap | [Open Imagery Network contributors](https://openaerialmap.org/about/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Images from the [public tile service](https://global.imagery.hotosm.org/) are scaled, displayed with markers and overlaid on EOX. Black edge padding is treated as transparent. Retain the attribution when sharing. |
 | Google Maps | The optional [Google Maps URL](https://developers.google.com/maps/documentation/urls/get-started) opens an external satellite view. No Google imagery or SDK is distributed. |
 | Satellite · World and Auto background | EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017). The [2016 mosaic](https://cloudless.eox.at/license-non-commercial) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app scales images and draws markers locally. Keep attribution visible in screenshots. Tiles load on demand and are cached locally under [EOX fair use guidelines](https://cloudless.eox.at/documentation/faq). No imagery is bundled. Newer mosaics have different terms. |
+| GURS CLSS POF RGB | Geodetska uprava Republike Slovenije (GURS), CLSS 2023–2025, POF RGB, 16 cm. [CLSS viewer](https://clss.si/) · [Download instructions, pp. 7–8](https://assets.flycom.si/clss/navodila_pregledovalnik_clss.pdf#page=7) · [GURS terms](https://www.e-prostor.gov.si/dostopi/javni-dostop/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app locally aligns and scales on-demand sheets and overlays plant markers. Keep the provider, product and period visible when sharing. No sheets are bundled. |
 | GURS DOF025 | Geodetska uprava Republike Slovenije, DOF025, current public WMTS layer as accessed on the date shown in the map footer. [GURS terms and service](https://www.e-prostor.gov.si/dostopi/javni-dostop/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tiles are displayed at the selected scale with local tree markers. Retain the source, dataset and applicable data date when sharing screenshots. The service access date is distinct from the flight date. No imagery is bundled. |
 | README badges and Windows symbols | Badges are served by [Shields.io](https://shields.io/). Windows fonts and glyphs are platform resources. No font redistribution rights are granted. |
 
@@ -65,5 +66,125 @@ The [book manifest](references/books.csv) identifies seven optional PDFs. The re
 ## Software and services
 
 - The Windows application uses Microsoft .NET Framework, WPF, system libraries and the Framework C# compiler. Building uses Windows PowerShell. These are externally installed Microsoft components governed by their own [product terms](https://www.microsoft.com/en-us/useterms/).
-- The optional book verification script uses Windows PowerShell. The offline build requires no package restore.
+- The optional book verification script uses Windows PowerShell. The first build retrieves [Microsoft.Web.WebView2 1.0.4402.50](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50) for CLSS. The portable app includes the WebView2 Core .NET assembly and the x64 loader. Include the following SDK notices with distributions.
 - Online map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Keep attribution visible. Standard raster tiles are loaded on demand from the OpenStreetMap Foundation under its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). Do not package cached tiles. For higher traffic, arrange a suitable provider before distributing widely.
+
+## Microsoft WebView2 SDK
+
+~~~text
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * The name of Microsoft Corporation, or the names of its contributors
+may not be used to endorse or promote products derived from this
+software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+~~~
+
+~~~text
+NOTICES AND INFORMATION
+Do Not Translate or Localize
+
+This software incorporates material from third parties. Microsoft makes certain
+open source code available at https://3rdpartysource.microsoft.com, or you may
+send a check or money order for US $5.00, including the product name, the open
+source component name, and version number, to:
+
+Source Code Compliance Team
+Microsoft Corporation
+One Microsoft Way
+Redmond, WA 98052
+USA
+
+Notwithstanding any other terms, you may reverse engineer this software to the
+extent required to debug changes to any libraries licensed under the GNU Lesser
+General Public License.
+
+----------------------------------------------------------------
+
+Antlr3.Runtime 3.5.2-rc1 - BSD 3-Clause
+
+[The "BSD license"]
+Copyright (c) 2011 The ANTLR Project
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+ 1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+ 3. Neither the name of the copyright holder nor the names of its
+    contributors may be used to endorse or promote products derived from
+    this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+---------------------------------------------------------
+
+---------------------------------------------------------
+
+StringTemplate4 4.0.9-rc1 - BSD 3-Clause
+
+[The "BSD license"]
+Copyright (c) 2011 The ANTLR Project
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+ 1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+ 3. Neither the name of the copyright holder nor the names of its
+    contributors may be used to endorse or promote products derived from
+    this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+---------------------------------------------------------
+~~~

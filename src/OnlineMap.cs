@@ -46,7 +46,10 @@ namespace Orchard
             SetupPlaceSearch();
             Click("GoogleSatellite",OpenGoogleSatellite);
             UI<System.Windows.Documents.Hyperlink>("DetailSource").Click+=(s,e)=>OpenLink(DetailUrl(detail));
-            Click("RetryTiles",RequestTiles);
+            Click("RetryTiles",()=>{
+                if(detail==Detail.Slovenia) { unavailable.Clear();resumePof=DateTime.MinValue;RenderTiles(); }
+                else RequestTiles();
+            });
             Click("ExitPick",()=>FinishPick(false));
             Click("AddHere",()=>{
                 if(!clickedPoint.HasValue || editing) return;
@@ -58,7 +61,8 @@ namespace Orchard
             Link("SatelliteSource","https://cloudless.eox.at");
             Link("SatelliteLicense","https://creativecommons.org/licenses/by/4.0/");
             Link("Attribution","https://www.openstreetmap.org/copyright");
-            Link("GursSource","https://www.e-prostor.gov.si/dostopi/javni-dostop/");
+            UI<System.Windows.Documents.Hyperlink>("GursSource").Click+=(s,e)=>OpenLink(hasPof || wanted.Count>0?
+                "https://clss.si/":"https://www.e-prostor.gov.si/dostopi/javni-dostop/");
             Link("GursLicense","https://creativecommons.org/licenses/by/4.0/");
         }
         void Link(string control,string url) {
@@ -96,6 +100,7 @@ namespace Orchard
         }
         void UpdateLayer() {
             Show("AirCredit",aerial);
+            UI<System.Windows.Documents.Run>("GursLayer").Text="Geodetska uprava Republike Slovenije (GURS) · DOF025";
             Show("SatelliteCredit",satellite || automatic);
             Show("DetailCredit",false);
             Show("StreetCredit",layer==Layer.Streets);
@@ -145,6 +150,7 @@ namespace Orchard
             if(requests!=null){requests.Cancel();requests.Dispose();requests=null;}
             tiles.Children.Clear();visibleTiles.Clear();loading.Clear();
             detail=Detail.None;
+            ClearSheets();
             Text("TileStatus").Text="";
             Show("RetryTiles",false);
         }
@@ -241,8 +247,13 @@ namespace Orchard
             var active=new HashSet<string>();
             var source=PresentationSource.FromVisual(tiles);
             var dpi=source==null?Matrix.Identity:source.CompositionTarget.TransformToDevice;
-            RenderGrid(active,dpi,null);
             if(automatic) RenderDetail(active,dpi);
+            bool localOnly=hasPof && gaps.Count==0 && wanted.Count==0;
+            if(!localOnly) RenderGrid(active,dpi,null);
+            // Preserve the viewport height when the last sheet loads. Changing
+            // it could expose another sheet and repeatedly toggle the credit.
+            UI<TextBlock>("SatelliteCredit").Visibility=localOnly?Visibility.Hidden:
+                satellite || automatic?Visibility.Visible:Visibility.Collapsed;
             foreach(string k in visibleTiles.Keys.Where(k=>!active.Contains(k)).ToList()){
                 var image=visibleTiles[k];
                 if(image.Tag!=null) ((CancellationTokenSource)image.Tag).Cancel();
@@ -284,17 +295,18 @@ namespace Orchard
         async void RequestTiles() {
             if(!online || requests==null) return;
             var cancel=requests.Token;
+            RequestSheet();
             Show("RetryTiles",false);
             Text("TileStatus").Text=Lang.T("Loading map…");
             var batch=visibleTiles.Where(p=>p.Value.Source==null && !loading.Contains(p.Value))
-                .OrderBy(p=>Panel.GetZIndex(p.Value)).ThenBy(p=>Math.Abs(Canvas.GetLeft(p.Value)+p.Value.Width/2-Mid.X)+
+                .OrderBy(p=>Panel.GetZIndex(p.Value)==2?-1:Panel.GetZIndex(p.Value)).ThenBy(p=>Math.Abs(Canvas.GetLeft(p.Value)+p.Value.Width/2-Mid.X)+
                             Math.Abs(Canvas.GetTop(p.Value)+p.Value.Height/2-Mid.Y)).ToArray();
             foreach(var pair in batch) loading.Add(pair.Value);
             await Task.WhenAll(batch.Select(pair=>Fetch(pair.Key,pair.Value,cancel)));
             if(!cancel.IsCancellationRequested) {
                 bool pending=visibleTiles.Values.Any(i=>loading.Contains(i));
                 bool failed=!pending && visibleTiles.Values.Any(i=>i.Source==null);
-                if(adjustOverview && !pending && !failed && !HasDetail()) {
+                if(adjustOverview && wanted.Count==0 && !pending && !failed && !HasDetail()) {
                     // A close-up of a 10 m mosaic is unreadable. Keep the point
                     // centered and let subsequent manual zoom gestures take priority.
                     fitted=false;
@@ -304,7 +316,7 @@ namespace Orchard
                     return;
                 }
                 Text("TileStatus").Text=automatic?AutoStatus(pending,failed):aerial && visibleTiles.Count==0?Lang.T("Outside coverage. Use Fit to view."):pending?Lang.T("Loading map…"):failed?Lang.T("Map incomplete. Check your connection."):satellite?Lang.T("2016–17 · 10 m/pixel · Use coordinates for trees"):aerial?Lang.T("Source: 25 cm/pixel · aerial photo"):Lang.T("Scroll to zoom · Drag to pan");
-                Show("RetryTiles",failed);
+                Show("RetryTiles",failed || (detail==Detail.Slovenia && gaps.Count>0 && LocalView(level,viewCount) && !pofLimited));
             }
         }
         async Task Fetch(string path,Image image,CancellationToken cancel) {
@@ -312,9 +324,18 @@ namespace Orchard
                 image.Tag=target;
                 try {
                     var token=target.Token;
-                    var frame=await Task.Run(()=>MapTiles.Load(path,token),token);
+                    var frame=path.StartsWith("POF/",StringComparison.Ordinal)
+                        ?await Task.Run(()=>pof.Load(path,token),token)
+                        :await Task.Run(()=>MapTiles.Load(path,token),token);
                     if(!token.IsCancellationRequested) image.Source=frame;
-                } catch(Exception) { /* An empty tile keeps Retry available. */ }
+                } catch(Exception) {
+                    if(!target.IsCancellationRequested && path.StartsWith("POF/",StringComparison.Ordinal)) {
+                        var id=path.Split('/')[1];
+                        pof.Reject(id);
+                        unavailable[id]=DateTime.UtcNow.AddMinutes(15);
+                        RenderTiles();
+                    }
+                }
                 finally { image.Tag=null;loading.Remove(image); }
             }
         }

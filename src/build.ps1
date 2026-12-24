@@ -17,6 +17,28 @@ try {
         '/resource:..\Catalog\sources.tsv,sources.tsv','App.cs','Language.cs','/resource:Slovenian.tsv,Slovenian.tsv',
         '/resource:Descriptions.sl.tsv,Descriptions.sl.tsv',
         '/resource:Rootstocks.tsv,Rootstocks.tsv','/resource:German.tsv,German.tsv','/resource:Descriptions.de.tsv,Descriptions.de.tsv','Theme.cs','PlantingDate.cs','Harvest.cs','Store.cs','Art.cs','Catalog.cs','SuggestBox.cs')
+    # Pin the official WebView2 bridge used to select CLSS squares. The
+    # Evergreen browser runtime itself is provided by Windows 11.
+    $bridge = Join-Path $PSScriptRoot '.webview2-1.0.4402.50'
+    $core = Join-Path $bridge 'lib\net462\Microsoft.Web.WebView2.Core.dll'
+    $loader = Join-Path $bridge 'runtimes\win-x64\native\WebView2Loader.dll'
+    if (!(Test-Path $core) -or !(Test-Path $loader)) {
+        $package = Join-Path $env:TEMP ('Orchard-WebView2-' + [guid]::NewGuid().ToString('N') + '.zip')
+        try {
+            Invoke-WebRequest -UseBasicParsing -Uri 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4402.50/microsoft.web.webview2.1.0.4402.50.nupkg' -OutFile $package
+            if ((Get-FileHash $package).Hash -ne 'CE932A5FC2E49A050839434EEC3D31F8FF0B7CB8E2FFCC79CB541B256F4B1F2B') { throw 'Unexpected WebView2 package.' }
+            Expand-Archive -LiteralPath $package -DestinationPath $bridge -Force
+        } finally { [IO.File]::Delete($package) }
+    }
+    if ((Get-FileHash $core).Hash -ne 'E0D7CE1A7CD11F5BA3CA15986EEF8FEE405B40B72AA69D0FA98030BAA910B9E7' -or
+        (Get-FileHash $loader).Hash -ne 'AAB9CEDC175F7C4173A864E4D8B5708CCDE7A2BD5FD07EA7365E85944E6AAFF3') { throw 'Unexpected WebView2 bridge.' }
+    $target = if ($Test) { $PSScriptRoot } else { Split-Path $PSScriptRoot }
+    foreach ($dll in $core,$loader) {
+        $dest = Join-Path $target (Split-Path $dll -Leaf)
+        if (!(Test-Path $dest) -or (Get-FileHash $dest).Hash -ne (Get-FileHash $dll).Hash) { Copy-Item -LiteralPath $dll -Destination $dest }
+    }
+    $flags += "/r:$core",'/r:System.Drawing.dll'
+    $sources += 'Pof.cs','ClssViewer.cs','PofMap.cs'
     $sources += '/resource:..\Catalog\selection.tsv,selection.tsv'
     $sources += 'Map.cs','MapProjection.cs','OnlineMap.cs','MapTiles.cs','AutoMaps.cs','PlaceSearch.cs','/resource:..\Catalog\places.tsv.gz,places.tsv.gz','/resource:MapRegions.tsv,MapRegions.tsv'
     $flags += '/r:System.Net.Http.dll'
@@ -59,7 +81,7 @@ try {
         $sources += "/resource:$($icon.FullName),Fruit.$($icon.Name)"
     }
     if ($Test) {
-        & $compiler @flags /define:TEST /out:Test.exe @sources Test.cs
+        & $compiler @flags /define:TEST /out:Test.exe @sources Test.cs PofTests.cs
         if ($LASTEXITCODE) { throw 'Test compilation failed.' }
         $testdir = Join-Path $env:TEMP ('MyOrchard-' + [guid]::NewGuid().ToString('N'))
         & .\Test.exe create $testdir

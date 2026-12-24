@@ -45,6 +45,10 @@
 !/src/OnlineMap.cs
 !/src/MapTiles.cs
 !/src/AutoMaps.cs
+!/src/Pof.cs
+!/src/PofMap.cs
+!/src/ClssViewer.cs
+!/src/PofTests.cs
 !/src/PlaceSearch.cs
 !/src/prepare-places.cjs
 !/src/MapRegions.tsv

@@ -537,7 +537,7 @@
        <LineBreak/>(Contains modified Copernicus Sentinel data 2016 &amp; 2017) · <Hyperlink x:Name="SatelliteLicense" Foreground="{DynamicResource Link}">CC BY 4.0</Hyperlink>
       </TextBlock>
       <TextBlock x:Name="AirCredit" Visibility="Collapsed" VerticalAlignment="Center" FontSize="12" TextAlignment="Right">
-       <Hyperlink x:Name="GursSource" Foreground="{DynamicResource Link}">Geodetska uprava Republike Slovenije · DOF025</Hyperlink>
+       <Hyperlink x:Name="GursSource" Foreground="{DynamicResource Link}"><Run x:Name="GursLayer">GURS · DOF025</Run></Hyperlink>
        <LineBreak/><Run x:Name="AirDate"/><Hyperlink x:Name="GursLicense" Foreground="{DynamicResource Link}">CC BY 4.0</Hyperlink>
       </TextBlock>
       <TextBlock x:Name="StreetCredit" VerticalAlignment="Center" FontSize="13"><Hyperlink x:Name="Attribution" Foreground="{DynamicResource Link}">© OpenStreetMap contributors</Hyperlink></TextBlock>

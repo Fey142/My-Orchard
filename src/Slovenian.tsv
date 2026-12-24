@@ -191,6 +191,8 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	My Orchard backup (*.zip)	Varnostna kopija My Orchard (*.zip)
 -	Loading map…	Nalaganje zemljevida …
 -	Some images unavailable. Retry or use another layer.	Nekateri posnetki niso na voljo. Poskusite znova.
+-	Loading CLSS POF RGB…	Nalagam CLSS POF RGB…
+-	CLSS download limit reached. Using fallback where available.	Dosežena je omejitev prenosov CLSS. Kjer je mogoče, bo prikazana rezervna podlaga.
 -	Auto · GURS DOF025 · Slovenia	Samodejno · GURS DOF025 · Slovenija
 -	Auto · basemap.at · Austria	Samodejno · basemap.at · Avstrija
 -	Auto · SWISSIMAGE · Switzerland	Samodejno · SWISSIMAGE · Švica

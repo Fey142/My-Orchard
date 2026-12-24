@@ -1,12 +1,13 @@
-My Orchard 0.7.0 for Windows 11
+My Orchard 0.7.1 for Windows 11
 
 Getting started
 The top bar shows the running version beside My Orchard.
 Double-click My Orchard.exe in the My Orchard folder. You can use the app
 without installing it, connecting to the internet, or signing in. Keep it
-in a folder where you have permission to save files.
+in a folder where you have permission to save files. Keep both DLLs,
+Catalog and references beside the executable.
 
-Upgrading from 0.6.0 or earlier
+Upgrading from 0.7.0 or earlier
 Use Backups > Export backup in the old app. Extract the new ZIP to a
 separate writable folder. Open the new app and choose Backups > Restore
 backup. Check your records and photos before removing the old folder.
@@ -174,7 +175,20 @@ Slovenian settlements. It does not include street addresses.
 The map selects imagery based on the center of the view. It uses
 GURS in Slovenia, basemap.at in Austria, SWISSIMAGE in Switzerland and
 OpenAerialMap elsewhere when available. Coverage and image dates vary.
-Sentinel-2 remains underneath. Near borders, center the map on your tree.
+Near borders, center the map on your tree.
+
+In Slovenia, zoom in on the orchard and stop moving the map. My Orchard
+uses GURS CLSS 2023–2025 POF RGB (16 cm per pixel) where available.
+From zoom 17 it downloads missing 1 km squares one at a time via clss.si
+and joins them on the map. WebView2 is needed for new downloads. Each
+sheet can exceed 80 MB. If the view spans over 10 squares, zoom in.
+CLSS allows up to 20 downloads per day, including use outside the app.
+DOF025 (25 cm) fills gaps where available. Select Retry to try again.
+
+The cache under %LOCALAPPDATA%\My Orchard Public\CLSS-2023-2025
+keeps previously downloaded sheets available offline on this computer.
+It is separate from the backup ZIP. Source: Geodetska uprava Republike
+Slovenije (GURS), CLSS 2023–2025, POF RGB, https://clss.si/.
 
 Open in Google Satellite opens your selected point or the map center
 in your default browser. This shares the coordinates with Google only
@@ -183,7 +197,7 @@ when you click the button. Return to My Orchard to mark or save a tree.
 No account or API key is needed. The worldwide background uses
 EOxCloudless imagery from 2016 and 2017 with
 approximately 10 m pixels. Use it to find your orchard. For individual
-trees, enter measured coordinates. GURS has 25 cm pixels in Slovenia.
+trees, enter measured coordinates.
 Zooming beyond the source resolution enlarges the view.
 Tree crowns can hide the trunk, and imagery may predate newer plantings.
 Online services receive your IP address and the visible map area.
