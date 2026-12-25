@@ -358,7 +358,8 @@ fruit.service-tree	Service tree	Skorš
 fruit.apricot	Apricot	Marelica
 fruit.sweet-cherry	Cherry	Češnja
 fruit.cherry-plum	Cherry plum	Češnjeva sliva
-fruit.cornelian-cherry	Cornelian cherry	Debeloplodni dren
+fruit.cornelian-cherry	Cornelian cherry	Rumeni dren
+fruit.cornelian-cherry.legacy	Debeloplodni dren	Rumeni dren
 fruit.flat-peach	Flat peach	Kitajska breskev
 fruit.nanking-cherry	Nanking cherry	Korejska češnja
 fruit.nectarine	Nectarine	Nektarina
@@ -405,7 +406,9 @@ fruit.grapefruit	Grapefruit	Grenivka
 fruit.guava	Guava	Guava
 fruit.jujube	Jujube	Žižola
 fruit.kiwi	Kiwi	Kivi
-fruit.kiwiberry	Kiwiberry	Mini kivi
+fruit.kiwiberry	Kiwiberry	Bavarski kivi
+fruit.kiwiberry.legacy	Mini kivi	Bavarski kivi
+fruit.kiwiberry.legacy2	Mini kiwi	Bavarski kivi
 fruit.kumquat	Kumquat	Kumkvat
 fruit.lemon	Lemon	Limona
 fruit.lime	Lime	Limeta
@@ -441,3 +444,6 @@ UiArchiveReason	Reason (optional)	Razlog (neobvezno)
 -	Dead	Odmrla
 -	Other	Drugo
 -	Archived plant	Arhivirana rastlina
+-	Pollinator	Opraševalec
+-	Male pollinators do not produce fruit.	Moški opraševalci ne tvorijo plodov.
+-	No fruit-bearing plants in the calendar.	V koledarju ni rodnih rastlin.

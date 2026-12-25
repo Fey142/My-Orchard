@@ -13,7 +13,7 @@ Service tree	Skorš|Oskoruš	Pome fruit	service-tree		service-tree	true	Cormus d
 Apricot	Marelica|Marelice|Prunus armeniaca	Stone fruit	apricot		apricot	true	Prunus armeniaca
 Cherry	Češnja|Češnje|Sweet cherry|Prunus avium|Cherry tree|Sweet cherries	Stone fruit	sweet-cherry		sweet-cherry	true	Prunus avium
 Cherry plum	Češnjeva sliva|Mirabolana	Stone fruit	cherry-plum		cherry-plum	true	Prunus cerasifera
-Cornelian cherry	Debeloplodni dren|Dren|Rumeni dren	Stone fruit	cornelian-cherry		cornelian-cherry	true	Cornus mas
+Cornelian cherry	Rumeni dren|Debeloplodni dren|Dren	Stone fruit	cornelian-cherry		cornelian-cherry	true	Cornus mas
 Flat peach	Kitajska breskev|Ploščata breskev|Donut peach|Chinese flat peach|Saturn peach	Stone fruit	-		flat-peach	true	Prunus persica
 Nanking cherry	Korejska češnja|Prunus tomentosa	Stone fruit	nanking-cherry	Mongolska češnja	nanking-cherry	true	Prunus tomentosa
 Nectarine	Nektarina|Nektarine|Prunus persica var. nucipersica	Stone fruit	nectarine		nectarine	true	Prunus persica var. nucipersica
@@ -60,7 +60,7 @@ Grapefruit	Grenivka	Other fruit	grapefruit		grapefruit	true	Citrus × paradisi
 Guava	guava	Other fruit	guava		guava	true	Psidium guajava
 Jujube	Žižola	Other fruit	jujube		jujube	true	Ziziphus jujuba
 Kiwi	Kivi|Kiwifruit|Actinidia|Aktinidija	Other fruit	kiwi		kiwi	true	Actinidia spp.|Actinidia
-Kiwiberry	Mini kivi|Mini kiwi|Hardy kiwi|Actinidia arguta	Other fruit	kiwiberry		kiwiberry	true	Actinidia arguta
+Kiwiberry	Bavarski kivi|Mini kivi|Mini kiwi|Hardy kiwi|Actinidia arguta	Other fruit	kiwiberry		kiwiberry	true	Actinidia arguta
 Kumquat	Kumkvat	Other fruit	kumquat		kumquat	true	Citrus japonica
 Lemon	Limona	Other fruit	lemon		lemon	true	Citrus × limon
 Lime	Limeta	Other fruit	lime		lime	true	Citrus spp.

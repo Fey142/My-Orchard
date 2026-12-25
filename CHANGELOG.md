@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.8.5
+
+### Calendar
+
+- Align the no-plants-ripening message vertically with the selected date and center the entire summary vertically between the graph and the outer card border, preserving its left alignment.
+
+- Identify documented male pollinator cultivars automatically, display Pollinator instead of a ripening period, disable the date picker and exclude them from every harvest-calendar view.
+
+### Localization
+
+- Use Bavarski kivi and Rumeni dren as the Slovenian names of Kiwiberry and Cornelian cherry throughout the app while preserving previous names as searchable aliases and retaining existing plant identities.
+
+### Catalog
+
+- Add 130 sourced cultivar and selection entries for kiwiberry, jujube, Japanese quince, autumn olive and Cornelian cherry, with English, Slovenian and German summaries and source links. Distinguish male pollinizers, trade names and registration candidates where documented.
+
 ## 0.8.4
 
 ### Calendar

@@ -441,3 +441,6 @@ UiArchiveReason	Reason (optional)	Grund (optional)
 -	Dead	Abgestorben
 -	Other	Sonstiges
 -	Archived plant	Archivierte Pflanze
+-	Pollinator	Befruchter
+-	Male pollinators do not produce fruit.	Männliche Befruchter tragen keine Früchte.
+-	No fruit-bearing plants in the calendar.	Keine fruchttragenden Pflanzen im Kalender.

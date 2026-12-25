@@ -285,14 +285,30 @@ namespace Orchard
             }
         }
 
+        bool DraftIsMalePollinator()
+        {
+            return catalog.IsMalePollinator(Input("SpeciesInput").Text,Input("VarietyInput").Text);
+        }
+
+        void UpdateRipeningRole()
+        {
+            bool male=DraftIsMalePollinator();
+            var field=Btn("PickRipening");
+            field.Content=male?Lang.T("Pollinator"):draftRipening.ToString();
+            field.IsEnabled=!male;
+            field.ToolTip=male?Lang.T("Male pollinators do not produce fruit."):
+                Lang.T("Choose a start day and an optional later end day");
+        }
+
         void SetRipening(RipeningPeriod? period)
         {
             draftRipening=period;
-            Btn("PickRipening").Content=period.ToString();
+            UpdateRipeningRole();
         }
 
         void OpenRipening()
         {
+            if(DraftIsMalePollinator()) return;
             CloseSuggestions();
             pendingRipening=draftRipening;
             ripeningSwapped=false;
@@ -306,7 +322,7 @@ namespace Orchard
         void CloseRipening(bool accept)
         {
             if(accept && RipeningTooLong) return;
-            if(accept) SetRipening(pendingRipening);
+            if(accept && !DraftIsMalePollinator()) SetRipening(pendingRipening);
             Show("RipeningPanel",false);
             UI<Grid>("Workspace").IsEnabled=true;
             Btn("PickRipening").Focus();
@@ -408,7 +424,8 @@ namespace Orchard
             bool includePlanned=IncludePlanned;
             Show("HarvestPlannedSwatch",includePlanned);
             Show("HarvestPlannedLabel",includePlanned);
-            var all=db.ActivePlants.Where(t=>includePlanned || t.Status=="Planted")
+            var eligible=db.ActivePlants.Where(t=>!catalog.IsMalePollinator(t)).ToList();
+            var all=eligible.Where(t=>includePlanned || t.Status=="Planted")
                 .OrderBy(t=>t.Ripening.HasValue?t.Ripening.Value.Start:Int32.MaxValue)
                 .ThenBy(t=>catalog.SpeciesSortName(t.Species),names).ThenBy(t=>t.Variety,names)
                 .ThenBy(t=>t.Location,names).ToList();
@@ -459,8 +476,9 @@ namespace Orchard
             Text("HarvestCount").Text=Lang.T("With ripening period")+": "+count+Lang.T(" of ")+total+" "+entries;
             Text("UndatedCount").Text=missing.Children.Count.ToString(CultureInfo.InvariantCulture);
             Show("HarvestEmpty",count==0);
-            Text("HarvestEmpty").Text=all.Count==0 && !includePlanned && db.ActivePlants.Any()
-                ?Lang.T("Planned plants are hidden."):all.Count==0?Lang.T("Add a plant to start your harvest calendar."):
+            Text("HarvestEmpty").Text=all.Count==0 && !includePlanned && eligible.Count>0
+                ?Lang.T("Planned plants are hidden."):all.Count==0
+                ?Lang.T(db.ActivePlants.Any()?"No fruit-bearing plants in the calendar.":"Add a plant to start your harvest calendar."):
                 Lang.T("Edit a plant below to add its ripening period.");
             Show("UndatedEmpty",missing.Children.Count==0);
             if(missing.Children.Count>0) missing.Children.Insert(0,HarvestRow(null,false));
@@ -485,7 +503,7 @@ namespace Orchard
             var items=UI<WrapPanel>("SummaryPlants");
             items.Children.Clear();
             if(!group.Active[day]) {
-                items.Children.Add(new TextBlock{Text=Lang.T("No plants ripening"),Foreground=theme["SummaryFooterText"],FontSize=11.5,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0)});
+                items.Children.Add(new Border{MinHeight=items.MinHeight,Child=new TextBlock{Text=Lang.T("No plants ripening"),Foreground=theme["SummaryFooterText"],FontSize=11.5,VerticalAlignment=VerticalAlignment.Center}});
                 return;
             }
             foreach(var plant in group.Plants.Where(t=>t.Ripening.Value.Contains(day))) {

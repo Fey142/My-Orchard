@@ -8,9 +8,9 @@
 
 [Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Orchard 0.8.4](https://github.com/Fey142/My-Orchard/releases/tag/0.8.4)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Orchard 0.8.5](https://github.com/Fey142/My-Orchard/releases/tag/0.8.5)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP (split, recommended)](https://github.com/Fey142/My-Orchard/releases/download/0.8.4/My-Orchard-0.8.4-Windows-split.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.4/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app) · [Legacy embedded ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.4/My-Orchard-0.8.4-Windows.zip)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.5/My-Orchard-0.8.5-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.5/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -18,7 +18,7 @@
 
 *The Beličnik card in My Orchard 0.7.0. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.8.4** · A much smaller 1.8 MB executable with a separate asset pack and WebView2 bridge under Data. The selected-day calendar summary is smaller, left aligned, readable across palettes and opens the clicked plant for editing.
+**New in 0.8.5** · 130 sourced cultivar and selection entries for five fruit types, trilingual descriptions, automatic male-pollinator handling, corrected Slovenian species names and a vertically centered calendar summary. The small executable and separate static asset pack make compatible updates much smaller.
 
 ## About My Orchard
 
@@ -28,7 +28,7 @@ The project has a particular interest in Slovenian and Central European fruit gr
 
 ## Key features
 
-- Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface, all 74 species names and 472 distinct cultivar summaries are available offline.
+- Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface, all 74 species names and 602 distinct cultivar summaries are available offline.
 - Plan the harvest with a [ripening calendar](#calendar) for individual plants, each species or the whole orchard.
 - Search plants by text, status and species. **All fruit species** lists species from active records, or from the archive when **Archived** is selected. **Add plant** and **Edit plant** still offer the full catalog.
 - Sort by species and variety, planting year or ripening time. The app remembers the last sort order.
@@ -59,7 +59,7 @@ Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.
 
 Choose **Apple** and type `Belicnik` to find **Beličnik**. Searching for **Cigančica** also finds **Rdeči jesenski kalvil** through a documented synonym. Use the arrow keys to navigate suggestions and **Enter** to select one.
 
-The species picker groups the name in your chosen language, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 52 mulberry cultivars. **Saskatoon** groups 46 cultivars with [offline summaries](Catalog/saskatoon-details.tsv). **Open source** opens the cited website in your browser.
+The species picker groups the name in your chosen language, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 52 mulberry cultivars. **Saskatoon** groups 46 cultivars with [offline summaries](Catalog/saskatoon-details.tsv). The same source-linked summaries cover 29 kiwiberry, 33 jujube, 11 Japanese quince, 15 autumn olive and 42 Cornelian cherry cultivar and selection entries. The Slovenian names are Bavarski kivi and Rumeni dren, with the older names still searchable. **Open source** opens the cited website in your browser.
 
 Save a plant with a custom species, variety or rootstock to remember the name under **User added**. Varieties and rootstocks appear only for the corresponding species. Remove a suggestion with the trash icon or **Shift+Delete**. This leaves saved records intact.
 
@@ -111,7 +111,7 @@ Green bands show planted plants and amber bands show planned plants. In grouped 
 
 Turn off **Show planned plants** to see only planted plants in all three views, counts and lists, including **No ripening date**. Calendar remembers your choice, view, expanded groups and pinned date.
 
-**No ripening date** keeps active plants without a period visible, including those from earlier versions. Choose **Edit** to add a period. Saving immediately updates the overview. The app remembers your last view, expanded species and pinned day.
+Documented non-fruiting male cultivars show **Pollinator** instead of a ripening period; the date picker is disabled and they do not appear in the calendar or its counts. **No ripening date** keeps other active plants without a period visible, including those from earlier versions. Choose **Edit** to add a period. Saving immediately updates the overview. The app remembers your last view, expanded species and pinned day.
 
 ## Plant archive
 
@@ -161,9 +161,9 @@ The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog ph
 
 The version number appears beside **My Orchard** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Orchard using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**From 0.8.2 onward:** Open **Settings → Updates** and select **Check now** or **Update now**. The update verifies the download, exports a journal backup and replaces only distribution files. Keep separate backups of custom catalog files. Source checkouts cannot install updates.
+**From 0.8.3 onward:** Open **Settings → Updates** and select **Check now** or **Update now**. The update verifies the download, exports a journal backup and replaces only distribution files. Keep separate backups of custom catalog files. Source checkouts cannot install updates.
 
-**Upgrading from 0.8.1 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
+**Upgrading from 0.8.2 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
 
 ### Reference books
 
@@ -298,7 +298,7 @@ These are proposed priorities for community discussion. They are not shipped fea
 
 ## Separate asset pack
 
-The standard development build keeps large static images and search indexes in **Data/My Orchard.assets.zip**. A new split release initially includes the pack beside the EXE for compatibility; the app moves it to Data only after successful startup. The pack is deterministic: unchanged inputs produce the same SHA-256 hash, so compatible updates can skip it. The journal and personal photos remain in Data; the static pack and WebView2 bridge DLLs are excluded from journal backups. Use "src/build.ps1 -LegacyEmbedded" only for the self-contained compatibility release for old updaters. The legacy ZIP retains the old 29-file layout; the recommended split package is shipped separately as My-Orchard-<version>-Windows-split.zip with the asset pack added. Build and verify both from identical source before publishing; include their SHA-256 checksums. The updater introduced in 0.8.3 selects the split package when available.
+The standard development build keeps large static images and search indexes in **Data/My Orchard.assets.zip**. The Windows release initially includes the pack beside the EXE for compatibility; the app moves it to Data only after successful startup. The pack is deterministic: unchanged inputs produce the same SHA-256 hash, so compatible updates can skip it. The journal and personal photos remain in Data; the static pack and WebView2 bridge DLLs are excluded from journal backups. Publish one optimized My-Orchard-<version>-Windows.zip containing the separate asset pack. The optional "src/build.ps1 -LegacyEmbedded" build remains available for development compatibility testing, but is no longer a second public package. Include SHA-256 checksums for the full ZIP and compatible update ZIP. Version 0.8.3 and later support the separate pack in the standard Windows ZIP.
 
 ## Preparing update packages
 

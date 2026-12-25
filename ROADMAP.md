@@ -11,7 +11,6 @@ The goal is a free, offline orchard journal that helps growers preserve local cu
 
 ## Before 0.9.0
 
-- Completed in 0.8.4: separate large static resources from the executable so ordinary code updates are much smaller. Keep offline operation and the full catalog intact.
 - Verify a compatible migration from the current portable distribution before changing the package layout or app name. Test direct upgrades, older installations, missing asset recovery and backups. Preserve journal, bookmarks, photos and settings.
 
 ## Proposed improvements
@@ -21,6 +20,8 @@ The goal is a free, offline orchard journal that helps growers preserve local cu
 | Regional coverage | More cultivars have documented names, edition-specific descriptions and identified photos with reusable licenses. |
 | Map setup | Growers can configure compatible local imagery and its center without rebuilding. |
 | Catalog maintenance | Automated checks identify missing citations, conflicting identity links and missing attribution fields before distribution. |
+| Species artwork | Replace the inaccurate autumn olive (Elaeagnus umbellata) species illustration with a botanically representative image based on verified references; review and approve the replacement before changing the current asset. |
+| Cultivar artwork | Add a dedicated, verified or approved image of the yellow-fruited autumn olive cultivar Fortunella (Pointilla Fortunella), distinct from red-fruited cultivars and the general species image. |
 
 ## How to help
 

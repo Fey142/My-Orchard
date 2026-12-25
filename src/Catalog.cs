@@ -40,6 +40,7 @@ namespace Orchard
                 .Where(a=>!String.Equals(a,DisplayPicker,StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase));
         } }
         public bool Selection {get;private set;}
+        internal bool MalePollinator {get;set;}
         string searchPhrase;
         public string SearchNote { get { return searchPhrase==null?null:Lang.T("Also searchable as ")+searchPhrase+Lang.T(" (ambiguous search term only)."); } }
         public void AddSearchKey(string label)
@@ -208,6 +209,11 @@ namespace Orchard
             foreach(var alias in aliases.Split('|')) {
                 if(String.IsNullOrWhiteSpace(alias)) continue;
                 item.Add(alias); species[Fold(alias)]=name;
+            }
+            string slovenian=Lang.SlovenianFruit(name);
+            if(slovenian!=null) {
+                species[Fold(slovenian)]=name;
+                item.AddSearchKey(slovenian);
             }
             string german=Lang.GermanFruit(name);
             if(german!=null) {
@@ -378,6 +384,7 @@ namespace Orchard
                     groups[group].Add(item);
                 }
                 item.Add(r[8]);
+                if(r.Length>9 && r[1]=="V" && r[9]=="MalePollinator") item.MalePollinator=true;
                 foreach(string alias in r[3].Split('|')) item.Add(alias);
                 var source=sources[r[4]];
                 string label=r[4]=="SI22"?"SI 2022":r[4]=="SI26"?"SI 2026":source[1].Split('·')[0].Trim();
@@ -386,6 +393,15 @@ namespace Orchard
                 item.Cite(r[4],label,source[1]+" · "+r[5]+" · "+loc+" · "+r[8]);
             }
             if(unique.Count==0) throw new InvalidDataException("Empty catalog");
+            // Older local catalog files may not yet carry roles. Retain the verified
+            // built-in male roles for matching canonical entries, without adding names.
+            if(!embedded) foreach(var r in Rows("entries.tsv",9,true)) {
+                if(r.Length<=9 || r[1]!="V" || r[9]!="MalePollinator") continue;
+                string canonical;
+                Suggestion item;
+                if(species.TryGetValue(Fold(r[0]),out canonical) &&
+                    unique.TryGetValue(canonical+"/V/"+Fold(r[2]),out item)) item.MalePollinator=true;
+            }
             // Ambiguous aliases should not silently identify a saved tree.
             foreach(var pair in groups) foreach(var item in pair.Value) foreach(var token in item.Keys) {
                 string key=pair.Key+"/"+token;
@@ -508,6 +524,18 @@ namespace Orchard
             return Lang.StoredRootstock(value);
         }
         public bool Known(string name) { return species.ContainsKey(Fold(name)); }
+        internal bool IsMalePollinator(string fruit,string variety)
+        {
+            string canonical;
+            Suggestion item;
+            return !String.IsNullOrWhiteSpace(fruit) && !String.IsNullOrWhiteSpace(variety) &&
+                species.TryGetValue(Fold(fruit),out canonical) &&
+                index.TryGetValue(canonical+"/V/"+Fold(variety),out item) && item!=null && item.MalePollinator;
+        }
+        internal bool IsMalePollinator(Tree plant)
+        {
+            return plant!=null && IsMalePollinator(plant.Species,plant.Variety);
+        }
         public bool Matches(Tree t,string text)
         {
             if(t.Matches(text)) return true;

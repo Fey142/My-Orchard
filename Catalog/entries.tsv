@@ -1,4 +1,4 @@
-Species	Type	Display	Aliases	Source	Edition	Page_or_ID	PDF_page	Original
+Species	Type	Display	Aliases	Source	Edition	Page_or_ID	PDF_page	Original	Role
 Apple	V	Delcorf	Delbarestivale	SI22	2022 · ELEKTRONSKA verzija	11	12	Delcorf
 Apple	V	Delcorf	Delbarestivale	SI26	2026 · Elektronska izdaja	11	13	Delcorf
 Apple	V	Gala		SI22	2022 · ELEKTRONSKA verzija	11	12	Gala
@@ -781,9 +781,9 @@ Fig	V	Bela petrovka	Ognifolio|Petrovača bijela|Petrovka bijela|Škofioti|Škofj
 Fig	V	Zuccherina		SI22	2022 · ELEKTRONSKA verzija	149	150	Zuccherina
 Kiwi	V	Hayward		SI22	2022 · ELEKTRONSKA verzija	150	151	Hayward
 Kiwi	V	Soreli		SI22	2022 · ELEKTRONSKA verzija	150	151	Soreli
-Kiwi	V	Matua		SI22	2022 · ELEKTRONSKA verzija	150	151	Matua
-Kiwi	V	Tomuri		SI22	2022 · ELEKTRONSKA verzija	150	151	Tomuri
-Kiwi	V	Belén		SI22	2022 · ELEKTRONSKA verzija	150	151	Belén
+Kiwi	V	Matua		SI22	2022 · ELEKTRONSKA verzija	150	151	Matua	MalePollinator
+Kiwi	V	Tomuri		SI22	2022 · ELEKTRONSKA verzija	150	151	Tomuri	MalePollinator
+Kiwi	V	Belén		SI22	2022 · ELEKTRONSKA verzija	150	151	Belén	MalePollinator
 Table grape	V	Centennial Seedless	Centennial|Francesa|Hobrevet	SI22	2022 · ELEKTRONSKA verzija	151	152	Centennial Seedless
 Table grape	V	Centennial Seedless	Centennial|Francesa|Hobrevet	SI26	2026 · Elektronska izdaja	145	147	Centennial Seedless
 Table grape	V	Helikon	Helicon beautiful|Helikon Muscat	SI22	2022 · ELEKTRONSKA verzija	151,152	152,153	Helikon
@@ -2458,3 +2458,134 @@ Table grape	R	Freedom		R6GR	Online	Table grape webinar		Freedom
 Table grape	R	161-49 C		R6IT	Online	Acta Horticulturae 1136, 8		161.49 C.
 Table grape	R	34 EM		R6IT	Online	Acta Horticulturae 1136, 8		34 E.M.
 Table grape	R	41 B		R6IT	Online	Acta Horticulturae 1136, 8		41 B
+Kiwiberry	V	Ananasnaya	Anna|Ananasnaja	KWN	Online	Cultivars / Varieties - Ananasnaya		Ananasnaya
+Kiwiberry	V	Audrey		KWN	Online	Cultivars / Varieties - Audrey		Audrey	MalePollinator
+Kiwiberry	V	Bingo		KWC	Online	Cultivar descriptions - Bingo		Bingo
+Kiwiberry	V	Chang Bai Giant		KWN	Online	Cultivars / Varieties - Chang Bai Giant		Chang Bai Giant
+Kiwiberry	V	Dumbarton Oaks		KWN	Online	Cultivars / Varieties - Dumbarton Oaks		Dumbarton Oaks
+Kiwiberry	V	Geneva		KWC	Online	Cultivar descriptions - Geneva		Geneva
+Kiwiberry	V	Geneva 3		KWN	Online	Cultivars / Varieties - Geneva 3		Geneva 3
+Kiwiberry	V	Hardy Red		KWN	Online	Cultivars / Varieties - Hardy Red		Hardy Red
+Kiwiberry	V	Issai		KWC	Online	Cultivar descriptions - Issai		Issai
+Kiwiberry	V	Jumbo		KWC	Online	Cultivar descriptions - Jumbo		Jumbo
+Kiwiberry	V	Ken's Red	Kens Red	KWO	Online	Table 1 - Ken's Red		Ken's Red
+Kiwiberry	V	Kokuwa		KWB	1999	Printed page - Kokuwa		Kokuwa
+Kiwiberry	V	Meader M	Meader male	KWN	Online	Cultivars / Varieties - Meader M		Meader M	MalePollinator
+Kiwiberry	V	Michigan State		KWN	Online	Cultivars / Varieties - Michigan State		Michigan State
+Kiwiberry	V	Natasha		KWN	Online	Cultivars / Varieties - Natasha		Natasha
+Kiwiberry	V	Tatyana		KWN	Online	Cultivars / Varieties - Tatyana		Tatyana
+Kiwiberry	V	Rogów	Rogow	KWC	Online	Cultivar descriptions - Rogów		Rogów
+Kiwiberry	V	Scarlet September Kiwi	Mirzan	KWE	Online	Cultivar descriptions - Scarlet September Kiwi		Scarlet September Kiwi
+Kiwiberry	V	Weiki F	Weiki female|Bayern Kiwi female	KWC	Online	Cultivar descriptions - Weiki F		Weiki F
+Kiwiberry	V	Weiki M	Weiki male|Bayern Kiwi male	KWC	Online	Cultivar descriptions - Weiki M		Weiki M	MalePollinator
+Kiwiberry	V	Vitikiwi		KWE	Online	Cultivar descriptions - Vitikiwi		Vitikiwi
+Kiwiberry	V	Hokey Pokey		KWH	Online	Cultivar profile - Hokey Pokey		Hokey Pokey
+Kiwiberry	V	Ambrosia		KWB	1999	Printed page - Ambrosia		Ambrosia
+Kiwiberry	V	Clamony		KWB	1999	Printed page - Clamony		Clamony
+Kiwiberry	V	Miss Green		KWB	1999	Printed page - Miss Green		Miss Green
+Kiwiberry	V	Mykros		KWB	1999	Printed page - Mykros		Mykros
+Kiwiberry	V	74-49		KWA	Online	Hardy kiwifruit cultivars - 74-49		74-49
+Kiwiberry	V	Meader F	Meader female	KWOK	Online	Table 1 - Meader F		Meader F
+Kiwiberry	V	74-52 M	74-52 male	KWOP	Online	Cultivars - 74-52 M		74-52 M	MalePollinator
+Jujube	V	Alcalde #1	Qiyuexian|Autumn Beauty	JUG	2025	Guide H-340 - Alcalde #1		Alcalde #1
+Jujube	V	Fucuimi		JUG	2025	Guide H-340 - Fucuimi		Fucuimi
+Jujube	V	Honey Jar	Honeyjar|Fengmiguan	JUF	Online	Cultivar profile - Honey Jar		Honey Jar
+Jujube	V	Maya	Gaga	JUF	Online	Cultivar profile - Maya		Maya
+Jujube	V	Russian 2	Black Sea|Kitaiski 2	JUF	Online	Cultivar profile - Russian 2		Russian 2
+Jujube	V	Zaocuiwang	ZCW	JUG	2025	Guide H-340 - Zaocuiwang		Zaocuiwang
+Jujube	V	Chico	GI 7-62	JUF	Online	Cultivar profile - Chico		Chico
+Jujube	V	Daguazao		JUF	Online	Cultivar profile - Daguazao		Daguazao
+Jujube	V	Dongzao	Winter Jujube	JUF	Online	Cultivar profile - Dongzao		Dongzao
+Jujube	V	GA866	GA 866	JUF	Online	Cultivar profile - GA866		GA866
+Jujube	V	Jing39	Jing-39	JUF	Online	Cultivar profile - Jing39		Jing39
+Jujube	V	Li	Linyi Li|Shanxi Li	JUF	Online	Cultivar profile - Li		Li
+Jujube	V	Redlands #4	Redland|Redlands	JUF	Online	Cultivar profile - Redlands #4		Redlands #4
+Jujube	V	Kongfucui	KFC	JUG	2025	Guide H-340 - Kongfucui		Kongfucui
+Jujube	V	Lang	Junzao|Jiaocheng Junzao|Don Polensky	JUD	Online	Cultivar profile - Lang		Lang
+Jujube	V	Banzao		JUD	Online	Cultivar profile - Banzao		Banzao
+Jujube	V	Huizao		JUD	Online	Cultivar profile - Huizao		Huizao
+Jujube	V	Globe	Lingbaodazao	JUD	Online	Cultivar profile - Globe		Globe
+Jujube	V	Jixin		JUD	Online	Cultivar profile - Jixin		Jixin
+Jujube	V	Jinsi 2	Jinsi #2	JUG	2025	Guide H-340 - Jinsi 2		Jinsi 2
+Jujube	V	Jinsi 3	Jinsi #3	JUG	2025	Guide H-340 - Jinsi 3		Jinsi 3
+Jujube	V	Jinkuiwang	JKW	JUG	2025	Guide H-340 - Jinkuiwang		Jinkuiwang
+Jujube	V	Sherwood		JUG	2025	Guide H-340 - Sherwood		Sherwood
+Jujube	V	Sugarcane	Sugar Cane	JUG	2025	Guide H-340 - Sugarcane		Sugarcane
+Jujube	V	Sihong		JUG	2025	Guide H-340 - Sihong		Sihong
+Jujube	V	Xiang		JUD	Online	Cultivar profile - Xiang		Xiang
+Jujube	V	Yuanling	Yuanlingzao	JUD	Online	Cultivar profile - Yuanling		Yuanling
+Jujube	V	So		JUG	2025	Guide H-340 - So		So
+Jujube	V	Mushroom		JUG	2025	Guide H-340 - Mushroom		Mushroom
+Jujube	V	Teapot	Chahuzao	JUG	2025	Guide H-340 - Teapot		Teapot
+Jujube	V	Dabailing		JUF	Online	Cultivar profile - Dabailing		Dabailing
+Jujube	V	Li-2		JUF	Online	Cultivar profile - Li-2		Li-2
+Jujube	V	Liuyuexian		JUF	Online	Cultivar profile - Liuyuexian		Liuyuexian
+Japanese quince	V	Rasa		QJR	2020	Cultivar sheet - Rasa		Rasa
+Japanese quince	V	Darius		QJD	2020	Cultivar sheet - Darius		Darius
+Japanese quince	V	Rondo		QJO	2020	Cultivar sheet - Rondo		Rondo
+Japanese quince	V	Cido		QJC	1999	Printed page 39 - Cido		Cido
+Japanese quince	V	Agra		QJC	1999	Printed page 39 - Agra		Agra
+Japanese quince	V	Agrita		QJC	1999	Printed page 39 - Agrita		Agrita
+Japanese quince	V	Alfa		QJC	1999	Printed page 39 - Alfa		Alfa
+Japanese quince	V	Arta		QJC	1999	Printed page 39 - Arta		Arta
+Japanese quince	V	Ada		QJN	Online	Major accomplishments - Ada		Ada
+Japanese quince	V	Jānis	Janis	QJN	Online	Major accomplishments - Jānis		Jānis
+Japanese quince	V	Silvija		QJN	Online	Major accomplishments - Silvija		Silvija
+Autumn olive	V	Powsin		AOCA	Online	Cultivar profile - Powsin		Powsin
+Autumn olive	V	Red Milan		AOCA	Online	Cultivar profile - Red Milan		Red Milan
+Autumn olive	V	Sweet Milan		AOCA	Online	Cultivar profile - Sweet Milan		Sweet Milan
+Autumn olive	V	Amber		AOCA	Online	Cultivar profile - Amber		Amber
+Autumn olive	V	K2		AOCA	Online	Cultivar profile - K2		K2
+Autumn olive	V	Silver Bird		AOCA	Online	Cultivar profile - Silver Bird		Silver Bird
+Autumn olive	V	Fortunella	Pointilla Fortunella	AOF	Online	Cultivar profile - Fortunella		Fortunella
+Autumn olive	V	Amoroso	Pointilla Amoroso	AOA	Online	Cultivar profile - Amoroso		Amoroso
+Autumn olive	V	Garnet		AOB	Online	Cultivar listings - Garnet		Garnet
+Autumn olive	V	Ruby		AOB	Online	Cultivar listings - Ruby		Ruby
+Autumn olive	V	Cardinal		AOCO	Online	Cultivars - Cardinal		Cardinal
+Autumn olive	V	Red Wing		AOCO	Online	Cultivars - Red Wing		Red Wing
+Autumn olive	V	Titan		AOCO	Online	Cultivars - Titan		Titan
+Autumn olive	V	Serinus		AOS	1999	Printed page 58 - Serinus		Serinus
+Cornelian cherry	V	Bolestraszycki		CORP	2011	Fruit harvest and shape study - Bolestraszycki		Bolestraszycki
+Cornelian cherry	V	Dublany		CORP	2011	Fruit harvest and shape study - Dublany		Dublany
+Cornelian cherry	V	Juliusz		CORP	2011	Fruit harvest and shape study - Juliusz		Juliusz
+Cornelian cherry	V	Florianka		CORP	2011	Fruit harvest and shape study - Florianka		Florianka
+Cornelian cherry	V	Kotula		CORN	Online	Cultivar profile - Kotula		Kotula
+Cornelian cherry	V	Kresowiak		CORP	2011	Fruit harvest and shape study - Kresowiak		Kresowiak
+Cornelian cherry	V	Paczoski	Pachoskii	CORP	2011	Fruit harvest and shape study - Paczoski		Paczoski
+Cornelian cherry	V	Podolski		CORP	2011	Fruit harvest and shape study - Podolski		Podolski
+Cornelian cherry	V	Raciborski		CORP	2011	Fruit harvest and shape study - Raciborski		Raciborski
+Cornelian cherry	V	Słowianin	Slowianin|Slovianin	CORP	2011	Fruit harvest and shape study - Słowianin		Słowianin
+Cornelian cherry	V	Świetlana	Swietlana	CORN	Online	Cultivar profile - Świetlana		Świetlana
+Cornelian cherry	V	Szafer	Shafer	CORP	2011	Fruit harvest and shape study - Szafer		Szafer
+Cornelian cherry	V	Jolico	Yolico	CORC	Online	Cultivar profiles - Jolico		Jolico
+Cornelian cherry	V	Devin		CORB	1999	Printed pages 44-46 - Devin		Devin
+Cornelian cherry	V	Titus		CORB	1999	Printed pages 44-46 - Titus		Titus
+Cornelian cherry	V	Schönbrunner	Schonbrunner	CORU	2015	Plant material - Schönbrunner		Schönbrunner
+Cornelian cherry	V	Schumenér	Schumener	CORB	1999	Printed pages 44-46 - Schumenér		Schumenér
+Cornelian cherry	V	Kasanlak		CORB	1999	Printed pages 44-46 - Kasanlak		Kasanlak
+Cornelian cherry	V	Cormas		CORB	1999	Printed pages 44-46 - Cormas		Cormas
+Cornelian cherry	V	Macrocarpa		CORC	Online	Cultivar profiles - Macrocarpa		Macrocarpa
+Cornelian cherry	V	Flava		CORC	Online	Cultivar profiles - Flava		Flava
+Cornelian cherry	V	Elegantnyj	Elegantnyi	CORC	Online	Cultivar profiles - Elegantnyj		Elegantnyj
+Cornelian cherry	V	Koralovyj Marka	Korałłowyj Marka	CORC	Online	Cultivar profiles - Koralovyj Marka		Koralovyj Marka
+Cornelian cherry	V	Jantarnyj	Yantarnyj|Yantarniy|Yantarny|Jantarny	CORC	Online	Cultivar profiles - Jantarnyj		Jantarnyj
+Cornelian cherry	V	Wydubieckij	Vydubieckii|Red Star	CORC	Online	Cultivar profiles - Wydubieckij		Wydubieckij
+Cornelian cherry	V	Svetlyachok	Swietljaczok|Swietłaczok|Svetliachok	CORC	Online	Cultivar profiles - Svetlyachok		Svetlyachok
+Cornelian cherry	V	Alosza	Alesha	CORN	Online	Cultivar profile - Alosza		Alosza
+Cornelian cherry	V	Ekzoticznyj	Ekzoticheskiy	CORN	Online	Cultivar profile - Ekzoticznyj		Ekzoticznyj
+Cornelian cherry	V	Elena		CORN	Online	Cultivar profile - Elena		Elena
+Cornelian cherry	V	Koralovyi	Korrałowyj|Koralovyj	CORN	Online	Cultivar profile - Koralovyi		Koralovyi
+Cornelian cherry	V	Kostia		CORN	Online	Cultivar profile - Kostia		Kostia
+Cornelian cherry	V	Łukianowskij	Lukianovskiy|Lukianowskij|Lukyanivsky	CORN	Online	Cultivar profile - Łukianowskij		Łukianowskij
+Cornelian cherry	V	Matador		CORN	Online	Cultivar profile - Matador		Matador
+Cornelian cherry	V	Nieżnyj	Nieznyj	CORN	Online	Cultivar profile - Nieżnyj		Nieżnyj
+Cornelian cherry	V	Nikolka		CORN	Online	Cultivar profile - Nikolka		Nikolka
+Cornelian cherry	V	Oryginalnyj		CORN	Online	Cultivar profile - Oryginalnyj		Oryginalnyj
+Cornelian cherry	V	Radost		CORN	Online	Cultivar profile - Radost		Radost
+Cornelian cherry	V	Starokijewski		CORN	Online	Cultivar profile - Starokijewski		Starokijewski
+Cornelian cherry	V	Władymirskij	Wladymirskij	CORN	Online	Cultivar profile - Władymirskij		Władymirskij
+Cornelian cherry	V	Semen		CORU	2015	Plant material - Semen		Semen
+Cornelian cherry	V	Pervenets	Perv enets	CORU	2015	Plant material - Pervenets		Pervenets
+Cornelian cherry	V	P5		CORC	Online	Cultivar profiles - P5		P5
+Autumn olive	V	Sweet’n’Sour	Sweet'n'Sour|Sweet´n´sour|Sweet n Sour|Pointilla Sweet'n'Sour|Pointilla Sweet’n’Sour	AOSS	Online	Cultivar profile - Sweet'n'sour		Sweet'n'sour
+Autumn olive	V	Sweet’n’Sour		AOSIS	Online	Cultivar profile - Sweet’n’Sour		Sweet’n’Sour

@@ -369,13 +369,14 @@
      <ControlTemplate TargetType="Button">
       <Border x:Name="DateBox" CornerRadius="8" Padding="11,0" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
        <DockPanel>
-        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Glyph}" Margin="5,0,0,0" Text="&#xE787;"/>
+        <TextBlock x:Name="CalendarGlyph" DockPanel.Dock="Right" Style="{StaticResource Glyph}" Margin="5,0,0,0" Text="&#xE787;"/>
         <ContentPresenter VerticalAlignment="Center" TextElement.FontWeight="Normal" TextElement.Foreground="{DynamicResource FieldText}"/>
        </DockPanel>
       </Border>
       <ControlTemplate.Triggers>
        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="DateBox" Property="BorderBrush" Value="{DynamicResource HoverEdge}"/></Trigger>
        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="DateBox" Property="BorderBrush" Value="{DynamicResource FocusEdge}"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="CalendarGlyph" Property="Visibility" Value="Collapsed"/></Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
@@ -498,7 +499,7 @@
        </StackPanel>
       </Border>
      </DockPanel>
-     <Border Style="{StaticResource Card}" Padding="8">
+     <Border x:Name="HarvestDatedCard" Style="{StaticResource Card}" Padding="8">
       <StackPanel>
        <TextBlock x:Name="HarvestPinHint" Text="{DynamicResource UiHarvestPinHint}" Visibility="Collapsed"
                   Foreground="{DynamicResource Muted}" FontSize="13" TextWrapping="Wrap" Margin="7,3,7,10"/>
@@ -524,8 +525,8 @@
        </Grid>
        <StackPanel x:Name="HarvestFooter">
         <Border Style="{StaticResource Rule}"/>
-        <DockPanel x:Name="SummaryCentered" Margin="6,4,6,4" HorizontalAlignment="Stretch" VerticalAlignment="Center">
-         <TextBlock x:Name="SummaryDate" Margin="0,0,9,0" VerticalAlignment="Center" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SummaryFooterText}"/>
+        <DockPanel x:Name="SummaryCentered" Margin="6,11,6,3" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+         <TextBlock x:Name="SummaryDate" Margin="0,0,12,0" VerticalAlignment="Center" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource SummaryFooterText}"/>
          <WrapPanel x:Name="SummaryPlants" MinHeight="26" VerticalAlignment="Center" HorizontalAlignment="Left"/>
         </DockPanel>
        </StackPanel>

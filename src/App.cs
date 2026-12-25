@@ -44,7 +44,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.8.4";
+        internal const string ReleaseVersion="0.8.5";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -104,8 +104,8 @@ namespace Orchard
                 UpdateDraftDetails();
             });
             Input("DescriptionInput").TextChanged+=(s,e)=>UpdateDraftDetails();
-            Input("VarietyInput").TextChanged+=(s,e)=>{ UpdateSeedlingRootstock(); RefreshDescriptionSource(); };
-            Input("SpeciesInput").TextChanged+=(s,e)=>{ UpdateRootstock(); RefreshDescriptionSource(); };
+            Input("VarietyInput").TextChanged+=(s,e)=>{ UpdateSeedlingRootstock(); RefreshDescriptionSource(); if(!loadingPlant) UpdateRipeningRole(); };
+            Input("SpeciesInput").TextChanged+=(s,e)=>{ UpdateRootstock(); RefreshDescriptionSource(); if(!loadingPlant) UpdateRipeningRole(); };
             SetupMap();
             list=UI<ListBox>("List");
             var sort=UI<ComboBox>("PlantSort");
@@ -250,9 +250,9 @@ namespace Orchard
             Text("Title").FontSize=w<980?29:36;
         }
         // Both year orders put missing years last. Month and day never break ties.
-        static int PlantSortKey(Tree plant,string order)
+        int PlantSortKey(Tree plant,string order)
         {
-            if(order=="Ripening") return plant.Ripening.HasValue?plant.Ripening.Value.Start:Int32.MaxValue;
+            if(order=="Ripening") return !catalog.IsMalePollinator(plant) && plant.Ripening.HasValue?plant.Ripening.Value.Start:Int32.MaxValue;
             if(order!="Newest" && order!="Oldest") return 0;
             int value;
             if(!Int32.TryParse(plant.Year,out value)) return Int32.MaxValue;
@@ -365,7 +365,7 @@ namespace Orchard
             ShowDetails("SavedVariety",current.Species,current.Variety,current.VarietyDescription);
             Show("Kind",!String.IsNullOrWhiteSpace(current.Variety));
             Text("PlantingValue").Text=current.Date.ToString();
-            Text("RipeningValue").Text=current.Ripening.ToString();
+            Text("RipeningValue").Text=catalog.IsMalePollinator(current)?Lang.T("Pollinator"):current.Ripening.ToString();
             Text("LocationValue").Text=current.Location;
             Text("RootstockValue").Text=catalog.ShowsRootstock(current.Species) && !String.IsNullOrWhiteSpace(current.Rootstock)
                 ?catalog.RootstockLabel(current.Species,current.Rootstock):"";
@@ -656,7 +656,7 @@ namespace Orchard
                 automaticSeedlingRootstock=original.AutomaticSeedlingRootstock && Input("RootInput").Text==Lang.T(SuggestBox.ChanceSeedling);
             } finally { loadingPlant=false; }
             SetDraftDate(original.Date);
-            SetRipening(original.Ripening);
+            SetRipening(catalog.IsMalePollinator(original)?null:original.Ripening);
             Input("PlaceInput").Text=original.Location;
             Show("DescriptionEditor",false);
             referenceDraft=null;
@@ -687,7 +687,7 @@ namespace Orchard
             return new Tree { Id=original.Id,Species=fruit, Variety=variety,
                 Rootstock=showRootstock?root:"",
                 AutomaticSeedlingRootstock=showRootstock && automaticSeedlingRootstock,
-                Date=draftDate,Ripening=draftRipening,Location=Input("PlaceInput").Text.Trim(),
+                Date=draftDate,Ripening=catalog.IsMalePollinator(fruit,variety)?null:draftRipening,Location=Input("PlaceInput").Text.Trim(),
                 E=useGrid?(double?)draftPoint.Value.Grid.Value.X:null,
                 N=useGrid?(double?)draftPoint.Value.Grid.Value.Y:null,
                 Latitude=draftPoint.HasValue && !useGrid?(double?)draftPoint.Value.Geo.Y:null,
@@ -698,7 +698,7 @@ namespace Orchard
         bool MayDiscard()
         {
             Tree t=Draft();
-            if(t.Species==original.Species && t.Variety==original.Variety && t.Date.Equals(original.Date) && Nullable.Equals(t.Ripening,original.Ripening) &&
+            if(t.Species==original.Species && t.Variety==original.Variety && t.Date.Equals(original.Date) && Nullable.Equals(t.Ripening,catalog.IsMalePollinator(original)?null:original.Ripening) &&
                 (!catalog.ShowsRootstock(t.Species) || (t.Rootstock==original.Rootstock &&
                     t.AutomaticSeedlingRootstock==original.AutomaticSeedlingRootstock)) &&
                 t.Location==original.Location && t.E==original.E && t.N==original.N &&

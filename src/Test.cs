@@ -131,6 +131,90 @@ namespace Orchard
                 Check(new App(reopened).UI<ComboBox>("PlantSort").SelectedIndex==0,"invalid saved sort falls back to A-Z");
             }
         }
+        static void CheckMalePollinators(string root)
+        {
+            using(var store=new Store(Path.Combine(root,"male-pollinators"))) {
+                var oldDate=RipeningPeriod.Week(7,12);
+                var male=new Tree{Species="Kiwiberry",Variety="Weiki M",Ripening=oldDate,Status="Planted"};
+                var maleUndated=new Tree{Species="Kiwi",Variety="Tomuri",Status="Planted"};
+                var malePlanned=new Tree{Species="Kiwiberry",Variety="Meader male",Status="Planned",Ripening=oldDate};
+                var female=new Tree{Species="Kiwiberry",Variety="Weiki F",Ripening=oldDate,Status="Planted"};
+                var undated=new Tree{Species="Apple",Variety="Burlat",Status="Planted"};
+                store.Trees.AddRange(new[]{male,maleUndated,malePlanned,female,undated});
+                var ui=new App(store);
+                Check(new[]{"Matua","Tomuri","Belen"}.All(v=>ui.catalog.IsMalePollinator("Kiwi",v)) &&
+                    new[]{"Audrey","Meader M","Meader male","Weiki M","Bayern Kiwi male","74-52 M"}.All(v=>ui.catalog.IsMalePollinator("Kiwiberry",v)) &&
+                    !ui.catalog.IsMalePollinator("Kiwiberry","Weiki F") && !ui.catalog.IsMalePollinator("Kiwiberry","Meader F") &&
+                    !ui.catalog.IsMalePollinator("Kiwiberry","Issai") && !ui.catalog.IsMalePollinator("Kiwiberry","Ken's Red") &&
+                    !ui.catalog.IsMalePollinator("Kiwiberry","Weiki") && !ui.catalog.IsMalePollinator("Apple","Tomuri") &&
+                    !ui.catalog.IsMalePollinator("Kiwiberry","Weiki M test"),
+                    "Only verified male selections and exact species-specific aliases are pollinators");
+                ui.Refresh(male.Id);
+                Check(ui.Text("RipeningValue").Text==Lang.T("Pollinator") && ui.UI<Border>("RipeningFact").Visibility==Visibility.Visible &&
+                    male.Ripening.HasValue,"Legacy male plant card hides old date without modifying the record");
+                ui.Edit(male);
+                foreach(var language in new[]{"sl|Opraševalec","de|Befruchter","en|Pollinator"}) {
+                    var fields=language.Split('|');
+                    ui.ChangeLanguage(fields[0]);
+                    if(fields[0]=="sl") {
+                        Check(Lang.Fruit("Kiwiberry")=="Bavarski kivi" && Lang.Fruit("Mini kivi")=="Bavarski kivi" &&
+                            ui.Input("SpeciesInput").Text=="Bavarski kivi" && ui.Draft().Species=="Kiwiberry" &&
+                            ui.catalog.StoredFruit("Bavarski kivi")=="Kiwiberry" &&
+                            ui.catalog.Search("","S","Bavarski kivi").Single().Name=="Kiwiberry" &&
+                            ui.catalog.Search("","S","Mini kivi").Single().Name=="Kiwiberry" &&
+                            ui.catalog.Filter("Mini kivi","Bavarski kivi") &&
+                            ui.catalog.IsMalePollinator("Bavarski kivi","Weiki M"),
+                            "Bavarski kivi localization, legacy alias, stable identity and pollinator");
+                        Check(Lang.Fruit("Cornelian cherry")=="Rumeni dren" &&
+                            Lang.Fruit("Debeloplodni dren")=="Rumeni dren" &&
+                            ui.catalog.StoredFruit("Rumeni dren")=="Cornelian cherry" &&
+                            ui.catalog.Search("","S","Rumeni dren").Single().Name=="Cornelian cherry" &&
+                            ui.catalog.Search("","S","Debeloplodni dren").Single().Name=="Cornelian cherry" &&
+                            ui.catalog.Filter("Debeloplodni dren","Rumeni dren") &&
+                            ui.catalog.Describe("Rumeni dren","Jolico").Any(),
+                            "Rumeni dren localization, legacy alias and cultivar identity");
+                    }
+                    Check(!ui.Btn("PickRipening").IsEnabled && (string)ui.Btn("PickRipening").Content==fields[1] &&
+                        !ui.Draft().Ripening.HasValue && ui.MayDiscard(),"Pollinator field in "+fields[0]);
+                    ui.Btn("PickRipening").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Check(ui.UI<Grid>("RipeningPanel").Visibility!=Visibility.Visible,"Disabled picker cannot open "+fields[0]);
+                }
+                ui.Input("VarietyInput").Text="Weiki F";
+                Check(ui.Btn("PickRipening").IsEnabled && !ui.Draft().Ripening.HasValue,"Switch to fruiting variety re-enables date without resurrecting legacy male date");
+                ui.SetRipening(oldDate);
+                ui.boxes[2].Accept(ui.boxes[2].Suggestions("Weiki M").Single(x=>x.Name=="Weiki M"));
+                Check(!ui.Btn("PickRipening").IsEnabled && !ui.Draft().Ripening.HasValue,"Selecting male cultivar disables existing draft period");
+                ui.Input("VarietyInput").Text="Weiki F";
+                Check(ui.Btn("PickRipening").IsEnabled && ui.Draft().Ripening.Value.Equals(oldDate),"Changing back before saving preserves the unsaved fruiting date");
+                ui.Input("VarietyInput").Text="Weiki M";
+                ui.Input("SpeciesInput").Text="Apple";
+                Check(ui.Btn("PickRipening").IsEnabled,"Identical text in a different species is not a male match");
+                ui.Input("SpeciesInput").Text="Kiwiberry";
+                Check(!ui.Btn("PickRipening").IsEnabled,"Returning to kiwi species restores role restriction");
+                store.Upsert(ui.Draft(),ui.paths);
+                ui.Mode(false);
+                Check(!store.Trees.Single(t=>t.Id==male.Id).Ripening.HasValue,"Saving male cultivar clears its invalid date");
+                ui.ShowHarvest();
+                ui.UI<CheckBox>("ShowPlannedHarvest").IsChecked=true;
+                foreach(HarvestMode mode in Enum.GetValues(typeof(HarvestMode))) {
+                    ui.ChangeHarvestMode(mode);
+                    Check(ui.inspectedHarvest!=null && ui.inspectedHarvest.Plants.Length==1 &&
+                        ui.inspectedHarvest.Plants[0].Id==female.Id &&
+                        ui.UI<Panel>("UndatedRows").Children.OfType<Grid>().Count(g=>g.Tag is Tree)==1 &&
+                        ui.UI<Panel>("UndatedRows").Children.OfType<Grid>().Single(g=>g.Tag is Tree).Tag==undated &&
+                        ui.Text("HarvestCount").Text.Contains("1 of 2"),
+                        "Pollinators excluded from dated and undated calendar and counts "+mode);
+                    ui.InspectDay(oldDate.Start,false);
+                    Check(ui.UI<WrapPanel>("SummaryPlants").Children.OfType<Button>().All(b=>((Tree)b.Tag).Id==female.Id),
+                        "No male entries in day summary "+mode);
+                }
+                store.Trees.RemoveAll(t=>!ui.catalog.IsMalePollinator(t));
+                ui.RenderHarvest();
+                Check(ui.inspectedHarvest==null && ui.Text("UndatedCount").Text=="0" &&
+                    ui.Text("HarvestEmpty").Text==Lang.T("No fruit-bearing plants in the calendar."),
+                    "Calendar with only male pollinators has meaningful empty state");
+            }
+        }
         static void CheckPlannedBands(string root)
         {
             using(var store=new Store(Path.Combine(root,"planned-bands"))) {
@@ -221,6 +305,8 @@ namespace Orchard
                 Check(ui.UI<DockPanel>("SummaryCentered").HorizontalAlignment==HorizontalAlignment.Stretch&&ui.UI<WrapPanel>("SummaryPlants").HorizontalAlignment==HorizontalAlignment.Left&&
                     ui.Text("SummaryDate").VerticalAlignment==VerticalAlignment.Center,
                     "pinned date and plant links stay left and vertically centered");
+                Check(ui.UI<DockPanel>("SummaryCentered").Margin.Top==11 && ui.UI<DockPanel>("SummaryCentered").Margin.Bottom==3 &&
+                    ui.Text("SummaryDate").Margin.Right==12,"summary has balanced spacing and a readable date gap");
                 var gap=new Point(x(RipeningPeriod.Index(2,29)),origin.Y+5);
                 ui.InspectPosition(gap,false);
                 Check(ui.TableDayPinned && ui.Text("SummaryDate").Text=="13 Jul" &&
@@ -235,8 +321,14 @@ namespace Orchard
                 Check(!ui.TableDayPinned,"second click on the same day unlocks the timeline");
                 ui.InspectPosition(gap,false);
                 Check(ui.Text("SummaryDate").Text=="29 Feb" && ui.pinnedDay==july &&
-                    ui.UI<WrapPanel>("SummaryPlants").Children.OfType<TextBlock>().Single().Text=="No plants ripening",
+                    ((TextBlock)ui.UI<WrapPanel>("SummaryPlants").Children.OfType<Border>().Single().Child).Text=="No plants ripening",
                     "leap day in a gap does not replace pinned date");
+                var footer=ui.UI<DockPanel>("SummaryCentered");
+                var empty=(TextBlock)ui.UI<WrapPanel>("SummaryPlants").Children.OfType<Border>().Single().Child;
+                ui.win.UpdateLayout();
+                Check(Math.Abs(empty.TranslatePoint(new Point(0,empty.ActualHeight/2),footer).Y-
+                    ui.Text("SummaryDate").TranslatePoint(new Point(0,ui.Text("SummaryDate").ActualHeight/2),footer).Y)<1.1,
+                    "empty harvest message vertically aligns with selected date");
                 ui.InspectPosition(new Point(origin.X-1,origin.Y+5),false);
                 Check(ui.Text("SummaryDate").Text=="13 Jul","leaving track restores pinned date");
             }
@@ -272,7 +364,7 @@ namespace Orchard
                 ui.Text("SummaryDate").Text=="13 Jul" && ui.UI<WrapPanel>("SummaryPlants").Children.Count>=2,
                 "combined harvest shows all dated plants in a single timeline");
             ui.InspectDay(RipeningPeriod.Index(4,1),false);
-            Check(ui.UI<WrapPanel>("SummaryPlants").Children.OfType<TextBlock>().Single().Text=="No plants ripening",
+            Check(((TextBlock)ui.UI<WrapPanel>("SummaryPlants").Children.OfType<Border>().Single().Child).Text=="No plants ripening",
                 "a gap in the combined harvest has no plants");
             ui.ChangeHarvestMode(HarvestMode.Individual);
             CheckHarvestCursor(ui);
@@ -299,6 +391,20 @@ namespace Orchard
                 var expectedColor=palette==ColorPalette.DaylightBlaze?(Color)ColorConverter.ConvertFromString("#243F31"):Colors.White;
                 Check(((SolidColorBrush)footerName.Foreground).Color==expectedColor &&
                     ((SolidColorBrush)ui.Text("SummaryDate").Foreground).Color==expectedColor,"legible summary text "+palette);
+            }
+            // Measure the complete card independently after the timeline hit-target tests.
+            var card=ui.UI<Border>("HarvestDatedCard");
+            var plot=ui.UI<Grid>("HarvestPlot");
+            foreach(int day in new[]{RipeningPeriod.Index(7,13),RipeningPeriod.Index(2,29)}){
+                ui.InspectDay(day,true);
+                card.Measure(new Size(1536,Double.PositiveInfinity));
+                card.Arrange(new Rect(0,0,1536,card.DesiredSize.Height));
+                card.UpdateLayout();
+                double plotBottom=plot.TranslatePoint(new Point(0,plot.ActualHeight),card).Y;
+                var date=ui.Text("SummaryDate");
+                double center=date.TranslatePoint(new Point(0,date.ActualHeight/2),card).Y;
+                Check(card.ActualHeight>plotBottom&&Math.Abs(center-(plotBottom+card.ActualHeight)/2)<1.1,
+                    "summary centered between graph bottom and outer card bottom "+day);
             }
             var fall=new HarvestGroup(ui.catalog,"Apple",new[]{
                 new Tree{Variety="Zlati delišes",Ripening=new RipeningPeriod{StartMonth=9,StartDay=1,EndMonth=9,EndDay=14}},
@@ -1663,6 +1769,33 @@ namespace Orchard
                     ui.mapPath=TestMap(root);
                     var catalog=ui.catalog;
                     Check(!catalog.UsingFallback,"catalog loaded without errors");
+                    var expandedCultivars=new System.Collections.Generic.Dictionary<string,int>{
+                        {"Kiwiberry",29},{"Jujube",33},{"Japanese quince",11},{"Autumn olive",15},{"Cornelian cherry",42}
+                    };
+                    foreach(var fruit in expandedCultivars) {
+                        var options=catalog.Search(fruit.Key,"V","");
+                        Check(options.Count==fruit.Value && options.Select(o=>Catalog.Fold(o.Name)).Distinct().Count()==fruit.Value,
+                            "Distinct sourced cultivars for "+fruit.Key+" ("+options.Count+")");
+                        foreach(var cultivar in options) {
+                            var notes=catalog.Describe(fruit.Key,cultivar.Name).ToList();
+                            Check(!String.IsNullOrWhiteSpace(cultivar.Source) && notes.Count==1 &&
+                                !String.IsNullOrWhiteSpace(notes[0].Summary) && notes[0].SourceUrl.StartsWith("https://"),
+                                "Sourced cultivar description and link: "+fruit.Key+" / "+cultivar.Name);
+                        }
+                    }
+                    Check(catalog.Search("Kiwiberry","V","Weiki").Select(x=>x.Name).OrderBy(n=>n)
+                        .SequenceEqual(new[]{"Weiki F","Weiki M"}) &&
+                        catalog.Search("Kiwiberry","V","Meader").Select(x=>x.Name).OrderBy(n=>n)
+                        .SequenceEqual(new[]{"Meader F","Meader M"}),"Distinct male and fruiting kiwi forms");
+                    Check(catalog.Describe("Kiwiberry","Mirzan").SequenceEqual(catalog.Describe("Kiwiberry","Scarlet September Kiwi")) &&
+                        catalog.Describe("Jujube","Fengmiguan").SequenceEqual(catalog.Describe("Jujube","Honey Jar")) &&
+                        catalog.Describe("Cornelian cherry","Yantarniy").SequenceEqual(catalog.Describe("Cornelian cherry","Jantarnyj")) &&
+                        catalog.Describe("Autumn olive","Pointilla Fortunella").SequenceEqual(catalog.Describe("Autumn olive","Fortunella")) &&
+                        !catalog.Describe("Japanese quince","Fortunella").Any(),"Verified aliases remain species-specific");
+                    Check(catalog.Search("Autumn olive","V","Sweet n Sour").Single().Name=="Sweet’n’Sour" &&
+                        catalog.Describe("Autumn olive","Pointilla Sweet'n'Sour").SequenceEqual(catalog.Describe("Autumn olive","Sweet’n’Sour")) &&
+                        catalog.Describe("Autumn olive","Sweet’n’Sour").Single().SourceUrl.Contains("lubera.com") &&
+                        !catalog.IsMalePollinator("Autumn olive","Sweet’n’Sour"),"Sweet’n’Sour verified breeder reference, aliases and fruiting role");
                     var summaries=File.ReadAllLines(@"..\Catalog\descriptions.tsv").Skip(1).Select(x=>x.Split('\t')).ToList();
                     var missing=summaries.Where(r=>!catalog.Describe(r[0],r[1]).Any(n=>n.Summary==r[6] && n.Edition.ToString()==r[2])).ToList();
                     Check(missing.Count==0,"all summaries linked to existing varieties "+String.Join(", ",missing.Select(r=>r[1])));
@@ -1844,7 +1977,7 @@ namespace Orchard
                     CheckChanceSeedling(root,args[0]=="create");
                     CheckPlantingDates(root,args[0]=="create");
                     CheckArchive(root,args[0]=="create");
-                    if(args[0]=="create") CheckPlannedBands(root);
+                    if(args[0]=="create") { CheckPlannedBands(root); CheckMalePollinators(root); }
                     CheckHarvest(root,args[0]=="create");
                     CheckRipeningPicker(root,args[0]=="create");
                     Check(VarietyNote.DocumentPage(1923,"11")==19 && VarietyNote.DocumentPage(1928,"8–9")==12 &&

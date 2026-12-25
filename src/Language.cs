@@ -65,6 +65,11 @@ namespace Orchard
             yield return slovenian.Text[english];
             yield return german.Text[english];
         }
+        public static string SlovenianFruit(string name)
+        {
+            string label;
+            return slovenian.Fruit.TryGetValue(name,out label)?label:null;
+        }
         public static string GermanFruit(string name)
         {
             string label;

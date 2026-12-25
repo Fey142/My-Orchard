@@ -1,4 +1,4 @@
-My Orchard 0.7.1 — Local catalog
+My Orchard 0.8.5 — Local catalog
 
 Editing the catalog
 Catalog tables are UTF-8 plain text files with tab-separated columns.
@@ -22,8 +22,13 @@ appears in English. Rebuild the app after editing translation files.
 
 saskatoon-details.tsv
 Each row pairs the species and canonical variety with a source ID from
-sources.tsv and an English summary. Add aliases to entries.tsv so they
-resolve to the same summary. Use an HTTPS link for the Open source button.
+sources.tsv and an English summary. Despite its original filename this
+table also contains kiwiberry, jujube, Japanese quince, autumn olive and
+Cornelian cherry. Add verified aliases to entries.tsv so they resolve to
+the same summary. Use an HTTPS link for the Open source button. Record
+trade groups and breeding candidates as such; distinguish male and
+female clones sold under the same name. Ripening observations are
+regional, not a calendar prediction for every orchard.
 
 Humek1923.tsv
 Martin Humek, Praktični sadjar, Ljubljana, 1923. National and University
@@ -99,7 +104,7 @@ using the COBISS.SI-ID printed in each book. Open PDF uses the local copies
 in references. See references\books.csv for the required filenames.
 
 entries.tsv
-Each row represents one citation. Add a row with exactly nine columns.
+Each row represents one citation. Use nine columns, with an optional tenth Role column.
 Keep empty columns in place.
 
 1. Species — Copy the exact Name from species.tsv.
@@ -119,6 +124,11 @@ Keep empty columns in place.
    Table entries omit protection symbols, ripening dates, fruit categories,
    and other descriptions. Capitalization, spacing, and the formatting
    of designations may be standardized.
+10. Role - Set MalePollinator only for a documented non-fruiting male
+   cultivar or clone (not a fruiting cultivar that also pollinates).
+   Leave it blank or omit the trailing field otherwise. Such entries
+   are excluded from the harvest calendar and cannot store a new
+   ripening period.
 
 Suggestions combine repeated display names within the same species and
 type while retaining separate citations. A shared alias alone does not
