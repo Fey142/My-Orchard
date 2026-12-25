@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.8.3
+
+### Updates
+
+- Make available updates more visible with a larger red arrow inside a red circle next to the Settings icon.
+- Prefer a smaller verified update ZIP containing only changed distribution files when available for the installed version, with the full package as fallback.
+- Display downloaded and total MB and transfer speed; show only the current release changes in the confirmation dialog.
+
 ## 0.8.2
 
 ### Updates

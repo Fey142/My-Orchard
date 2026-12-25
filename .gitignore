@@ -55,6 +55,8 @@
 !/src/PlaceSearch.cs
 !/src/MapNavigation.cs
 !/src/Updater.cs
+!/src/UpdaterPatch.cs
+!/src/build-update-patch.ps1
 !/src/UpdaterTests.cs
 !/src/prepare-places.cjs
 !/src/MapRegions.tsv

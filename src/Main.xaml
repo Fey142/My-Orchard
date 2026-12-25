@@ -399,8 +399,8 @@
              ToolTip="{DynamicResource UiSettings}" AutomationProperties.Name="{DynamicResource UiSettings}">
       <Grid Width="30" Height="29">
        <TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" FontSize="21" Margin="0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-       <Border x:Name="UpdateBadge" Background="{DynamicResource Paper}" CornerRadius="7" Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed" IsHitTestVisible="False">
-        <Path Data="M3,7 L7,3 L11,7 M7,3 V11" Stroke="{DynamicResource Planted}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+       <Border x:Name="UpdateBadge" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Trash}" BorderThickness="1.5" CornerRadius="9" Width="18" Height="18" Margin="0,-2,-3,0" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed" IsHitTestVisible="False">
+        <Path Data="M1,5 L5,1 L9,5 M5,1 V9" Stroke="{DynamicResource Trash}" StrokeThickness="1.8" Width="10" Height="10" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
        </Border>
       </Grid>
      </Button>

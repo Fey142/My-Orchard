@@ -8,9 +8,9 @@
 
 [Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Orchard 0.8.2](https://github.com/Fey142/My-Orchard/releases/tag/0.8.2)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Orchard 0.8.3](https://github.com/Fey142/My-Orchard/releases/tag/0.8.3)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.2/My-Orchard-0.8.2-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.2/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.3/My-Orchard-0.8.3-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.3/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -18,7 +18,7 @@
 
 *The Beličnik card in My Orchard 0.7.0. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.8.2** · Check for updates in Settings or automatically at startup. Install a verified portable update while retaining local data. Plant lists now distinguish empty statuses from search mismatches.
+**New in 0.8.3** · More visible circled red update indicator, smaller verified update packages when compatible, download progress and transfer speed, and concise release changes.
 
 ## About My Orchard
 
@@ -39,7 +39,7 @@ The project has a particular interest in Slovenian and Central European fruit gr
 - Place trees on a local orthophoto and open a tree record from its marker.
 - Select **+** beside **Photos** to add pictures to a plant card. Use **Undo** within five seconds to restore a removed photo.
 - Export and restore the orchard as a ZIP backup.
-- Check GitHub Releases in **Settings → Updates**. A green arrow indicates a new stable release; choose **Update now** to review and install it.
+- Check GitHub Releases in **Settings → Updates**. A circled red arrow indicates a new stable release; choose **Update now** to review the changes and install it. Compatible smaller update packages download only changed files; otherwise the full ZIP is used.
 
 ## Supported fruit species and cultivar database
 
@@ -295,6 +295,10 @@ These are proposed priorities for community discussion. They are not shipped fea
 - **Asset licensing** — document redistribution rights for bundled assets.
 - **Regional cultivars** — expand documented synonyms, cited descriptions, and reusable cultivar photographs for underrepresented fruit types.
 - **Map setup** — let growers configure a compatible local image and its center without recompiling.
+
+## Preparing update packages
+
+After creating and verifying the complete Windows ZIP for the new version, use "src/build-update-patch.ps1" with the previous verified full release ZIP, new full ZIP, existing output directory, and base and target versions. Upload the resulting smaller ZIP alongside the full ZIP, and append its exact ChecksumLine to SHA256SUMS.txt before publishing. The updater selects a patch only if it matches the installed version and is smaller than the full release. Additional direct patches for older versions are optional; no intermediate installations are required.
 
 ## Contributing
 

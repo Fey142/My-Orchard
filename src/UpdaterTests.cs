@@ -53,6 +53,23 @@ namespace Orchard
             tx=new OrchardUpdater.Transaction();tx.Install(src,dest,Path.Combine(folder,"backup"),list);
             Check(File.ReadAllText(Path.Combine(dest,"Instructions.txt"))=="new instructions"&&File.ReadAllText(Path.Combine(dest,"Data","orchard.json"))=="fictional plant"&&File.ReadAllText(Path.Combine(dest,"Data","theme.txt"))=="CharcoalGrove","update preserves journal and settings");
             tx.Rollback();Check(File.ReadAllText(Path.Combine(dest,"Instructions.txt"))=="old instructions","rollback previous files");
+            var next=new OrchardRelease{Tag="0.9.0",Assets=new System.Collections.Generic.List<ReleaseAsset>{
+                new ReleaseAsset{Name="My-Orchard-0.9.0-Windows.zip",Size=500,Url="https://github.com/Fey142/My-Orchard/releases/download/0.9.0/My-Orchard-0.9.0-Windows.zip"},
+                new ReleaseAsset{Name="My-Orchard-0.8.2-to-0.9.0-Update.zip",Size=120,Url="https://github.com/Fey142/My-Orchard/releases/download/0.9.0/My-Orchard-0.8.2-to-0.9.0-Update.zip"}}};
+            Check(OrchardUpdater.PatchAsset(next,"0.8.2").Size==120,"prefer compatible smaller patch");
+            Check(OrchardUpdater.Allowed("My Orchard.assets.zip")&&!OrchardUpdater.Allowed("Assets/unknown.dll"),"allow only the explicit future data pack");
+            Check(OrchardUpdater.FullAsset(next).Name==next.ZipName,"legacy full release remains supported");
+            next.Assets.Add(new ReleaseAsset{Name="My-Orchard-0.9.0-Windows-split.zip",Size=499,Url="https://github.com/Fey142/My-Orchard/releases/download/0.9.0/My-Orchard-0.9.0-Windows-split.zip"});
+            Check(OrchardUpdater.FullAsset(next).Name.EndsWith("-split.zip"),"prefer compatible split distribution over legacy full ZIP");
+            next.Assets.RemoveAt(2);
+            Check(OrchardUpdater.PatchAsset(next,"0.8.1")==null,"skipped release uses full ZIP without intermediate upgrades");
+            next.Assets[1].Url="https://example.com/patch.zip";
+            Check(OrchardUpdater.PatchAsset(next,"0.8.2")==null,"untrusted optional patch falls back to full release");
+            next.Assets[1].Url="https://github.com/Fey142/My-Orchard/releases/download/0.9.0/My-Orchard-0.8.2-to-0.9.0-Update.zip";next.Assets[1].Size=501;
+            Check(OrchardUpdater.PatchAsset(next,"0.8.2")==null,"larger patch falls back to full release");
+            Check(OrchardUpdater.CompactNotes("### Plants\n- **Fixed** filters.\n\n### Windows download\nExtract ZIP.\n[Guide](https://example.com)",new Version(0,9,0))=="Plants\n- Fixed filters.","update dialog omits installation instructions and links");
+            Check(OrchardUpdater.CompactNotes("## 0.9.0\n- New\n## 0.8.2\n- Old",new Version(0,9,0))=="- New","update dialog excludes older version notes");
+            Check(new UpdateTransfer{Received=1250000,Total=2500000,Seconds=1}.Percent==50,"real byte download progress");
             using(var store=new Store(Path.Combine(folder,"ui-data"))) {
                 var app=new App(store);
                 Check(app.UI<FrameworkElement>("UpdateBadge").Visibility==Visibility.Collapsed&&app.Text("UpdateCurrent").Text=="v"+ReleaseVersion,"no badge at startup until check");
@@ -60,6 +77,16 @@ namespace Orchard
                 foreach(var language in new[]{"en","sl","de"}){
                     Lang.Code=language;app.ShowLanguage();app.RefreshUpdateStatus();
                     Check(app.UI<FrameworkElement>("UpdateBadge").Visibility==Visibility.Visible&&app.Btn("InstallUpdate").Visibility==Visibility.Visible&&app.Text("UpdateStatus").Text==Lang.T("Update available")+" v99.0.0","localized update badge "+language);
+                }
+                var badge=app.UI<System.Windows.Controls.Border>("UpdateBadge");
+                var arrow=(System.Windows.Shapes.Path)badge.Child;
+                foreach(ColorPalette palette in Enum.GetValues(typeof(ColorPalette))) {
+                    app.UI<System.Windows.Controls.RadioButton>(palette.ToString()).IsChecked=true;
+                    Check(badge.Width==18&&badge.Height==18&&badge.CornerRadius.TopLeft==9&&badge.BorderThickness.Left==1.5&&
+                        ((System.Windows.Media.SolidColorBrush)badge.BorderBrush).Color==((System.Windows.Media.SolidColorBrush)app.theme["Trash"]).Color&&
+                        ((System.Windows.Media.SolidColorBrush)arrow.Stroke).Color==((System.Windows.Media.SolidColorBrush)badge.BorderBrush).Color&&
+                        arrow.HorizontalAlignment==HorizontalAlignment.Center&&arrow.VerticalAlignment==VerticalAlignment.Center,
+                        "red circular update badge "+palette);
                 }
                 app.updateAvailable=false;app.updateStatus="You are on the latest version.";app.RefreshUpdateStatus();
                 Check(app.UI<FrameworkElement>("UpdateBadge").Visibility==Visibility.Collapsed,"hide badge when current");

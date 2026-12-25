@@ -1,4 +1,4 @@
-My Orchard 0.8.2 for Windows 11
+My Orchard 0.8.3 for Windows 11
 
 Getting started
 The top bar shows the running version beside My Orchard.
@@ -166,9 +166,13 @@ file you imported stays intact.
 
 Updates
 The app quietly checks GitHub Releases when it starts. In Settings,
-choose Check now to check manually. A green arrow by the Settings icon
+choose Check now to check manually. A circled red arrow by the Settings icon
 indicates a newer version. Update now shows release notes and requests
-confirmation before downloading. The updater verifies SHA-256, exports
+confirmation before downloading. When a smaller package is available
+for the installed version, only changed distribution files are downloaded.
+If no compatible verified package is available, the full ZIP is used.
+The progress display shows MB downloaded, total MB and transfer speed.
+The updater verifies SHA-256, exports
 a journal backup and replaces only the distributed files. Personal
 data, settings, photos and map bookmarks remain local. If installation
 fails, the updater attempts to restore the previous program files.
