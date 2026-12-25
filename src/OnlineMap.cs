@@ -86,7 +86,7 @@ namespace Orchard
                 Btn("AddHere").IsEnabled=!picking && visible;
                 Btn("ConfirmPick").IsEnabled=picking && visible;
                 if(visible) ShowPoint(selected.Value);
-                else Text("Coordinates").Text=picking?Lang.T("Click the tree trunk"):Lang.T("Click to choose a location");
+                else Text("Coordinates").Text=picking?Lang.T("Click the plant location"):Lang.T("Click to choose a location");
                 if(returning) SetView(focus.Value.Geo,satellite?14:19);
                 else if(!CanNavigate(center)) FitOnline();
                 else SetView(center,level);
@@ -127,7 +127,7 @@ namespace Orchard
             Show("AddHere",!picking);
             Btn("AddHere").IsEnabled=false;
             Btn("ConfirmPick").IsEnabled=picking && candidate.HasValue && OnLayer(candidate.Value);
-            Text("Coordinates").Text=picking?Lang.T("Click the tree trunk"):Lang.T("Click to choose a location");
+            Text("Coordinates").Text=picking?Lang.T("Click the plant location"):Lang.T("Click to choose a location");
             if(picking && candidate.HasValue && OnLayer(candidate.Value)) ShowPoint(candidate.Value);
             markers.Children.Clear();
             if(!available) return;

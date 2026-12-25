@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.8.2
+
+### Updates
+
+- Check GitHub Releases silently at startup or manually in Settings. A small green arrow marks an available update.
+- Download and verify the portable package, back up the journal and replace only distribution files through an external updater process.
+
+### Plants
+
+- Show separate empty messages when there are no planted, planned or active plants. Search and filter guidance appears only when relevant records exist.
+- Use plant terminology instead of tree terminology in English list, map, editor and backup messages.
+
 ## 0.8.1
 
 ### Location

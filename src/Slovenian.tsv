@@ -1,4 +1,19 @@
 Resource	English	Slovenian
+UiUpdates	Updates	Posodobitve
+UiCurrentVersion	Current:	Trenutna:
+UiCheckNow	Check now	Preveri zdaj
+UiUpdateNow	Update now	Posodobi zdaj
+-	Check for updates.	Preverite posodobitve.
+-	Checking for updates...	Preverjanje posodobitev...
+-	You are on the latest version.	Uporabljate najnovejšo različico.
+-	Update available	Na voljo je posodobitev
+-	Could not check for updates. Try again.	Posodobitev ni bilo mogoče preveriti. Poskusite znova.
+-	Save or cancel your changes before updating.	Pred posodobitvijo shranite ali prekličite spremembe.
+-	Download the release to a separate folder before installing updates.	Pred posodabljanjem prenesite izdajo v ločeno mapo.
+-	Install update	Namesti posodobitev
+-	Downloading update...	Prenašanje posodobitve...
+-	Preparing update...	Priprava posodobitve...
+-	Update failed. Your data has not been changed.	Posodobitev ni uspela. Vaši podatki niso bili spremenjeni.
 UiSettings	Settings	Nastavitve
 UiBackups	Backups	Varnostne kopije
 UiReferences	References	Viri
@@ -45,13 +60,13 @@ UiOpenInGoogleSatellite	Open in Google Satellite	Odpri satelitski pogled v Googl
 UiOpensGoogleMapsInYourBrowserAndSharesTheSe	Opens Google Maps in your browser and shares the selected coordinates or map center with Google.	Odpre Google Zemljevide v brskalniku in Googlu posreduje izbrane koordinate ali središče zemljevida.
 UiOrchardMapUnavailable	Orchard map unavailable	Zemljevid sadovnjaka ni na voljo
 UiFitToView	Fit to view	Prikaži vse
-UiAddTreeHere	Add tree here	Dodaj rastlino tu
+UiAddTreeHere	Add plant here	Dodaj rastlino tu
 UiConfirmLocation	Confirm location	Potrdi lokacijo
 UiClickForCoordinates	Click for coordinates	Kliknite za koordinate
 UiRetry	Retry	Poskusi znova
 UiAddPlant	Add plant	Dodaj rastlino
 UiSearchPlants	Search plants…	Išči rastline …
-UiSearchTrees	Search trees	Iskanje rastlin
+UiSearchTrees	Search plants	Iskanje rastlin
 UiClearSearch	Clear search	Počisti iskanje
 UiSortBy	Sort by	Razvrsti po
 UiAZ	A–Z	A–Ž
@@ -131,7 +146,7 @@ UiSa	Sa	So
 UiSu	Su	Ne
 UiCloseBackups	Close backups	Zapri varnostne kopije
 UiExportYourOrchard	Export your orchard	Izvoz sadovnjaka
-UiSaveAllTreesNotesAndPhotosTogetherInAZIPFi	Save all trees, notes and photos together in a ZIP file.	Shranite vse rastline, zapiske in fotografije v datoteko ZIP.
+UiSaveAllTreesNotesAndPhotosTogetherInAZIPFi	Save all plants, notes and photos together in a ZIP file.	Shranite vse rastline, zapiske in fotografije v datoteko ZIP.
 UiExportBackup	Export backup	Izvozi varnostno kopijo
 UiRestoreFromABackup	Restore from a backup	Obnovitev iz varnostne kopije
 UiReplaceThisOrchardWithASavedZIPFileACopyOf	Replace this orchard with a saved ZIP file. A copy of your current orchard will be kept in the Data folder.	Podatke zamenjajte z vsebino datoteke ZIP. Kopija trenutnega sadovnjaka bo shranjena v mapi Data.
@@ -166,16 +181,20 @@ UiOpenPDF2014	Open PDF 2014	Odpri PDF 2014
 UiOpenPDF2010	Open PDF 2010	Odpri PDF 2010
 UiOpenPDF1928	Open PDF 1928	Odpri PDF 1928
 UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični sadjar 1923
--	Your trees will appear here.	Tu bodo prikazane vaše rastline.
+-	Your plants will appear here.	Tu bodo prikazane vaše rastline.
 -	No plants to display	Ni rastlin za prikaz
+-	No planned plants.	Ni načrtovanih rastlin.
+-	No planted plants.	Ni posajenih rastlin.
+-	No active plants.	Ni aktivnih rastlin.
+-	Add plants to your orchard.	Dodajte rastline v sadovnjak.
 -	No archived plants.	Ni arhiviranih rastlin.
 -	Add the plants you plan to grow.	Dodajte načrtovane rastline za sajenje.
 -	Add plants	Dodaj rastline
--	No matching trees.	Ni ustreznih rastlin.
--	No matching trees	Ni ustreznih rastlin
--	Keep photos, planting details and notes for every tree in your orchard. Add a tree to get started.	Za vsako rastlino shranite fotografije, podatke o sajenju in zapiske. Za začetek dodajte prvo rastlino.
--	Try a different search or clear the filters to see all your trees.	Poskusite z drugim iskalnim izrazom ali počistite filtre za prikaz vseh rastlin.
--	+   Add your first tree	+   Dodaj prvo rastlino
+-	No matching plants.	Ni ustreznih rastlin.
+-	No matching plants	Ni ustreznih rastlin
+-	Keep photos, planting details and notes for every plant in your orchard. Add a plant to get started.	Za vsako rastlino shranite fotografije, podatke o sajenju in zapiske. Za začetek dodajte prvo rastlino.
+-	Try a different search or clear the filters to see all your plants.	Poskusite z drugim iskalnim izrazom ali počistite filtre za prikaz vseh rastlin.
+-	+   Add your first plant	+   Dodaj prvo rastlino
 -	Clear filters	Počisti filtre
 -	No notes yet.	Za zdaj ni zapiskov.
 -	Photo removed	Odstranjeno
@@ -192,21 +211,21 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Photo unavailable	Fotografija ni na voljo
 -	Choose a JPG, PNG, GIF or BMP photo.	Izberite fotografijo JPG, PNG, GIF ali BMP.
 -	Could not add these photos.\n\n	Fotografij ni bilo mogoče dodati.\n\n
--	Editing tree	Urejanje rastline
+-	Editing plant	Urejanje rastline
 -	Save changes	Shrani spremembe
 -	Discard unsaved changes?	Želite zavreči neshranjene spremembe?
--	Could not delete the tree.\n\n	Rastline ni bilo mogoče izbrisati.\n\n
+-	Could not delete the plant.\n\n	Rastline ni bilo mogoče izbrisati.\n\n
 -	My Orchard   ·   Working...	My Orchard   ·   Obdelovanje …
 -	Enter the fruit species.	Vnesite sadno vrsto.
--	Could not save this tree.\n\n	Rastline ni bilo mogoče shraniti.\n\n
+-	Could not save this plant.\n\n	Rastline ni bilo mogoče shraniti.\n\n
 -	Backup exported to\n	Varnostna kopija je shranjena v\n
 -	Could not export a backup.\n\n	Varnostne kopije ni bilo mogoče izvoziti.\n\n
 -	Replace all current plants, photos and map bookmarks with the contents of\s	Želite zamenjati vse trenutne rastline, fotografije in zaznamke zemljevida z vsebino datoteke\s
 -	?\n\nA copy of your current orchard will be kept in the Data folder.	?\n\nKopija trenutnega sadovnjaka bo shranjena v mapi Data.
--	Backup restored. Trees in this orchard:\s	Obnovitev je uspela. Število rastlin v sadovnjaku:\s
+-	Backup restored. Plants in this orchard:\s	Obnovitev je uspela. Število rastlin v sadovnjaku:\s
 -	\n\nPrevious orchard saved to\n	\n\nPrejšnji sadovnjak je shranjen v\n
 -	Could not restore this backup.\n\n	Varnostne kopije ni bilo mogoče obnoviti.\n\n
--	The local tree file could not be read. Restore from a My Orchard backup? The unreadable file will be kept in the Data folder.	Datoteke z rastlinami ni bilo mogoče prebrati. Želite obnoviti varnostno kopijo My Orchard? Neberljiva datoteka bo ostala v mapi Data.
+-	The local plant file could not be read. Restore from a My Orchard backup? The unreadable file will be kept in the Data folder.	Datoteke z rastlinami ni bilo mogoče prebrati. Želite obnoviti varnostno kopijo My Orchard? Neberljiva datoteka bo ostala v mapi Data.
 -	Could not open My Orchard.\n\n	Aplikacije My Orchard ni bilo mogoče odpreti.\n\n
 -	My Orchard backup (*.zip)	Varnostna kopija My Orchard (*.zip)
 -	Loading map…	Nalaganje zemljevida …
@@ -226,12 +245,12 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Select a location on the map first.	Najprej izberite lokacijo na zemljevidu.
 -	Choose a point in Slovenia	Izberite točko v Sloveniji
 -	Choose a point on the map	Izberite točko na zemljevidu
--	Click the tree trunk	Kliknite na deblo
+-	Click the plant location	Kliknite na lokacijo rastline
 -	Click to choose a location	Kliknite za izbiro lokacije
 -	Service as accessed\s	Dostop do storitve\s
 -	Outside coverage. Use Fit to view.	Zunaj območja. Izberite Prikaži vse.
 -	Map incomplete. Check your connection.	Zemljevid je nepopoln. Preverite povezavo.
--	2016–17 · 10 m/pixel · Use coordinates for trees	2016–17 · 10 m/piksel · Za rastline uporabite koordinate
+-	2016–17 · 10 m/pixel · Use coordinates for plants	2016–17 · 10 m/piksel · Za rastline uporabite koordinate
 -	Source: 25 cm/pixel · aerial photo	Letalski posnetek · 25 cm/piksel
 -	Scroll to zoom · Drag to pan	Povečava s koleščkom · Premik s potegom
 -	Use latitude (±85.05), longitude (±180)	Vnesite širino (±85.05) in dolžino (±180)
@@ -253,19 +272,19 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Page unavailable	Stran ni na voljo
 -	Exit full screen	Zapusti celozaslonski prikaz
 -	My Orchard may already be open. Close the other window and try again.	My Orchard je morda že odprt. Zaprite drugo okno in poskusite znova.
--	Missing tree list.	Manjka seznam rastlin.
--	The orchard contains an invalid tree or photo reference.	Sadovnjak vsebuje neveljaven zapis rastline ali sklic na fotografijo.
+-	Missing plant list.	Manjka seznam rastlin.
+-	The orchard contains an invalid plant or photo reference.	Sadovnjak vsebuje neveljaven zapis rastline ali sklic na fotografijo.
 -	Unsupported backup version.	Nepodprta različica varnostne kopije.
 -	The plant has changed.	Podatki o rastlini so se spremenili.
 -	Restore a valid backup before saving changes.	Pred shranjevanjem sprememb obnovite veljavno varnostno kopijo.
--	Tree data exceeds 64 MB.	Podatki o rastlinah presegajo 64 MB.
+-	Plant data exceeds 64 MB.	Podatki o rastlinah presegajo 64 MB.
 -	Choose a photo smaller than 64 MB.	Izberite fotografijo, manjšo od 64 MB.
 -	Choose a photo under 100 megapixels.	Izberite fotografijo z manj kot 100 milijoni pikslov.
 -	Photo exceeds 64 MB.	Fotografija presega 64 MB.
 -	A photo in this backup is damaged.	Fotografija v varnostni kopiji je poškodovana.
 -	Use a .zip file name.	Uporabite ime datoteke s končnico .zip.
 -	A photo for\s	Fotografija rastline\s
--	\sis missing or damaged. Remove or replace it in Edit tree before exporting.	\smanjka ali je poškodovana. Pred izvozom jo odstranite ali zamenjajte v obrazcu Uredi rastlino.
+-	\sis missing or damaged. Remove or replace it in Edit plant before exporting.	\smanjka ali je poškodovana. Pred izvozom jo odstranite ali zamenjajte v obrazcu Uredi rastlino.
 -	This is not a valid My Orchard backup.	To ni veljavna varnostna kopija aplikacije My Orchard.
 -	A photo is missing or too large.	Fotografija manjka ali je prevelika.
 -	Could not save the color palette for the next launch.	Izbire barvne palete ni bilo mogoče shraniti.

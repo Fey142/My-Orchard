@@ -8,9 +8,9 @@
 
 [Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Orchard 0.8.1](https://github.com/Fey142/My-Orchard/releases/tag/0.8.1)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Orchard 0.8.2](https://github.com/Fey142/My-Orchard/releases/tag/0.8.2)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.1/My-Orchard-0.8.1-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.1/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.2/My-Orchard-0.8.2-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.2/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -18,7 +18,7 @@
 
 *The Beličnik card in My Orchard 0.7.0. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.8.1** · Save named map bookmarks and return to their center and zoom. Search using decimal GPS, DMS or D96/TM coordinates. Bookmarks are included in ZIP backups.
+**New in 0.8.2** · Check for updates in Settings or automatically at startup. Install a verified portable update while retaining local data. Plant lists now distinguish empty statuses from search mismatches.
 
 ## About My Orchard
 
@@ -39,6 +39,7 @@ The project has a particular interest in Slovenian and Central European fruit gr
 - Place trees on a local orthophoto and open a tree record from its marker.
 - Select **+** beside **Photos** to add pictures to a plant card. Use **Undo** within five seconds to restore a removed photo.
 - Export and restore the orchard as a ZIP backup.
+- Check GitHub Releases in **Settings → Updates**. A green arrow indicates a new stable release; choose **Update now** to review and install it.
 
 ## Supported fruit species and cultivar database
 
@@ -86,7 +87,7 @@ Start with **Planned** plants and a written location such as “North fence”. 
 
 The map shows progress while downloading and preparing imagery. Wide views use lower-resolution imagery. If loading fails, the last usable layer stays aligned with your markers. Select **Retry** when the connection is available again.
 
-Open **Location** and search for a place or coordinates. Imagery loads automatically. Zoom around the pointer with the wheel, drag to pan, or select **Fit to view**. Select a fruit marker to open its tree. Click an empty location and choose **Add tree here** to open a new record with coordinates. Only **Save plant** writes the record.
+Open **Location** and search for a place or coordinates. Imagery loads automatically. Zoom around the pointer with the wheel, drag to pan, or select **Fit to view**. Select a fruit marker to open its tree. Click an empty location and choose **Add plant here** to open a new record with coordinates. Only **Save plant** writes the record.
 
 To position a tree, use the pin beside **Location**, click the trunk position, and choose **Confirm location**. The coordinates remain in the draft until you save the tree. **Cancel** returns to the form without changing the prior position. Coordinates and written descriptions are stored separately.
 
@@ -160,7 +161,9 @@ The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog ph
 
 The version number appears beside **My Orchard** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. Keep both DLLs beside it. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Orchard using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.8.0 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
+**From 0.8.2 onward:** Open **Settings → Updates** and select **Check now** or **Update now**. The update verifies the download, exports a journal backup and replaces only distribution files. Keep separate backups of custom catalog files. Source checkouts cannot install updates.
+
+**Upgrading from 0.8.1 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
 
 ### Reference books
 
@@ -213,13 +216,13 @@ Coverage, dates and accuracy vary. The country outlines are approximate. Near a 
 
 The background from [EOxCloudless](https://cloudless.eox.at) uses Copernicus Sentinel imagery from 2016 and 2017 with approximately 10 m source pixels. Use it to find the orchard. New plantings may be missing and individual trunks are too small to locate reliably. Zooming past level 14 enlarges the same tiles.
 
-For a measured location, enter latitude followed by longitude in decimal degrees, e.g. `-33.8688, 151.2093`. **Search** centers the map and places a temporary marker. Select **Add tree here** or, in the location picker, **Confirm location**. Save the tree to keep the position.
+For a measured location, enter latitude followed by longitude in decimal degrees, e.g. `-33.8688, 151.2093`. **Search** centers the map and places a temporary marker. Select **Add plant here** or, in the location picker, **Confirm location**. Save the tree to keep the position.
 
 The global view covers the Web Mercator range (approximately 85.05° S to 85.05° N). Within the existing regional grid (13–17° E, 45–47.1° N), trees retain D96/TM coordinates (EPSG:3794). Elsewhere, the app saves WGS84 latitude and longitude. Backups preserve both formats. Use this build or later when restoring worldwide locations, as older builds only understand the regional grid.
 
 ### Aerial imagery for Slovenia
 
-The map uses GURS when you zoom in on Slovenia. Search for a nearby town or enter latitude and longitude. Click the trunk position, check the orange dot and choose **Add tree here**. To move an existing tree, use the location pin in **Edit plant** and confirm the new point before saving.
+The map uses GURS when you zoom in on Slovenia. Search for a nearby town or enter latitude and longitude. Click the trunk position, check the orange dot and choose **Add plant here**. To move an existing tree, use the location pin in **Edit plant** and confirm the new point before saving.
 
 My Orchard prefers **GURS CLSS 2023–2025 POF RGB** (16 cm per pixel). Zoom in to level 17 or closer and pause over your orchard. My Orchard uses the [CLSS viewer](https://clss.si/) through the Microsoft Edge WebView2 Runtime to select the visible kilometre squares and follow their public POF links. It checks each GeoTIFF's D96/TM registration, dimensions and pixel spacing before displaying it. The original 6250 × 6250 sheets form a continuous map, with smaller previews for wider views.
 

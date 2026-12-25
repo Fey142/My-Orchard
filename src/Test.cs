@@ -423,9 +423,9 @@ namespace Orchard
                 ui.Input("Search").Text="zzz-no-plant";
                 foreach(var lang in new[]{"sl","de","en"}) {
                     ui.ChangeLanguage(lang);
-                    Check(ui.list.Items.Count==0 && ui.Text("Greeting").Text==Lang.T("No matching trees") &&
-                        ui.Text("ListEmpty").Text==Lang.T("No matching trees.") && ui.Text("Prompt").Visibility==Visibility.Visible &&
-                        ui.Text("Prompt").Text==Lang.T("Try a different search or clear the filters to see all your trees.") &&
+                    Check(ui.list.Items.Count==0 && ui.Text("Greeting").Text==Lang.T("No matching plants") &&
+                        ui.Text("ListEmpty").Text==Lang.T("No matching plants.") && ui.Text("Prompt").Visibility==Visibility.Visible &&
+                        ui.Text("Prompt").Text==Lang.T("Try a different search or clear the filters to see all your plants.") &&
                         ui.Btn("Start").Visibility==Visibility.Visible && (string)ui.Btn("Start").Content==Lang.T("Clear filters"),
                         "nonempty archive with no matches keeps localized guidance "+lang);
                 }
@@ -1524,6 +1524,13 @@ namespace Orchard
         [STAThread] public static int Main(string[] args)
         {
             try {
+                if(args.Length==1 && args[0]=="--check-update-live") {
+                    var release=OrchardUpdater.CheckAsync().GetAwaiter().GetResult();
+                    OrchardUpdater.Asset(release,release.ZipName,1024L*1024*1024);
+                    OrchardUpdater.Asset(release,"SHA256SUMS.txt",16384);
+                    Console.WriteLine("GitHub latest: "+release.Tag+"; installed: "+ReleaseVersion+"; update available: "+OrchardUpdater.IsNewer(release,ReleaseVersion));
+                    return 0;
+                }
                 var app=new Application();
                 string root=args[1];
                 Console.WriteLine("Process "+System.Diagnostics.Process.GetCurrentProcess().Id+" in "+root);
@@ -1750,6 +1757,7 @@ namespace Orchard
                         VarietyNote.DocumentPage(2022,"33")==33 && VarietyNote.DocumentPage(2026,"33")==35,
                         "citation pages in seven local PDF editions");
                     CheckMapNavigation(root,args[0]=="create");
+                    if(args[0]=="create") CheckUpdater(root);
                     CheckHarvestFilter(root,args[0]=="create");
                     CheckHarvestView(root,args[0]=="create");
                     CheckSettings(root,args[0]=="create");
@@ -1809,7 +1817,7 @@ namespace Orchard
                         }
                         ui.UI<RadioButton>("DaylightBlaze").IsChecked=true;
                         ui.Btn("Planned").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                        Check(ui.Text("Greeting").Text=="No plants to display","planned empty state in a new orchard");
+                        Check(ui.Text("Greeting").Text=="No planned plants.","planned empty state in a new orchard");
                         ui.Btn("Start").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         Check(ui.editing && ui.Draft().Status=="Planned" && ui.MayDiscard(),"quick add starts planned without unsaved changes");
                         ui.Cancel();
@@ -1817,9 +1825,39 @@ namespace Orchard
                         var picker=ui.boxes[0];
                         Func<string[]> orchardOptions=()=>picker.Suggestions("").Select(x=>x.Name).ToArray();
                         Check(orchardOptions().SequenceEqual(new[]{"All fruit species"}),"only All in empty orchard");
+                        var onlyPlanned=new Tree{Species="Apple",Variety="Fixture",Status="Planned"};
+                        data.Trees.Add(onlyPlanned);
+                        ui.Btn("Planted").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        ui.Input("Search").Text="zzz-filter";
+                        foreach(var language in new[]{"sl|Ni posajenih rastlin.","de|Keine gepflanzten Pflanzen.","en|No planted plants."}) {
+                            var parts=language.Split('|');
+                            ui.ChangeLanguage(parts[0]);
+                            Check(ui.list.Items.Count==0 && ui.Text("Greeting").Text==parts[1] && ui.Text("ListEmpty").Text==parts[1] &&
+                                ui.Text("Prompt").Text==Lang.T("Add plants to your orchard.") && (string)ui.Btn("Start").Content=="+   "+Lang.T("Add plants"),
+                                "empty planted status shows localized message "+parts[0]);
+                        }
+                        ui.Btn("Start").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Check(ui.editing && ui.Draft().Status=="Planted" && ui.MayDiscard(),"quick add starts planted");
+                        ui.Cancel();
+                        onlyPlanned.Archived=true;
+                        ui.Btn("All").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        foreach(var language in new[]{"sl|Ni aktivnih rastlin.","de|Keine aktiven Pflanzen.","en|No active plants."}) {
+                            var parts=language.Split('|');
+                            ui.ChangeLanguage(parts[0]);
+                            Check(ui.list.Items.Count==0 && ui.Text("Greeting").Text==parts[1] && ui.Text("ListEmpty").Text==parts[1],
+                                "archive-only orchard shows localized active-empty message "+parts[0]);
+                        }
+                        data.Trees.Remove(onlyPlanned);
+                        ui.Refresh(null,true);
                         data.Trees.Add(new Tree{Species="Apple",Variety="Gala"});
                         ui.Btn("Planned").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         Check(ui.NoPlannedPlants && ui.Btn("Start").Content.ToString().Contains("Add plants"),"quick add when only planted records exist");
+                        foreach(var language in new[]{"sl|Ni načrtovanih rastlin.","de|Keine geplanten Pflanzen.","en|No planned plants."}) {
+                            var parts=language.Split('|');
+                            ui.ChangeLanguage(parts[0]);
+                            Check(ui.list.Items.Count==0 && ui.Text("Greeting").Text==parts[1] && ui.Text("ListEmpty").Text==parts[1],
+                                "empty planned status shows localized message "+parts[0]);
+                        }
                         data.Trees.Add(new Tree{Species="Jablana",Variety="Jazz",Status="Planned"});
                         ui.Input("Search").Text="zzz-no-such-variety";
                         Check(!ui.NoPlannedPlants && (string)ui.Btn("Start").Content=="Clear filters","planned search mismatch offers clear filters");
@@ -2129,7 +2167,7 @@ namespace Orchard
                         var oldLevel=ui.level;
                         ui.SwitchLayer(Layer.Slovenia);
                         Check(ui.aerial && (ui.FromScreen(ui.Mid)-oldCenter).Length<1e-8 && ui.level==oldLevel && ui.clickedPoint.HasValue,
-                            "GURS switch keeps map center, zoom and Add tree here location");
+                            "GURS switch keeps map center, zoom and Add plant here location");
                         ui.SetView(MapProjection.Geographic(new Point(462000,101000)),19);
                         Check(ui.visibleTiles.ContainsKey("DOF025/15/2566/2664.png") && ui.visibleTiles.Keys.All(k=>k.StartsWith("DOF025/")),
                             "GURS WMTS column and row at Ljubljana control point");
@@ -2143,7 +2181,7 @@ namespace Orchard
                         ui.SetView(reference,19);
                         ui.ReadCoordinates(ui.Mid);
                         ui.Btn("AddHere").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                        Check(ui.editing && ui.draftPoint.HasValue && (ui.draftPoint.Value.Grid.Value-MapProjection.Ground(reference)).Length<.01 && data.Trees.Count==0,"Add tree here opens unsaved geolocated form");
+                        Check(ui.editing && ui.draftPoint.HasValue && (ui.draftPoint.Value.Grid.Value-MapProjection.Ground(reference)).Length<.01 && data.Trees.Count==0,"Add plant here opens unsaved geolocated form");
                         ui.Mode(false);
                         ui.SwitchLayer(Layer.Streets);
                         ui.ChooseMap(false);

@@ -44,7 +44,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.8.1";
+        internal const string ReleaseVersion="0.8.2";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -74,6 +74,7 @@ namespace Orchard
             using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))
                 win=(Window)XamlReader.Load(stream);
             SetupSettings();
+            SetupUpdates();
             win.Width=Math.Min(win.Width,SystemParameters.WorkArea.Width-24);
             win.Height=Math.Min(win.Height,SystemParameters.WorkArea.Height-20);
             if(win.Width<win.MinWidth || win.Height<win.MinHeight) win.WindowState=WindowState.Maximized;
@@ -135,6 +136,7 @@ namespace Orchard
             Click("New",()=>Edit(null));
             Click("Start",()=>{
                 if(NoPlannedPlants) Edit(null,"Planned");
+                else if(NoPlantedPlants || NoActivePlants) Edit(null,"Planted");
                 else if(db.Trees.Count==0) Edit(null);
                 else Refresh(null,true);
             });
@@ -275,6 +277,9 @@ namespace Orchard
             get { return filter=="Planned" && !db.ActivePlants.Any(t=>t.Status=="Planned"); }
         }
 
+        bool NoPlantedPlants { get { return filter=="Planted" && !db.ActivePlants.Any(t=>t.Status=="Planted"); } }
+        bool NoActivePlants { get { return filter=="All" && db.Trees.Count>0 && !db.ActivePlants.Any(); } }
+
         void SizeWelcomeScene()
         {
             var reader=UI<ScrollViewer>("Reader");
@@ -330,17 +335,17 @@ namespace Orchard
                     Text("ListEmpty").Text=Text("Greeting").Text=Lang.T("No archived plants.");
                     return;
                 }
-                if(NoPlannedPlants) {
-                    Text("ListEmpty").Text=Text("Greeting").Text=Lang.T("No plants to display");
-                    Text("Prompt").Text=Lang.T("Add the plants you plan to grow.");
+                if(NoPlannedPlants || NoPlantedPlants || NoActivePlants) {
+                    Text("ListEmpty").Text=Text("Greeting").Text=Lang.T(NoPlannedPlants?"No planned plants.":NoPlantedPlants?"No planted plants.":"No active plants.");
+                    Text("Prompt").Text=Lang.T(NoPlannedPlants?"Add the plants you plan to grow.":"Add plants to your orchard.");
                     Btn("Start").Content="+   "+Lang.T("Add plants");
                     return;
                 }
                 bool empty=db.Trees.Count==0;
-                Text("ListEmpty").Text=empty?Lang.T("Your trees will appear here."):Lang.T("No matching trees.");
-                Text("Greeting").Text=empty?Lang.T("Welcome to My Orchard"):Lang.T("No matching trees");
-                Text("Prompt").Text=empty?Lang.T("Keep photos, planting details and notes for every tree in your orchard. Add a tree to get started."):Lang.T("Try a different search or clear the filters to see all your trees.");
-                Btn("Start").Content=empty?Lang.T("+   Add your first tree"):Lang.T("Clear filters");
+                Text("ListEmpty").Text=empty?Lang.T("Your plants will appear here."):Lang.T("No matching plants.");
+                Text("Greeting").Text=empty?Lang.T("Welcome to My Orchard"):Lang.T("No matching plants");
+                Text("Prompt").Text=empty?Lang.T("Keep photos, planting details and notes for every plant in your orchard. Add a plant to get started."):Lang.T("Try a different search or clear the filters to see all your plants.");
+                Btn("Start").Content=empty?Lang.T("+   Add your first plant"):Lang.T("Clear filters");
                 return;
             }
             Show("ArchiveForm",false);
@@ -603,7 +608,7 @@ namespace Orchard
             if(edit) SelectMap(false);
             Show("CardReader",!edit); Show("Editor",edit);
             UI<Border>("Sidebar").IsEnabled=Btn("Backups").IsEnabled=Btn("New").IsEnabled=!edit;
-            Text("Foot").Text=edit?Lang.T("Editing tree"):Lang.T("Saved on this device");
+            Text("Foot").Text=edit?Lang.T("Editing plant"):Lang.T("Saved on this device");
             if(!edit && returnToHarvest) {
                 returnToHarvest=false;
                 ShowHarvest(original.Id);
@@ -715,7 +720,7 @@ namespace Orchard
             string id=current.Id;
             try {
                 db.SetArchived(current,archive,archive?Input("ArchiveReason").Text:null);
-            } catch(Exception e) { Message(Lang.T("Could not save this tree.\n\n")+e.Message,true); return; }
+            } catch(Exception e) { Message(Lang.T("Could not save this plant.\n\n")+e.Message,true); return; }
             EndPhotoUndo();
             Refresh(archive?null:id,!archive);
         }
@@ -758,7 +763,7 @@ namespace Orchard
                 db.Save(db.Trees.Where(t=>t.Id!=plant.Id).ToList());
                 if(fromEditor) Mode(false);
                 Refresh(null);
-            } catch(Exception e) { Message(Lang.T("Could not delete the tree.\n\n")+e.Message,true); }
+            } catch(Exception e) { Message(Lang.T("Could not delete the plant.\n\n")+e.Message,true); }
         }
         void Busy(bool value)
         {
@@ -781,7 +786,7 @@ namespace Orchard
                 Mode(false);
                 if(OnHarvest) Refresh(current==null?null:current.Id);
                 else Refresh(t.Id,saved:t);
-            } catch(Exception e) { Message(Lang.T("Could not save this tree.\n\n")+e.Message,true); }
+            } catch(Exception e) { Message(Lang.T("Could not save this plant.\n\n")+e.Message,true); }
             finally { Busy(false); }
         }
 
@@ -811,26 +816,28 @@ namespace Orchard
                 string file=picker.FileName;
                 string copy=await Task.Run(()=>db.Restore(file));
                 SelectMap(false); BackupPanel(false); Refresh(null,true);
-                Message(Lang.T("Backup restored. Trees in this orchard: ")+db.Trees.Count+(copy==null?"":Lang.T("\n\nPrevious orchard saved to\n")+copy));
+                Message(Lang.T("Backup restored. Plants in this orchard: ")+db.Trees.Count+(copy==null?"":Lang.T("\n\nPrevious orchard saved to\n")+copy));
             } catch(Exception e) { Message(Lang.T("Could not restore this backup.\n\n")+e.Message,true); }
             finally { Busy(false); }
         }
 
 #if !TEST
-        [STAThread] public static void Main()
+        [STAThread] public static void Main(string[] args)
         {
             try {
+                if(OrchardUpdater.RunHelper(args))return;
                 var application=new Application();
                 using(var store=new Store(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Data"))) {
                     Lang.Code=store.LoadLanguage();
                     if(store.NeedsRecovery) {
-                        if(MessageBox.Show(Lang.T("The local tree file could not be read. Restore from a My Orchard backup? The unreadable file will be kept in the Data folder."),
+                        if(MessageBox.Show(Lang.T("The local plant file could not be read. Restore from a My Orchard backup? The unreadable file will be kept in the Data folder."),
                             "My Orchard",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes) return;
                         var picker=new OpenFileDialog{Title=Lang.T("Restore backup"),Filter=Lang.T("My Orchard backup (*.zip)")+"|*.zip"};
                         if(picker.ShowDialog()!=true) return;
                         store.Restore(picker.FileName);
                     }
                     var app=new App(store);
+                    app.win.Loaded+=(s,e)=>{try {OrchardUpdater.Ready(args);}catch(Exception ex){System.Diagnostics.Trace.WriteLine(ex);}};
                     application.Run(app.win);
                 }
             } catch(Exception ex) {

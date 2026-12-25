@@ -40,7 +40,7 @@ try {
     $flags += "/r:$core",'/r:System.Drawing.dll'
     $sources += 'Pof.cs','ClssViewer.cs','PofMap.cs'
     $sources += '/resource:..\Catalog\selection.tsv,selection.tsv'
-    $sources += 'Map.cs','MapProjection.cs','OnlineMap.cs','MapTiles.cs','MapLoading.cs','AutoMaps.cs','PlaceSearch.cs','MapNavigation.cs','/resource:..\Catalog\places.tsv.gz,places.tsv.gz','/resource:MapRegions.tsv,MapRegions.tsv'
+    $sources += 'Map.cs','MapProjection.cs','OnlineMap.cs','MapTiles.cs','MapLoading.cs','AutoMaps.cs','PlaceSearch.cs','MapNavigation.cs','Updater.cs','/resource:..\Catalog\places.tsv.gz,places.tsv.gz','/resource:MapRegions.tsv,MapRegions.tsv'
     $flags += '/r:System.Net.Http.dll'
     $flags += '/r:System.Runtime.WindowsRuntime.dll,System.Runtime.dll,System.Runtime.InteropServices.WindowsRuntime.dll'
     foreach ($name in 'Foundation','Storage','Data') { $flags += "/r:$env:WINDIR\System32\WinMetadata\Windows.$name.winmd" }
@@ -81,7 +81,7 @@ try {
         $sources += "/resource:$($icon.FullName),Fruit.$($icon.Name)"
     }
     if ($Test) {
-        & $compiler @flags /define:TEST /out:Test.exe @sources Test.cs PofTests.cs MapLoadingTests.cs
+        & $compiler @flags /define:TEST /out:Test.exe @sources Test.cs PofTests.cs MapLoadingTests.cs UpdaterTests.cs
         if ($LASTEXITCODE) { throw 'Test compilation failed.' }
         $testdir = Join-Path $env:TEMP ('MyOrchard-' + [guid]::NewGuid().ToString('N'))
         & .\Test.exe create $testdir

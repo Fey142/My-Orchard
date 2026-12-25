@@ -397,7 +397,12 @@
      <DockPanel Grid.Column="2" LastChildFill="False">
      <Button x:Name="Settings" DockPanel.Dock="Right" Style="{StaticResource PanelButton}" Tag="{Binding Visibility, ElementName=SettingsPanel}" Margin="12,0,0,0"
              ToolTip="{DynamicResource UiSettings}" AutomationProperties.Name="{DynamicResource UiSettings}">
-      <TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" FontSize="21" Margin="0"/>
+      <Grid Width="30" Height="29">
+       <TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" FontSize="21" Margin="0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+       <Border x:Name="UpdateBadge" Background="{DynamicResource Paper}" CornerRadius="7" Width="14" Height="14" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed" IsHitTestVisible="False">
+        <Path Data="M3,7 L7,3 L11,7 M7,3 V11" Stroke="{DynamicResource Planted}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+       </Border>
+      </Grid>
      </Button>
      <Button x:Name="Backups" DockPanel.Dock="Right" Style="{StaticResource PanelButton}" Tag="{Binding Visibility, ElementName=Overlay}"
              ToolTip="{DynamicResource UiBackups}" AutomationProperties.Name="{DynamicResource UiBackups}">
@@ -991,6 +996,20 @@
       <RadioButton x:Name="MossyMidnight" Content="Mossy Midnight" Style="{StaticResource PaletteCard}"/>
       <RadioButton x:Name="CharcoalGrove" Content="Charcoal Grove" Style="{StaticResource PaletteCard}"/>
      </StackPanel>
+     <Border Style="{StaticResource Rule}" Margin="0,14,0,0"/>
+     <DockPanel Margin="0,10,0,4" LastChildFill="True">
+      <Button x:Name="CheckUpdate" DockPanel.Dock="Right" Content="{DynamicResource UiCheckNow}" Padding="9,4"/>
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+       <TextBlock Text="{DynamicResource UiUpdates}" FontSize="16" FontWeight="SemiBold"/>
+       <TextBlock Text="{DynamicResource UiCurrentVersion}" Foreground="{DynamicResource Muted}" Margin="8,0,3,0" VerticalAlignment="Center"/>
+       <TextBlock x:Name="UpdateCurrent" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+      </StackPanel>
+     </DockPanel>
+     <DockPanel LastChildFill="True">
+      <Button x:Name="InstallUpdate" DockPanel.Dock="Right" Content="{DynamicResource UiUpdateNow}" Style="{StaticResource Primary}" Visibility="Collapsed"/>
+      <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+     </DockPanel>
+     <ProgressBar x:Name="UpdateProgress" Height="7" Margin="0,7,0,0" Minimum="0" Maximum="100" Foreground="{DynamicResource Planted}" Visibility="Collapsed"/>
     </StackPanel>
    </Border>
   </Grid>

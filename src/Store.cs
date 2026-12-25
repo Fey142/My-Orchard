@@ -149,7 +149,7 @@ namespace Orchard
         static void Validate(List<Tree> list)
         {
             var ids=new HashSet<string>();
-            if(list==null) throw new InvalidDataException(Lang.T("Missing tree list."));
+            if(list==null) throw new InvalidDataException(Lang.T("Missing plant list."));
             foreach(Tree t in list) {
                 Guid id;
                 if(t==null || !Guid.TryParseExact(t.Id,"N",out id) || !ids.Add(t.Id) ||
@@ -166,7 +166,7 @@ namespace Orchard
                    (t.ArchiveReason!=null && t.ArchiveReason.Length>100000) ||
                    !t.Date.IsValid || (t.Status!="Planted" && t.Status!="Planned") || t.Photos==null ||
                    t.Photos.Any(p=>p==null || !Regex.IsMatch(p,@"\A[a-f0-9]{64}\.(jpg|png|gif|bmp)\z")))
-                    throw new InvalidDataException(Lang.T("The orchard contains an invalid tree or photo reference."));
+                    throw new InvalidDataException(Lang.T("The orchard contains an invalid plant or photo reference."));
             }
         }
         static bool Finite(double value) { return !Double.IsNaN(value) && !Double.IsInfinity(value); }
@@ -186,7 +186,7 @@ namespace Orchard
             } else if(obj.UserOptions.Any(x=>x==null || String.IsNullOrWhiteSpace(x.SpeciesId) ||
                 x.SpeciesId.Length>512 || (x.Kind!="S" && x.Kind!="V" && x.Kind!="R") ||
                 String.IsNullOrWhiteSpace(x.Name) || x.Name.Length>(x.Kind=="S"?100:150)))
-                throw new InvalidDataException(Lang.T("The orchard contains an invalid tree or photo reference."));
+                throw new InvalidDataException(Lang.T("The orchard contains an invalid plant or photo reference."));
             return obj;
         }
         static void ValidateBookmarks(List<MapBookmark> bookmarks)
@@ -335,7 +335,7 @@ namespace Orchard
             try {
                 using(var f=File.Create(tmp)) {
                     Write(f,next,options,bookmarks);
-                    if(f.Length>Limit) throw new InvalidDataException(Lang.T("Tree data exceeds 64 MB."));
+                    if(f.Length>Limit) throw new InvalidDataException(Lang.T("Plant data exceeds 64 MB."));
                     f.Flush(true);
                 }
                 Replace(tmp,manifest);
@@ -446,7 +446,7 @@ namespace Orchard
                         string path=Photo(name);
                         if(!File.Exists(path) || !name.StartsWith(Hash(path),StringComparison.Ordinal)) {
                             var tree=Trees.First(t=>t.Photos.Contains(name));
-                            throw new InvalidDataException(Lang.T("A photo for ")+tree.Title+Lang.T(" is missing or damaged. Remove or replace it in Edit tree before exporting."));
+                            throw new InvalidDataException(Lang.T("A photo for ")+tree.Title+Lang.T(" is missing or damaged. Remove or replace it in Edit plant before exporting."));
                         }
                         using(var s=zip.CreateEntry("Photos/"+name,CompressionLevel.NoCompression).Open())
                         using(var input=File.OpenRead(path)) input.CopyTo(s);

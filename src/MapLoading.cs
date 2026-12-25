@@ -150,7 +150,7 @@ namespace Orchard
                 sheetFailed?Lang.T("POF unavailable. Showing fallback imagery."):
                 automatic?AutoStatus(false,false):
                 aerial && visibleTiles.Count==0?Lang.T("Outside coverage. Use Fit to view."):
-                satellite?Lang.T("2016–17 · 10 m/pixel · Use coordinates for trees"):
+                satellite?Lang.T("2016–17 · 10 m/pixel · Use coordinates for plants"):
                 aerial?Lang.T("Source: 25 cm/pixel · aerial photo"):Lang.T("Scroll to zoom · Drag to pan");
             if(!failed && !sheetFailed && !pofLimited && visibleTiles.Count>0)
                 message=Lang.T("Map ready")+" · "+message;

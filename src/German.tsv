@@ -1,4 +1,19 @@
 Resource	English	German
+UiUpdates	Updates	Updates
+UiCurrentVersion	Current:	Aktuell:
+UiCheckNow	Check now	Jetzt prüfen
+UiUpdateNow	Update now	Jetzt aktualisieren
+-	Check for updates.	Nach Updates suchen.
+-	Checking for updates...	Updates werden geprüft...
+-	You are on the latest version.	Sie verwenden die neueste Version.
+-	Update available	Update verfügbar
+-	Could not check for updates. Try again.	Updates konnten nicht geprüft werden. Erneut versuchen.
+-	Save or cancel your changes before updating.	Speichern oder verwerfen Sie Änderungen vor dem Update.
+-	Download the release to a separate folder before installing updates.	Laden Sie die Ausgabe vor Updates in einen separaten Ordner.
+-	Install update	Update installieren
+-	Downloading update...	Update wird heruntergeladen...
+-	Preparing update...	Update wird vorbereitet...
+-	Update failed. Your data has not been changed.	Update fehlgeschlagen. Ihre Daten wurden nicht verändert.
 UiSettings	Settings	Einstellungen
 UiBackups	Backups	Sicherungen
 UiReferences	References	Quellen
@@ -45,13 +60,13 @@ UiOpenInGoogleSatellite	Open in Google Satellite	Google-Satellitenbild öffnen
 UiOpensGoogleMapsInYourBrowserAndSharesTheSe	Opens Google Maps in your browser and shares the selected coordinates or map center with Google.	Öffnet Google Maps im Browser und übermittelt die gewählten Koordinaten oder die Kartenmitte an Google.
 UiOrchardMapUnavailable	Orchard map unavailable	Obstgartenkarte nicht verfügbar
 UiFitToView	Fit to view	Alles anzeigen
-UiAddTreeHere	Add tree here	Hier pflanzen
+UiAddTreeHere	Add plant here	Hier pflanzen
 UiConfirmLocation	Confirm location	Standort bestätigen
 UiClickForCoordinates	Click for coordinates	Für Koordinaten klicken
 UiRetry	Retry	Erneut versuchen
 UiAddPlant	Add plant	Pflanze hinzufügen
 UiSearchPlants	Search plants…	Pflanzen suchen …
-UiSearchTrees	Search trees	Pflanzen suchen
+UiSearchTrees	Search plants	Pflanzen suchen
 UiClearSearch	Clear search	Suche löschen
 UiSortBy	Sort by	Sortieren nach
 UiAZ	A–Z	A–Z
@@ -131,7 +146,7 @@ UiSa	Sa	Sa
 UiSu	Su	So
 UiCloseBackups	Close backups	Sicherungen schließen
 UiExportYourOrchard	Export your orchard	Obstgarten sichern
-UiSaveAllTreesNotesAndPhotosTogetherInAZIPFi	Save all trees, notes and photos together in a ZIP file.	Alle Pflanzen, Notizen und Fotos in einer ZIP-Datei speichern.
+UiSaveAllTreesNotesAndPhotosTogetherInAZIPFi	Save all plants, notes and photos together in a ZIP file.	Alle Pflanzen, Notizen und Fotos in einer ZIP-Datei speichern.
 UiExportBackup	Export backup	Sicherung exportieren
 UiRestoreFromABackup	Restore from a backup	Sicherung einspielen
 UiReplaceThisOrchardWithASavedZIPFileACopyOf	Replace this orchard with a saved ZIP file. A copy of your current orchard will be kept in the Data folder.	Diesen Obstgarten durch den Inhalt einer ZIP-Datei ersetzen. Eine Kopie des bisherigen Obstgartens bleibt im Ordner Data erhalten.
@@ -166,16 +181,20 @@ UiOpenPDF2014	Open PDF 2014	PDF 2014 öffnen
 UiOpenPDF2010	Open PDF 2010	PDF 2010 öffnen
 UiOpenPDF1928	Open PDF 1928	PDF 1928 öffnen
 UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadjar 1923 öffnen
--	Your trees will appear here.	Hier erscheinen Ihre Pflanzen.
+-	Your plants will appear here.	Hier erscheinen Ihre Pflanzen.
 -	No plants to display	Keine Pflanzen zum Anzeigen
+-	No planned plants.	Keine geplanten Pflanzen.
+-	No planted plants.	Keine gepflanzten Pflanzen.
+-	No active plants.	Keine aktiven Pflanzen.
+-	Add plants to your orchard.	Fügen Sie Pflanzen zu Ihrem Obstgarten hinzu.
 -	No archived plants.	Keine archivierten Pflanzen.
 -	Add the plants you plan to grow.	Fügen Sie Pflanzen hinzu, die Sie pflanzen möchten.
 -	Add plants	Pflanzen hinzufügen
--	No matching trees.	Keine passenden Pflanzen.
--	No matching trees	Keine passenden Pflanzen
--	Keep photos, planting details and notes for every tree in your orchard. Add a tree to get started.	Speichern Sie Fotos, Pflanzdaten und Notizen zu jeder Pflanze. Fügen Sie zuerst eine Pflanze hinzu.
--	Try a different search or clear the filters to see all your trees.	Ändern Sie die Suche oder setzen Sie die Filter zurück, um alle Pflanzen zu sehen.
--	+   Add your first tree	+   Erste Pflanze hinzufügen
+-	No matching plants.	Keine passenden Pflanzen.
+-	No matching plants	Keine passenden Pflanzen
+-	Keep photos, planting details and notes for every plant in your orchard. Add a plant to get started.	Speichern Sie Fotos, Pflanzdaten und Notizen zu jeder Pflanze. Fügen Sie zuerst eine Pflanze hinzu.
+-	Try a different search or clear the filters to see all your plants.	Ändern Sie die Suche oder setzen Sie die Filter zurück, um alle Pflanzen zu sehen.
+-	+   Add your first plant	+   Erste Pflanze hinzufügen
 -	Clear filters	Filter zurücksetzen
 -	No notes yet.	Noch keine Notizen.
 -	Photo removed	Foto entfernt
@@ -192,21 +211,21 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Photo unavailable	Foto nicht verfügbar
 -	Choose a JPG, PNG, GIF or BMP photo.	Wählen Sie ein Foto im Format JPG, PNG, GIF oder BMP.
 -	Could not add these photos.\n\n	Fotos konnten nicht hinzugefügt werden.\n\n
--	Editing tree	Pflanze wird bearbeitet
+-	Editing plant	Pflanze wird bearbeitet
 -	Save changes	Änderungen speichern
 -	Discard unsaved changes?	Ungespeicherte Änderungen verwerfen?
--	Could not delete the tree.\n\n	Pflanze konnte nicht gelöscht werden.\n\n
+-	Could not delete the plant.\n\n	Pflanze konnte nicht gelöscht werden.\n\n
 -	My Orchard   ·   Working...	My Orchard   ·   Bitte warten …
 -	Enter the fruit species.	Geben Sie die Obstart ein.
--	Could not save this tree.\n\n	Pflanze konnte nicht gespeichert werden.\n\n
+-	Could not save this plant.\n\n	Pflanze konnte nicht gespeichert werden.\n\n
 -	Backup exported to\n	Sicherung exportiert nach\n
 -	Could not export a backup.\n\n	Sicherung konnte nicht exportiert werden.\n\n
 -	Replace all current plants, photos and map bookmarks with the contents of\s	Alle Pflanzen, Fotos und Kartenlesezeichen durch den Inhalt dieser Datei ersetzen?\n
 -	?\n\nA copy of your current orchard will be kept in the Data folder.	\n\nEine Kopie des bisherigen Obstgartens bleibt im Ordner Data erhalten.
--	Backup restored. Trees in this orchard:\s	Sicherung wiederhergestellt. Anzahl der Pflanzen:\s
+-	Backup restored. Plants in this orchard:\s	Sicherung wiederhergestellt. Anzahl der Pflanzen:\s
 -	\n\nPrevious orchard saved to\n	\n\nBisheriger Obstgarten gesichert unter\n
 -	Could not restore this backup.\n\n	Sicherung konnte nicht wiederhergestellt werden.\n\n
--	The local tree file could not be read. Restore from a My Orchard backup? The unreadable file will be kept in the Data folder.	Die lokale Pflanzendatei ist nicht lesbar. Eine Sicherung von My Orchard wiederherstellen? Die unlesbare Datei bleibt im Ordner Data erhalten.
+-	The local plant file could not be read. Restore from a My Orchard backup? The unreadable file will be kept in the Data folder.	Die lokale Pflanzendatei ist nicht lesbar. Eine Sicherung von My Orchard wiederherstellen? Die unlesbare Datei bleibt im Ordner Data erhalten.
 -	Could not open My Orchard.\n\n	My Orchard konnte nicht geöffnet werden.\n\n
 -	My Orchard backup (*.zip)	My Orchard-Sicherung (*.zip)
 -	Loading map…	Karte wird geladen …
@@ -226,12 +245,12 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Select a location on the map first.	Wählen Sie zuerst einen Standort auf der Karte.
 -	Choose a point in Slovenia	Punkt in Slowenien wählen
 -	Choose a point on the map	Punkt auf der Karte wählen
--	Click the tree trunk	Auf den Stamm klicken
+-	Click the plant location	Auf den Pflanzenstandort klicken
 -	Click to choose a location	Standort per Klick wählen
 -	Service as accessed\s	Dienst abgerufen am\s
 -	Outside coverage. Use Fit to view.	Außerhalb des Kartenbereichs. Wählen Sie „Alles anzeigen“.
 -	Map incomplete. Check your connection.	Karte unvollständig. Prüfen Sie Ihre Verbindung.
--	2016–17 · 10 m/pixel · Use coordinates for trees	2016–17 · 10 m/Pixel · Für Bäume Koordinaten verwenden
+-	2016–17 · 10 m/pixel · Use coordinates for plants	2016–17 · 10 m/Pixel · Für Pflanzen Koordinaten verwenden
 -	Source: 25 cm/pixel · aerial photo	Luftbild · 25 cm/Pixel
 -	Scroll to zoom · Drag to pan	Mausrad zum Zoomen · Ziehen zum Verschieben
 -	Use latitude (±85.05), longitude (±180)	Breitengrad (±85.05), Längengrad (±180) eingeben
@@ -253,19 +272,19 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Page unavailable	Seite nicht verfügbar
 -	Exit full screen	Vollbild verlassen
 -	My Orchard may already be open. Close the other window and try again.	My Orchard ist möglicherweise bereits geöffnet. Schließen Sie das andere Fenster und versuchen Sie es erneut.
--	Missing tree list.	Pflanzenliste fehlt.
--	The orchard contains an invalid tree or photo reference.	Der Obstgarten enthält einen ungültigen Pflanzeneintrag oder Fotoverweis.
+-	Missing plant list.	Pflanzenliste fehlt.
+-	The orchard contains an invalid plant or photo reference.	Der Obstgarten enthält einen ungültigen Pflanzeneintrag oder Fotoverweis.
 -	Unsupported backup version.	Nicht unterstützte Sicherungsversion.
 -	The plant has changed.	Die Pflanze wurde geändert.
 -	Restore a valid backup before saving changes.	Stellen Sie vor dem Speichern eine gültige Sicherung wieder her.
--	Tree data exceeds 64 MB.	Pflanzendaten überschreiten 64 MB.
+-	Plant data exceeds 64 MB.	Pflanzendaten überschreiten 64 MB.
 -	Choose a photo smaller than 64 MB.	Wählen Sie ein Foto unter 64 MB.
 -	Choose a photo under 100 megapixels.	Wählen Sie ein Foto mit weniger als 100 Megapixeln.
 -	Photo exceeds 64 MB.	Foto überschreitet 64 MB.
 -	A photo in this backup is damaged.	Ein Foto in dieser Sicherung ist beschädigt.
 -	Use a .zip file name.	Verwenden Sie einen Dateinamen mit der Endung .zip.
 -	A photo for\s	Ein Foto von\s
--	\sis missing or damaged. Remove or replace it in Edit tree before exporting.	\sfehlt oder ist beschädigt. Entfernen oder ersetzen Sie es vor dem Export unter „Pflanze bearbeiten“.
+-	\sis missing or damaged. Remove or replace it in Edit plant before exporting.	\sfehlt oder ist beschädigt. Entfernen oder ersetzen Sie es vor dem Export unter „Pflanze bearbeiten“.
 -	This is not a valid My Orchard backup.	Dies ist keine gültige My Orchard-Sicherung.
 -	A photo is missing or too large.	Ein Foto fehlt oder ist zu groß.
 -	Could not save the color palette for the next launch.	Die Farbpalette konnte nicht für den nächsten Start gespeichert werden.

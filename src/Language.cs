@@ -155,6 +155,7 @@ namespace Orchard
             }
             Lang.Code=code;
             ShowLanguage();
+            RefreshUpdateStatus();
             Resize();
             foreach(var box in boxes) box.Translate();
             changing=true;
@@ -166,7 +167,7 @@ namespace Orchard
                 for(int i=0;i<months.Children.Count;i++)
                     ((Button)months.Children[i]).Content=PlantingDate.MonthName(i+1);
             }
-            Text("Foot").Text=Lang.T(editing?"Editing tree":"Saved on this device");
+            Text("Foot").Text=Lang.T(editing?"Editing plant":"Saved on this device");
             if(editing) {
                 bool adding=Btn("Delete").Visibility!=Visibility.Visible;
                 Text("EditTitle").Text=Lang.T(adding?"Add plant":"Edit plant");
@@ -188,7 +189,7 @@ namespace Orchard
                 DrawMarkers();
                 if(online) { UpdateLayer(); RenderTiles(); }
                 if(!clickedPoint.HasValue && !candidate.HasValue)
-                    Text("Coordinates").Text=Lang.T(picking?"Click the tree trunk":"Click for coordinates");
+                    Text("Coordinates").Text=Lang.T(picking?"Click the plant location":"Click for coordinates");
             }
         }
     }

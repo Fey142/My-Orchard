@@ -217,6 +217,7 @@ namespace Orchard
 
         void CloseSettings()
         {
+            if(updateWorking)return;
             Show("SettingsPanel",false);
             UI<Grid>("Workspace").IsEnabled=true;
             Btn("Settings").Focus();

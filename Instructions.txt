@@ -1,4 +1,4 @@
-My Orchard 0.8.1 for Windows 11
+My Orchard 0.8.2 for Windows 11
 
 Getting started
 The top bar shows the running version beside My Orchard.
@@ -7,13 +7,14 @@ without installing it, connecting to the internet, or signing in. Keep it
 in a folder where you have permission to save files. Keep both DLLs,
 Catalog and references beside the executable.
 
-Upgrading from 0.8.0 or earlier
+Upgrading from 0.8.1 or earlier
 Use Backups > Export backup in the old app. Extract the new ZIP to a
 separate writable folder. Open the new app and choose Backups > Restore
 backup. Check your records and photos before removing the old folder.
 
 Plant archive
-All, Planted and Planned list active plants. On a plant card, choose
+All, Planted and Planned list active plants. Empty status lists show
+their own message; search guidance appears only when records exist. On a plant card, choose
 Archive at the bottom. Type a reason or leave it blank. Choose
 Archive plant to save it with today's local date. Choose Cancel
 to leave the plant unchanged. To delete an active plant instead, select
@@ -163,6 +164,17 @@ within five seconds to restore it. Changes in a form take effect on save.
 Removing a photo from a saved card takes effect immediately. The original
 file you imported stays intact.
 
+Updates
+The app quietly checks GitHub Releases when it starts. In Settings,
+choose Check now to check manually. A green arrow by the Settings icon
+indicates a newer version. Update now shows release notes and requests
+confirmation before downloading. The updater verifies SHA-256, exports
+a journal backup and replaces only the distributed files. Personal
+data, settings, photos and map bookmarks remain local. If installation
+fails, the updater attempts to restore the previous program files.
+Updates cannot overwrite a developer source checkout. Use a portable
+release in a separate writable folder.
+
 Location
 The map shows progress while downloading and preparing imagery. Wide views use lower-resolution imagery. If loading fails, the last usable layer stays aligned with your markers. Select Retry when the connection is available again.
 Choose Bookmarks to name the current map center and zoom. Select a saved
@@ -213,7 +225,7 @@ Online services receive your IP address and the visible map area.
 A compatible local orthophoto opens automatically if configured.
 Searching for a place or coordinates switches to the online view.
 
-Click an empty spot and choose Add tree here to start a new record with
+Click an empty spot and choose Add plant here to start a new record with
 the location filled in. Select Save plant to keep it.
 
 To mark a known point, enter latitude, longitude in decimal degrees
