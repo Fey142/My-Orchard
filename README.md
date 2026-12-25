@@ -8,9 +8,9 @@
 
 [Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Orchard 0.8.0](https://github.com/Fey142/My-Orchard/releases/tag/0.8.0)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Orchard 0.8.1](https://github.com/Fey142/My-Orchard/releases/tag/0.8.1)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.0/My-Orchard-0.8.0-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.0/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.1/My-Orchard-0.8.1-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.1/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -18,7 +18,7 @@
 
 *The Beličnik card in My Orchard 0.7.0. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.8.0** · Use [Calendar](#calendar) to compare planned and planted harvests or hide planned plants. Open **Location** for the map with progress and manual retry. The empty archive now has its own message, and a new panorama appears in empty views.
+**New in 0.8.1** · Save named map bookmarks and return to their center and zoom. Search using decimal GPS, DMS or D96/TM coordinates. Bookmarks are included in ZIP backups.
 
 ## About My Orchard
 
@@ -160,7 +160,7 @@ The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog ph
 
 The version number appears beside **My Orchard** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. Keep both DLLs beside it. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Orchard using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Upgrading from 0.7.1 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
+**Upgrading from 0.8.0 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
 
 ### Reference books
 
@@ -189,6 +189,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\src\restore-books.ps1 
 ```
 
 ### Automatic satellite and aerial imagery
+
+Choose **Bookmarks** to save, rename, recenter or delete named map views. Search for decimal GPS, DMS, or D96/TM coordinates. Bookmarks are saved locally and included in ZIP backups; older backups have no bookmarks.
 
 Select **Location** or the pin beside **Location** to open the map. Press **Ctrl+F** to focus the map search. Type a place name such as `Ljubljana` and press **Enter** or choose **Search**. Click a suggestion or use the arrow keys and **Enter**. To narrow results, add a region or country after a comma, e.g. `Springfield, Massachusetts`. The search accepts names without accents. Selecting a town moves the view. Click the trunk location separately to place a tree.
 
@@ -219,7 +221,7 @@ The global view covers the Web Mercator range (approximately 85.05° S to 85.05�
 
 The map uses GURS when you zoom in on Slovenia. Search for a nearby town or enter latitude and longitude. Click the trunk position, check the orange dot and choose **Add tree here**. To move an existing tree, use the location pin in **Edit plant** and confirm the new point before saving.
 
-My Orchard 0.8.0 prefers **GURS CLSS 2023–2025 POF RGB** (16 cm per pixel). Zoom in to level 17 or closer and pause over your orchard. My Orchard uses the [CLSS viewer](https://clss.si/) through the Microsoft Edge WebView2 Runtime to select the visible kilometre squares and follow their public POF links. It checks each GeoTIFF's D96/TM registration, dimensions and pixel spacing before displaying it. The original 6250 × 6250 sheets form a continuous map, with smaller previews for wider views.
+My Orchard prefers **GURS CLSS 2023–2025 POF RGB** (16 cm per pixel). Zoom in to level 17 or closer and pause over your orchard. My Orchard uses the [CLSS viewer](https://clss.si/) through the Microsoft Edge WebView2 Runtime to select the visible kilometre squares and follow their public POF links. It checks each GeoTIFF's D96/TM registration, dimensions and pixel spacing before displaying it. The original 6250 × 6250 sheets form a continuous map, with smaller previews for wider views.
 
 Only views covering up to 10 sheets trigger new downloads. The app fetches one missing sheet at a time and counts up to 20 attempts per rolling 24 hours on this Windows profile. The [provider's limits](https://assets.flycom.si/clss/navodila_pregledovalnik_clss.pdf#page=7) also apply to downloads made elsewhere. A single file can exceed 80 MB. Zooming out or leaving the area cancels work that is no longer needed.
 

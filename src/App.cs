@@ -44,7 +44,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.8.0";
+        internal const string ReleaseVersion="0.8.1";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -195,6 +195,10 @@ namespace Orchard
                     return;
                 }
                 if(UI<Grid>("Overlay").IsVisible) { if(e.Key==Key.Escape) BackupPanel(false); return; }
+                if(UI<Grid>("BookmarksPanel").IsVisible) {
+                    if(e.Key==Key.Escape) { CloseBookmarks(); e.Handled=true; }
+                    return;
+                }
                 if(e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control && Input("GoLocation").IsVisible) {
                     Input("GoLocation").Focus();
                     Input("GoLocation").SelectAll();
@@ -801,7 +805,7 @@ namespace Orchard
         async void Restore()
         {
             var picker=new OpenFileDialog{Title=Lang.T("Restore backup"),Filter=Lang.T("My Orchard backup (*.zip)")+"|*.zip"};
-            if(picker.ShowDialog(win)!=true || !Ask(Lang.T("Replace all current trees and photos with the contents of ")+picker.SafeFileName+Lang.T("?\n\nA copy of your current orchard will be kept in the Data folder."))) return;
+            if(picker.ShowDialog(win)!=true || !Ask(Lang.T("Replace all current plants, photos and map bookmarks with the contents of ")+picker.SafeFileName+Lang.T("?\n\nA copy of your current orchard will be kept in the Data folder."))) return;
             Busy(true);
             try {
                 string file=picker.FileName;

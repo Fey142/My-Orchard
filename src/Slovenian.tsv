@@ -21,7 +21,22 @@ UiNoPlantsWithoutARipeningPeriod	No plants without a ripening period.	Vse rastli
 UiCancel	Cancel	Prekliči
 UiZoomOut	Zoom out	Pomanjšaj
 UiZoomIn	Zoom in	Povečaj
-UiEnterATownATownAndCountryOrLatitudeLongitu	Enter a town, a town and country, or latitude, longitude. Press Enter to search.	Vnesite kraj, kraj in državo ali zemljepisno širino in dolžino. Za iskanje pritisnite Enter.
+UiEnterATownATownAndCountryOrLatitudeLongitu	Enter a place, GPS (latitude, longitude in decimal degrees or DMS) or D96/TM (E, N). Press Enter.	Vnesite kraj, GPS (širina, dolžina v decimalnih stopinjah ali DMS) ali D96/TM (E, N). Pritisnite Enter.
+UiBookmarks	Bookmarks	Zaznamki
+UiBookmarkName	Bookmark name	Ime zaznamka
+UiUseView	Use current center and zoom	Uporabi trenutno središče in povečavo
+UiSaveBookmark	Save bookmark	Shrani zaznamek
+-	Save current map center	Shrani trenutno središče zemljevida
+-	Edit bookmark	Uredi zaznamek
+-	Delete this bookmark?	Želite izbrisati ta zaznamek?
+-	Could not save bookmarks.	Zaznamkov ni bilo mogoče shraniti.
+-	Enter a bookmark name.	Vnesite ime zaznamka.
+-	This name is already in use.	To ime je že v uporabi.
+-	Invalid map bookmark.	Neveljaven zaznamek zemljevida.
+-	Use D96/TM easting then northing in Slovenia.	Za D96/TM v Sloveniji vnesite najprej E (vzhod), nato N (sever).
+-	Invalid coordinates. Use latitude, longitude or D96/TM E, N.	Neveljavne koordinate. Vnesite širino (N/S), dolžino (E/W) ali D96/TM E, N.
+-	Check latitude (±90°), longitude (±180°) and minutes and seconds (below 60).	Preverite širino (±90°) in dolžino (±180°). Minute in sekunde morajo biti manjše od 60.
+-	This map only displays latitudes up to 85.0511° north or south.	Zemljevid prikazuje le širine do 85,0511° severno ali južno.
 UiSearchForAPlaceOrCoordinates	Search for a place or coordinates	Poišči kraj ali koordinate
 UiSearchPlacesOrCoordinates	Search places or coordinates	Iskanje krajev ali koordinat
 UiSearch	Search	Išči
@@ -186,7 +201,7 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Could not save this tree.\n\n	Rastline ni bilo mogoče shraniti.\n\n
 -	Backup exported to\n	Varnostna kopija je shranjena v\n
 -	Could not export a backup.\n\n	Varnostne kopije ni bilo mogoče izvoziti.\n\n
--	Replace all current trees and photos with the contents of\s	Želite zamenjati vse trenutne rastline in fotografije z vsebino datoteke\s
+-	Replace all current plants, photos and map bookmarks with the contents of\s	Želite zamenjati vse trenutne rastline, fotografije in zaznamke zemljevida z vsebino datoteke\s
 -	?\n\nA copy of your current orchard will be kept in the Data folder.	?\n\nKopija trenutnega sadovnjaka bo shranjena v mapi Data.
 -	Backup restored. Trees in this orchard:\s	Obnovitev je uspela. Število rastlin v sadovnjaku:\s
 -	\n\nPrevious orchard saved to\n	\n\nPrejšnji sadovnjak je shranjen v\n

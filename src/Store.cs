@@ -56,8 +56,17 @@ namespace Orchard
         public string SpeciesId, Kind, Name;
     }
 
+    public sealed class MapBookmark
+    {
+        public string Name;
+        public double Latitude, Longitude;
+        public int Zoom;
+        public double LocalScale;
+    }
+
     public sealed class OrchardFile
     {
+        public List<MapBookmark> Bookmarks;
         public List<UserOption> UserOptions;
         public int Version=1;
         public List<Tree> Trees=new List<Tree>();
@@ -91,6 +100,7 @@ namespace Orchard
         readonly string root, manifest, photos;
         readonly FileStream session;
         public List<Tree> Trees { get; private set; }
+        internal List<MapBookmark> Bookmarks {get; private set;}
         internal IEnumerable<Tree> ActivePlants { get { return Trees.Where(t=>!t.Archived); } }
 
         internal void SetArchived(Tree plant,bool archived,string reason=null)
@@ -122,9 +132,10 @@ namespace Orchard
             catch(IOException) { throw new IOException(Lang.T("My Orchard may already be open. Close the other window and try again.")); }
             try {
                 Trees=new List<Tree>();
+                Bookmarks=new List<MapBookmark>();
                 UserOptions=new List<UserOption>();
                 if(File.Exists(manifest)) using(var f=File.OpenRead(manifest)) {
-                    try { var data=Read(f); Trees=data.Trees; UserOptions=data.UserOptions; }
+                    try { var data=Read(f); Trees=data.Trees; UserOptions=data.UserOptions; Bookmarks=data.Bookmarks; }
                     catch(System.Runtime.Serialization.SerializationException) { NeedsRecovery=true; }
                     catch(System.Xml.XmlException) { NeedsRecovery=true; }
                     catch(InvalidDataException) { NeedsRecovery=true; }
@@ -164,6 +175,8 @@ namespace Orchard
             var obj=(OrchardFile)new DataContractJsonSerializer(typeof(OrchardFile)).ReadObject(s);
             if(obj==null || obj.Version!=1) throw new InvalidDataException(Lang.T("Unsupported backup version."));
             Validate(obj.Trees);
+            if(obj.Bookmarks==null) obj.Bookmarks=new List<MapBookmark>();
+            ValidateBookmarks(obj.Bookmarks);
             // Older orchards and backups do not have a per-plant description.
             foreach(var tree in obj.Trees) if(tree.VarietyDescription==null) tree.VarietyDescription="";
             if(obj.UserOptions==null) {
@@ -176,9 +189,18 @@ namespace Orchard
                 throw new InvalidDataException(Lang.T("The orchard contains an invalid tree or photo reference."));
             return obj;
         }
-        static void Write(Stream s,List<Tree> trees,List<UserOption> options)
+        static void ValidateBookmarks(List<MapBookmark> bookmarks)
         {
-            new DataContractJsonSerializer(typeof(OrchardFile)).WriteObject(s,new OrchardFile{ Trees=trees,UserOptions=options });
+            var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach(var b in bookmarks)
+                if(b==null || String.IsNullOrWhiteSpace(b.Name) || b.Name.Length>80 || !names.Add(b.Name.Trim()) ||
+                    !MapProjection.OnWorldMap(new System.Windows.Point(b.Longitude,b.Latitude)) ||
+                    b.Zoom<0 || b.Zoom>22 || !Finite(b.LocalScale) || b.LocalScale<0 || b.LocalScale>100000)
+                    throw new InvalidDataException(Lang.T("Invalid map bookmark."));
+        }
+        static void Write(Stream s,List<Tree> trees,List<UserOption> options,List<MapBookmark> bookmarks)
+        {
+            new DataContractJsonSerializer(typeof(OrchardFile)).WriteObject(s,new OrchardFile{ Trees=trees,UserOptions=options,Bookmarks=bookmarks });
         }
         static void Replace(string temp,string dest)
         {
@@ -301,21 +323,25 @@ namespace Orchard
         }
 
         public void Save(List<Tree> next) { Save(next,UserOptions); }
-        void Save(List<Tree> next,List<UserOption> options)
+        internal void SaveBookmarks(List<MapBookmark> bookmarks) { Save(Trees,UserOptions,bookmarks); }
+        void Save(List<Tree> next,List<UserOption> options,List<MapBookmark> bookmarks=null)
         {
+            bookmarks=bookmarks??Bookmarks;
+            ValidateBookmarks(bookmarks);
             if(NeedsRecovery) throw new InvalidDataException(Lang.T("Restore a valid backup before saving changes."));
             Validate(next);
             var unused=Names(Trees).Except(Names(next)).ToList();
             string tmp=Path.Combine(root,Guid.NewGuid().ToString("N")+".tmp");
             try {
                 using(var f=File.Create(tmp)) {
-                    Write(f,next,options);
+                    Write(f,next,options,bookmarks);
                     if(f.Length>Limit) throw new InvalidDataException(Lang.T("Tree data exceeds 64 MB."));
                     f.Flush(true);
                 }
                 Replace(tmp,manifest);
                 Trees=next;
                 UserOptions=options;
+                Bookmarks=bookmarks;
             } finally { Cleanup(tmp); }
             foreach(string name in unused.Except(retainedPhotos)) Cleanup(Photo(name));
         }
@@ -415,7 +441,7 @@ namespace Orchard
             try {
                 using(var stream=File.Create(temp))
                 using(var zip=new ZipArchive(stream,ZipArchiveMode.Create)) {
-                    using(var s=zip.CreateEntry("orchard.json").Open()) Write(s,Trees,UserOptions);
+                    using(var s=zip.CreateEntry("orchard.json").Open()) Write(s,Trees,UserOptions,Bookmarks);
                     foreach(var name in Names(Trees)) {
                         string path=Photo(name);
                         if(!File.Exists(path) || !name.StartsWith(Hash(path),StringComparison.Ordinal)) {
@@ -453,15 +479,15 @@ namespace Orchard
                     previous=Path.Combine(root,"Unreadable orchard "+DateTime.Now.ToString("yyyy-MM-dd HHmmss-fffffff")+".json");
                     File.Copy(manifest,previous);
                     NeedsRecovery=false;
-                    try { Save(next.Trees,next.UserOptions); }
+                    try { Save(next.Trees,next.UserOptions,next.Bookmarks); }
                     catch { NeedsRecovery=true; throw; }
                     return previous;
                 }
-                if(Trees.Count>0 || UserOptions.Count>0) {
+                if(Trees.Count>0 || UserOptions.Count>0 || Bookmarks.Count>0) {
                     previous=Path.Combine(root,"Before restore "+DateTime.Now.ToString("yyyy-MM-dd HHmmss-fffffff")+".zip");
                     Export(previous);
                 }
-                Save(next.Trees,next.UserOptions);
+                Save(next.Trees,next.UserOptions,next.Bookmarks);
                 return previous;
             } catch { foreach(var name in imported) Cleanup(Photo(name)); throw; }
         }

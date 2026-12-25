@@ -122,6 +122,9 @@ namespace Orchard
         Point GooglePoint() {
             var selected=picking?(candidate??draftPoint):clickedPoint;
             if(selected.HasValue && OnLayer(selected.Value)) return selected.Value.Geo;
+            return ViewCenter();
+        }
+        Point ViewCenter() {
             if(online) return LonLat(mapCenter);
             var inverse=mapImage.RenderTransform.Value;
             inverse.Invert();

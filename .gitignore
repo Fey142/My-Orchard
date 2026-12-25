@@ -53,6 +53,7 @@
 !/src/ClssViewer.cs
 !/src/PofTests.cs
 !/src/PlaceSearch.cs
+!/src/MapNavigation.cs
 !/src/prepare-places.cjs
 !/src/MapRegions.tsv
 !/src/OrchardLocation.example.cs

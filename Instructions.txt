@@ -1,4 +1,4 @@
-My Orchard 0.8.0 for Windows 11
+My Orchard 0.8.1 for Windows 11
 
 Getting started
 The top bar shows the running version beside My Orchard.
@@ -7,7 +7,7 @@ without installing it, connecting to the internet, or signing in. Keep it
 in a folder where you have permission to save files. Keep both DLLs,
 Catalog and references beside the executable.
 
-Upgrading from 0.7.1 or earlier
+Upgrading from 0.8.0 or earlier
 Use Backups > Export backup in the old app. Extract the new ZIP to a
 separate writable folder. Open the new app and choose Backups > Restore
 backup. Check your records and photos before removing the old folder.
@@ -165,6 +165,15 @@ file you imported stays intact.
 
 Location
 The map shows progress while downloading and preparing imagery. Wide views use lower-resolution imagery. If loading fails, the last usable layer stays aligned with your markers. Select Retry when the connection is available again.
+Choose Bookmarks to name the current map center and zoom. Select a saved
+name to return there. Edit changes the name only unless you check Use
+current center and zoom. Delete removes only the bookmark. Restoring a
+backup replaces bookmarks too. Older backups have no bookmarks.
+
+Enter GPS latitude first, then longitude (46.057908, 14.503194), or use
+degrees, minutes and seconds (46°03'41.0"N 14°30'35.0"E). For Slovenia,
+enter D96/TM easting first, then northing (E 460000.25 N 100000.50).
+
 Open Location. Type a town such as Ljubljana and press Enter or
 select Search. Click a suggestion or use the arrow keys and Enter.
 You can omit accents or add a country, e.g. Sydney, Australia.

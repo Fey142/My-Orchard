@@ -76,6 +76,7 @@ namespace Orchard
             return open;
         }
         void SetupPlaceSearch() {
+            SetupBookmarks();
             var input=Input("GoLocation");
             placeMenu.ItemTemplate=(DataTemplate)win.Resources["Choice"];
             placeMenu.ItemContainerStyle=(Style)win.Resources["ChoiceItem"];
@@ -125,19 +126,18 @@ namespace Orchard
             var input=Input("GoLocation");
             string text=input.Text.Trim();
             if(submit && lastVisited!=null && text==lastVisited.Name) { VisitPlace(lastVisited);return; }
-            var parts=text.Split(',');
-            double lat,lng;
-            if(parts.Length==2 && Double.TryParse(parts[0],NumberStyles.Float,Inv,out lat)) {
+            MapLocation point;
+            string error;
+            if(CoordinateSearch.Parse(text,out point,out error)) {
                 if(!submit) return;
-                if(!Double.TryParse(parts[1],NumberStyles.Float,Inv,out lng) || !MapProjection.OnWorldMap(new Point(lng,lat))) {
+                if(error!=null) {
                     ClearSelection();
-                    Text("Coordinates").Text=Lang.T("Use latitude (±85.05), longitude (±180)");
+                    Text("Coordinates").Text=Lang.T(error);
                     return;
                 }
-                var point=new Point(lng,lat);
-                if(!online || !CanNavigate(point)) SwitchLayer(Layer.Auto);
-                SetView(point,satellite?14:19);
-                SelectGround(MapLocation.FromGeo(point));
+                if(!online || !CanNavigate(point.Geo)) SwitchLayer(Layer.Auto);
+                SetView(point.Geo,satellite?14:19);
+                SelectGround(point);
                 return;
             }
             if(text.Length<2) {

@@ -201,8 +201,10 @@ namespace Orchard
         Point Mid {get{return new Point(mapView.ActualWidth/2,mapView.ActualHeight/2);}}
         Point ToScreen(Point geo) {return Mid+(World(geo)-mapCenter)*Scale;}
         Point FromScreen(Point pixel) {return LonLat(mapCenter+(pixel-Mid)/Scale);}
-        void SetView(Point geo,int zoom) {
-            fitted=false;mapCenter=World(geo);level=Math.Max(MinLevel,zoom);RenderTiles(true);
+        void SetView(Point geo,int zoom,bool exactZoom=false) {
+            fitted=false;mapCenter=World(geo);level=Math.Max(MinLevel,zoom);
+            if(exactZoom) adjustOverview=false;
+            RenderTiles(!exactZoom);
         }
         void FitOnline() {
             Rect area=Rect.Empty;

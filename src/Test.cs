@@ -839,6 +839,91 @@ namespace Orchard
             }
         }
 
+        static void CheckMapNavigation(string root,bool create) {
+            var folder=Path.Combine(root,"map-navigation");
+            var zip=Path.Combine(root,"map-navigation.zip");
+            using(var store=new Store(folder)) {
+                if(create) store.Upsert(new Tree{Species="Apple",Latitude=46.03,Longitude=14.52},new string[0]);
+                var ui=new App(store);
+                ui.DisplayMap(true);
+                ui.mapView.Measure(new Size(900,510));
+                ui.mapView.Arrange(new Rect(0,0,900,510));
+                Action<string> click=k=>ui.Btn(k).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Action<string> search=q=>{ui.Input("GoLocation").Text=q;click("GoCenter");};
+                Func<double,double,bool> centered=(lat,lon)=>(ui.FromScreen(ui.Mid)-new Point(lon,lat)).Length<1e-7;
+                if(create) {
+                    search("46.057908, 14.503194");
+                    Check(centered(46.057908,14.503194),"decimal GPS latitude then longitude");
+                    search("46°03'41.0\"N 14°30'35.0\"E");
+                    Check(centered(46.06138889,14.50972222),"ASCII DMS seconds distinct from decimal example");
+                    search(" 46° 03′ 41,0″ s, 14°30’35.0” w ");
+                    Check(centered(-46.06138889,-14.50972222),"typographic DMS west and south");
+                    search("46d03'41.0\"N 14d30'35.0\"E");
+                    Check(centered(46.06138889,14.50972222),"ASCII-only DMS");
+                    search("46,057908; 14,503194");
+                    Check(centered(46.057908,14.503194),"semicolon-separated decimal commas");
+                    search("-46.057908, -14.503194");
+                    Check(centered(-46.057908,-14.503194),"negative decimal GPS");
+                    foreach(var text in new[]{"460000.25, 100000.50","E = 460000.25 N = 100000.50","D96/TM E 460000.25, N 100000.50","E 460000,25 N 100000,50"}) {
+                        search(text);
+                        Check(ui.clickedPoint.HasValue && ui.clickedPoint.Value.Grid==new Point(460000.25,100000.50) &&
+                            (MapProjection.Ground(ui.ViewCenter())-new Point(460000.25,100000.50)).Length<.01,"D96 projection "+text);
+                    }
+                    var previous=ui.mapCenter;
+                    int zoom=ui.level;
+                    foreach(var q in new[]{"46°60'0\"N 14°5'35\"E","46°25'60\"N 14°5'35\"E","46°03'41\"E 14°30'35\"N",
+                        "46°03'41\"N 14°30'35\"N","90°0'1\"N 14°0'0\"E","46°0'0\"N 180°0'1\"E","90, 14","-91, 14","14, 181",
+                        "100000.50, 460000.25","E 999999 N 999999","460000,100000,50","46°03'41N 14°30'35E"}) {
+                        search(q);
+                        Check(ui.mapCenter==previous && ui.level==zoom && !ui.clickedPoint.HasValue &&
+                            ui.Text("Coordinates").Text.Length>0,"invalid coordinate does not move map "+q);
+                    }
+                    search("46.057908, 14.503194");
+                    ui.SetView(new Point(15,46),16);
+                    click("OpenBookmarks");
+                    ui.Input("BookmarkName").Text="  Grič  ";
+                    click("SaveBookmark");
+                    Check(store.Bookmarks.Single().Name=="Grič" && Math.Abs(store.Bookmarks[0].Longitude-15)<1e-8,
+                        "bookmark saves center rather than selected point");
+                    ui.Input("BookmarkName").Text="grič";
+                    click("SaveBookmark");
+                    Check(store.Bookmarks.Count==1 && ui.Text("BookmarkError").Visibility==Visibility.Visible,"reject duplicate bookmark");
+                    click("CloseBookmarks");
+                    ui.SetView(new Point(14,45.8),12);
+                    click("OpenBookmarks");
+                    ui.EditBookmark(store.Bookmarks.Single());
+                    ui.Input("BookmarkName").Text="Hrib";
+                    click("SaveBookmark");
+                    Check(store.Bookmarks.Single().Name=="Hrib" && store.Bookmarks[0].Zoom==16,"rename retains original zoom");
+                    ui.EditBookmark(store.Bookmarks.Single());
+                    ui.UI<CheckBox>("BookmarkMove").IsChecked=true;
+                    click("SaveBookmark");
+                    store.Save(store.Trees);
+                    store.Export(zip);
+                } else {
+                    click("OpenBookmarks");
+                    var row=(DockPanel)ui.UI<StackPanel>("BookmarkRows").Children[0];
+                    ((Button)row.Children[2]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Check(centered(45.8,14) && ui.level==12 && !ui.clickedPoint.HasValue && !ui.adjustOverview,
+                        "bookmark click centers at updated zoom after restart without selecting a trunk");
+                    ui.DeleteBookmark(store.Bookmarks.Single());
+                    Check(store.Bookmarks.Count==0,"bookmark deletion");
+                    store.Restore(zip);
+                    Check(store.Bookmarks.Single().Name=="Hrib" && store.Bookmarks[0].Zoom==12 &&
+                        Math.Abs(store.Bookmarks[0].Latitude-45.8)<1e-7,"ZIP restores bookmark name, center and zoom");
+                    string legacy=Path.Combine(root,"legacy-navigation.zip");
+                    using(var f=File.Create(legacy))
+                    using(var z=new ZipArchive(f,ZipArchiveMode.Create))
+                    using(var w=new StreamWriter(z.CreateEntry("orchard.json").Open())) w.Write("{\"Version\":1,\"Trees\":[]}");
+                    string prior=store.Restore(legacy);
+                    Check(store.Bookmarks.Count==0 && !store.NeedsRecovery,"old ZIP without bookmarks");
+                    store.Restore(prior);
+                }
+                Check(store.Trees.Single().Latitude==46.03 && store.Trees.Single().Longitude==14.52,"navigation preserves plant coordinates");
+                ui.StopTiles();
+            }
+        }
+
         static void CheckHarvestFilter(string root,bool create)
         {
             string folder=Path.Combine(root,"calendar-filter");
@@ -1664,6 +1749,7 @@ namespace Orchard
                         VarietyNote.DocumentPage(2014,"21")==22 && VarietyNote.DocumentPage(2018,"35")==36 &&
                         VarietyNote.DocumentPage(2022,"33")==33 && VarietyNote.DocumentPage(2026,"33")==35,
                         "citation pages in seven local PDF editions");
+                    CheckMapNavigation(root,args[0]=="create");
                     CheckHarvestFilter(root,args[0]=="create");
                     CheckHarvestView(root,args[0]=="create");
                     CheckSettings(root,args[0]=="create");

@@ -123,6 +123,7 @@ namespace Orchard
 
         void SelectMap(bool active)
         {
+            Show("BookmarksPanel",false);
             if(active) {
                 mapImage.Source=null;
                 localAvailable=LoadOrthophoto();

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+## 0.8.1
+
+### Location
+
+- Save, rename, recenter and delete named map bookmarks. A bookmark restores the map center and zoom without selecting a plant or changing the orchard collection.
+- Include bookmarks in local storage and ZIP backups. Older backups open with an empty bookmark list.
+- Search for D96/TM easting and northing or WGS84 latitude and longitude in decimal degrees or degrees, minutes and seconds. Invalid coordinates leave the map in place.
+
 ## 0.8.0
 
 The main tabs are now **Plants**, **Location** and **Calendar**. The map and harvest tools remain in their familiar positions.

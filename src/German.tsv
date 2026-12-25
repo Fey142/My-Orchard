@@ -21,7 +21,22 @@ UiNoPlantsWithoutARipeningPeriod	No plants without a ripening period.	Für alle 
 UiCancel	Cancel	Abbrechen
 UiZoomOut	Zoom out	Verkleinern
 UiZoomIn	Zoom in	Vergrößern
-UiEnterATownATownAndCountryOrLatitudeLongitu	Enter a town, a town and country, or latitude, longitude. Press Enter to search.	Ort, Ort und Land oder Breiten- und Längengrad eingeben. Mit Enter suchen.
+UiEnterATownATownAndCountryOrLatitudeLongitu	Enter a place, GPS (latitude, longitude in decimal degrees or DMS) or D96/TM (E, N). Press Enter.	Ort, GPS (Breite, Länge in Dezimalgrad oder DMS) oder D96/TM (E, N) eingeben. Mit Enter suchen.
+UiBookmarks	Bookmarks	Lesezeichen
+UiBookmarkName	Bookmark name	Name des Lesezeichens
+UiUseView	Use current center and zoom	Aktuelle Kartenmitte und Zoomstufe übernehmen
+UiSaveBookmark	Save bookmark	Lesezeichen speichern
+-	Save current map center	Aktuelle Kartenmitte speichern
+-	Edit bookmark	Lesezeichen bearbeiten
+-	Delete this bookmark?	Dieses Lesezeichen löschen?
+-	Could not save bookmarks.	Lesezeichen konnten nicht gespeichert werden.
+-	Enter a bookmark name.	Geben Sie einen Namen für das Lesezeichen ein.
+-	This name is already in use.	Dieser Name ist bereits vergeben.
+-	Invalid map bookmark.	Ungültiges Kartenlesezeichen.
+-	Use D96/TM easting then northing in Slovenia.	Für D96/TM in Slowenien zuerst den Ostwert E und dann den Nordwert N eingeben.
+-	Invalid coordinates. Use latitude, longitude or D96/TM E, N.	Ungültige Koordinaten. Breite (N/S), Länge (E/W) oder D96/TM E, N eingeben.
+-	Check latitude (±90°), longitude (±180°) and minutes and seconds (below 60).	Breite (±90°) und Länge (±180°) prüfen. Minuten und Sekunden müssen kleiner als 60 sein.
+-	This map only displays latitudes up to 85.0511° north or south.	Die Karte zeigt nur Breitengrade bis 85,0511° Nord oder Süd.
 UiSearchForAPlaceOrCoordinates	Search for a place or coordinates	Ort oder Koordinaten suchen
 UiSearchPlacesOrCoordinates	Search places or coordinates	Orte oder Koordinaten suchen
 UiSearch	Search	Suchen
@@ -186,7 +201,7 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Could not save this tree.\n\n	Pflanze konnte nicht gespeichert werden.\n\n
 -	Backup exported to\n	Sicherung exportiert nach\n
 -	Could not export a backup.\n\n	Sicherung konnte nicht exportiert werden.\n\n
--	Replace all current trees and photos with the contents of\s	Alle Pflanzen und Fotos durch den Inhalt dieser Datei ersetzen?\n
+-	Replace all current plants, photos and map bookmarks with the contents of\s	Alle Pflanzen, Fotos und Kartenlesezeichen durch den Inhalt dieser Datei ersetzen?\n
 -	?\n\nA copy of your current orchard will be kept in the Data folder.	\n\nEine Kopie des bisherigen Obstgartens bleibt im Ordner Data erhalten.
 -	Backup restored. Trees in this orchard:\s	Sicherung wiederhergestellt. Anzahl der Pflanzen:\s
 -	\n\nPrevious orchard saved to\n	\n\nBisheriger Obstgarten gesichert unter\n
