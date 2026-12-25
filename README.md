@@ -8,9 +8,9 @@
 
 [Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Orchard 0.8.3](https://github.com/Fey142/My-Orchard/releases/tag/0.8.3)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Orchard 0.8.4](https://github.com/Fey142/My-Orchard/releases/tag/0.8.4)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.3/My-Orchard-0.8.3-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.3/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP (split, recommended)](https://github.com/Fey142/My-Orchard/releases/download/0.8.4/My-Orchard-0.8.4-Windows-split.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.4/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app) · [Legacy embedded ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.4/My-Orchard-0.8.4-Windows.zip)
 >
 > Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -18,7 +18,7 @@
 
 *The Beličnik card in My Orchard 0.7.0. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.8.3** · More visible circled red update indicator, smaller verified update packages when compatible, download progress and transfer speed, and concise release changes.
+**New in 0.8.4** · A much smaller 1.8 MB executable with a separate asset pack and WebView2 bridge under Data. The selected-day calendar summary is smaller, left aligned, readable across palettes and opens the clicked plant for editing.
 
 ## About My Orchard
 
@@ -159,7 +159,7 @@ The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog ph
 2. In File Explorer, right-click the ZIP and choose **Extract All**. Use a folder where you can save files.
 3. Open the extracted **My Orchard** folder and double-click **My Orchard.exe**.
 
-The version number appears beside **My Orchard** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. Keep both DLLs beside it. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Orchard using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
+The version number appears beside **My Orchard** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Orchard using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
 **From 0.8.2 onward:** Open **Settings → Updates** and select **Check now** or **Update now**. The update verifies the download, exports a journal backup and replaces only distribution files. Keep separate backups of custom catalog files. Source checkouts cannot install updates.
 
@@ -295,6 +295,10 @@ These are proposed priorities for community discussion. They are not shipped fea
 - **Asset licensing** — document redistribution rights for bundled assets.
 - **Regional cultivars** — expand documented synonyms, cited descriptions, and reusable cultivar photographs for underrepresented fruit types.
 - **Map setup** — let growers configure a compatible local image and its center without recompiling.
+
+## Separate asset pack
+
+The standard development build keeps large static images and search indexes in **Data/My Orchard.assets.zip**. A new split release initially includes the pack beside the EXE for compatibility; the app moves it to Data only after successful startup. The pack is deterministic: unchanged inputs produce the same SHA-256 hash, so compatible updates can skip it. The journal and personal photos remain in Data; the static pack and WebView2 bridge DLLs are excluded from journal backups. Use "src/build.ps1 -LegacyEmbedded" only for the self-contained compatibility release for old updaters. The legacy ZIP retains the old 29-file layout; the recommended split package is shipped separately as My-Orchard-<version>-Windows-split.zip with the asset pack added. Build and verify both from identical source before publishing; include their SHA-256 checksums. The updater introduced in 0.8.3 selects the split package when available.
 
 ## Preparing update packages
 

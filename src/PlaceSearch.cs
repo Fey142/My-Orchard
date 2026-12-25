@@ -22,7 +22,7 @@ namespace Orchard
         int rank, population;
         static readonly Lazy<Task<string[]>> index=new Lazy<Task<string[]>>(()=>Task.Run(new Func<string[]>(Load)));
         static string[] Load() {
-            using(var file=typeof(Place).Assembly.GetManifestResourceStream("places.tsv.gz"))
+            using(var file=AssetResources.Open("places.tsv.gz"))
             using(var zip=new GZipStream(file,CompressionMode.Decompress))
             using(var reader=new StreamReader(zip)) {
                 var lines=new List<string>();

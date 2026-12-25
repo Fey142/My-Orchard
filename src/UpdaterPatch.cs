@@ -162,7 +162,7 @@ namespace Orchard
                     bool present=entries.TryGetValue("My Orchard/"+f.Name,out entry);
                     if(present!=f.Changed)throw new InvalidDataException("Patch entry mismatch.");
                     if(!f.Changed){
-                        string local=CheckedPath(install,f.Name);
+                        string relative=BridgeResources.IsBridge(f.Name)?BridgeResources.DistributedRelativePath(install,f.Name):f.Name==OptionalAssetPack&&!File.Exists(CheckedPath(install,f.Name))?"Data/"+OptionalAssetPack:f.Name; string local=CheckedPath(install,relative);
                         if(!File.Exists(local)||new FileInfo(local).Length!=f.Length||Hash(local)!=f.Hash)throw new InvalidDataException("Local distribution differs from patch base.");
                         continue;
                     }

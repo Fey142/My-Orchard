@@ -42,7 +42,7 @@ namespace Orchard
         {
             BitmapFrame photo;
             if(headerPhotos.TryGetValue(resource,out photo)) return photo;
-            using(var stream=typeof(App).Assembly.GetManifestResourceStream(resource)) {
+            using(var stream=AssetResources.Open(resource)) {
                 if(stream==null) return null;
                 photo=BitmapFrame.Create(stream,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
                 photo.Freeze();

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.8.4
+
+### Calendar
+
+- Make the selected-day harvest summary about 20 percent more compact than before, center it vertically while keeping the left alignment, use white text in dark palettes, and let users click a plant to edit that exact record.
+
+### Distribution
+
+- Move static species and cultivar images, fruit icons, panorama, PDF search indexes and the place search index into a stable, read-only Data/My Orchard.assets.zip pack (excluded from journal backups). Keep a legacy embedded build for older updaters. Load both WebView2 bridge libraries from Data, including during updates.
+
 ## 0.8.3
 
 ### Updates

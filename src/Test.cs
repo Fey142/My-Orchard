@@ -40,7 +40,7 @@ namespace Orchard
         static bool SameFile(string path,string resource) {
             using(var hash=System.Security.Cryptography.SHA256.Create())
             using(var a=File.OpenRead(path))
-            using(var b=typeof(App).Assembly.GetManifestResourceStream(resource))
+            using(var b=AssetResources.Open(resource))
                 return b!=null && hash.ComputeHash(a).SequenceEqual(hash.ComputeHash(b));
         }
         static void PreviewSheet(System.Collections.Generic.List<Suggestion> types,Catalog catalog) {
@@ -213,6 +213,14 @@ namespace Orchard
                     Math.Abs(marker.TranslatePoint(new Point(5,0),plot).X-x(july))<1 &&
                     Math.Abs(marker.ActualHeight+origin.Y-plot.ActualHeight)<1 && !marker.IsHitTestVisible,
                     "marker, date and plants align across rows: "+ui.harvestMode+" "+width);
+                var compactItem=(StackPanel)ui.UI<WrapPanel>("SummaryPlants").Children.OfType<Button>().First().Content;
+                Check(ui.UI<WrapPanel>("SummaryPlants").MinHeight==26 && ui.Text("SummaryDate").FontSize==11.5 &&
+                    compactItem.Children.OfType<Image>().Single().Height==20 &&
+                    compactItem.Children.OfType<TextBlock>().Single().FontSize==11.5,
+                    "pinned day summary remains visually smaller than the main chart");
+                Check(ui.UI<DockPanel>("SummaryCentered").HorizontalAlignment==HorizontalAlignment.Stretch&&ui.UI<WrapPanel>("SummaryPlants").HorizontalAlignment==HorizontalAlignment.Left&&
+                    ui.Text("SummaryDate").VerticalAlignment==VerticalAlignment.Center,
+                    "pinned date and plant links stay left and vertically centered");
                 var gap=new Point(x(RipeningPeriod.Index(2,29)),origin.Y+5);
                 ui.InspectPosition(gap,false);
                 Check(ui.TableDayPinned && ui.Text("SummaryDate").Text=="13 Jul" &&
@@ -271,6 +279,27 @@ namespace Orchard
             Check(ui.db.Trees.SequenceEqual(original) && list.Children.Count==7 && missing.Children.Count==0,
                 "ungrouping restores the list without changing the plants");
 
+            foreach(var mode in new[]{HarvestMode.Individual,HarvestMode.Species,HarvestMode.Everything}){
+                ui.ChangeHarvestMode(mode);
+                ui.InspectDay(RipeningPeriod.Index(7,13),true);
+                var links=ui.UI<WrapPanel>("SummaryPlants").Children.OfType<Button>().ToArray();
+                var link=links.First(b=>((Tree)b.Tag).Variety=="Gala");
+                var intended=(Tree)link.Tag;
+                link.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(ui.editing && ui.original.Id==intended.Id && ui.returnToHarvest,"summary link opens exact editable plant "+mode);
+                ui.Cancel();
+                Check(ui.OnHarvest && !ui.editing && ui.harvestMode==mode,"cancel returns to previous harvest view "+mode);
+            }
+            ui.ChangeHarvestMode(HarvestMode.Individual);
+
+            foreach(var palette in new[]{ColorPalette.MossyMidnight,ColorPalette.CharcoalGrove,ColorPalette.DaylightBlaze}){
+                ui.UI<RadioButton>(palette.ToString()).IsChecked=true;
+                ui.InspectDay(RipeningPeriod.Index(7,13),true);
+                var footerName=((StackPanel)ui.UI<WrapPanel>("SummaryPlants").Children.OfType<Button>().First().Content).Children.OfType<TextBlock>().Single();
+                var expectedColor=palette==ColorPalette.DaylightBlaze?(Color)ColorConverter.ConvertFromString("#243F31"):Colors.White;
+                Check(((SolidColorBrush)footerName.Foreground).Color==expectedColor &&
+                    ((SolidColorBrush)ui.Text("SummaryDate").Foreground).Color==expectedColor,"legible summary text "+palette);
+            }
             var fall=new HarvestGroup(ui.catalog,"Apple",new[]{
                 new Tree{Variety="Zlati delišes",Ripening=new RipeningPeriod{StartMonth=9,StartDay=1,EndMonth=9,EndDay=14}},
                 new Tree{Variety="Rdeči delišes",Ripening=RipeningPeriod.Week(9,23)},
@@ -1521,10 +1550,47 @@ namespace Orchard
                 ui.Mode(false);
             }
         }
+        static int CheckWebViewDataBridge(string folder)
+        {
+            var app=new Application();
+            var dispatcher=System.Windows.Threading.Dispatcher.CurrentDispatcher;
+            var frame=new System.Windows.Threading.DispatcherFrame();
+            Exception failure=null;
+            dispatcher.BeginInvoke(new Action(async ()=>{
+                Window host=null;
+                Microsoft.Web.WebView2.Core.CoreWebView2Controller controller=null;
+                try {
+                    var env=await ClssViewer.CreateEnvironment(folder);
+                    host=new Window{ShowInTaskbar=false,ShowActivated=false,WindowStyle=WindowStyle.None,Opacity=0,Width=100,Height=100};
+                    host.Show();
+                    controller=await env.CreateCoreWebView2ControllerAsync(new System.Windows.Interop.WindowInteropHelper(host).Handle);
+                    controller.Bounds=new System.Drawing.Rectangle(0,0,100,100);
+                    var web=controller.CoreWebView2;
+                    var completed=new System.Threading.Tasks.TaskCompletionSource<bool>();
+                    web.NavigationCompleted+=(sender,e)=>completed.TrySetResult(e.IsSuccess);
+                    web.NavigateToString("<html><head><title>OrchardBridgeTest</title></head><body>Offline test</body></html>");
+                    var result=await System.Threading.Tasks.Task.WhenAny(completed.Task,System.Threading.Tasks.Task.Delay(15000));
+                    if(result!=completed.Task||!completed.Task.Result)throw new IOException("WebView2 local HTML did not load.");
+                    string title=await web.ExecuteScriptAsync("document.title");
+                    string data=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Data");
+                    string managed=typeof(Microsoft.Web.WebView2.Core.CoreWebView2Environment).Assembly.Location;
+                    var native=System.Diagnostics.Process.GetCurrentProcess().Modules.Cast<System.Diagnostics.ProcessModule>().Single(m=>String.Equals(m.ModuleName,BridgeResources.Native,StringComparison.OrdinalIgnoreCase));
+                    Check(title=="\"OrchardBridgeTest\""&&String.Equals(managed,Path.Combine(data,BridgeResources.Managed),StringComparison.OrdinalIgnoreCase)&&
+                        String.Equals(native.FileName,Path.Combine(data,BridgeResources.Native),StringComparison.OrdinalIgnoreCase),
+                        "actual WebView2 controller loads local HTML using both DLLs from Data");
+                }catch(Exception e){failure=e;}
+                finally {if(controller!=null)controller.Close();if(host!=null)host.Close();frame.Continue=false;}
+            }));
+            var deadline=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(45)};
+            deadline.Tick+=(s,e)=>{deadline.Stop();failure=new TimeoutException("WebView2 smoke-test timeout.");frame.Continue=false;};
+            deadline.Start();System.Windows.Threading.Dispatcher.PushFrame(frame);deadline.Stop();
+            if(failure!=null)throw failure;
+            return 0;
+        }
         [STAThread] public static int Main(string[] args)
         {
             try {
-                if(args.Length==1 && args[0]=="--check-update-live") {
+                BridgeResources.Initialize(AppDomain.CurrentDomain.BaseDirectory,true); if(args.Length==2&&args[0]=="--webview-bridge-smoke")return CheckWebViewDataBridge(args[1]); if(args.Length==1 && args[0]=="--check-update-live") {
                     var release=OrchardUpdater.CheckAsync().GetAwaiter().GetResult();
                     OrchardUpdater.Asset(release,release.ZipName,1024L*1024*1024);
                     OrchardUpdater.Asset(release,"SHA256SUMS.txt",16384);
@@ -1726,6 +1792,36 @@ namespace Orchard
                     Check(catalog.Matches(new Tree{Species="Apple",Variety="Dolenjska trdika"},"zmika"),"saved tree by historical synonym");
                     Check(catalog.Search("Kosmulja","V","Maurerjev").Any(x=>x.Name=="Maurerjev samosevec"),"scan-only table");
                     Check(ui.Btn("Open1923")!=null && !typeof(App).Assembly.GetManifestResourceNames().Any(s=>s.EndsWith(".pdf")),"reference books stay separate from the executable");
+                    var heavyNames=typeof(App).Assembly.GetManifestResourceNames();
+#if LEGACY_ASSETS
+                    Check(heavyNames.Contains("OrchardPanorama.png")&&heavyNames.Contains("places.tsv.gz")&&heavyNames.Any(n=>n.StartsWith("Variety.")),"legacy build still embeds all required assets");
+#else
+                    Check(!heavyNames.Any(n=>n.StartsWith("Variety.")||n.StartsWith("Species.")||n.StartsWith("Fruit.")||n.StartsWith("pdf-search-")||n=="places.tsv.gz"||n=="OrchardPanorama.png"),"large assets removed from executable");
+                    string packPath=AssetResources.InstalledPackPath(AppDomain.CurrentDomain.BaseDirectory);
+                    using(var packFile=File.OpenRead(packPath))using(var packZip=new ZipArchive(packFile,ZipArchiveMode.Read)){
+                        Check(packZip.Entries.Count==74+73+File.ReadAllLines(@"..\Catalog\variety-photos.tsv").Skip(1).Select(line=>line.Split('\t')[2]).Distinct().Count()+7+2,"pack contains every species, cultivar, icon, panorama and search index");
+                        Check(packZip.Entries.All(e=>e.Length>0)&&packZip.Entries.Select(e=>e.FullName).Distinct().Count()==packZip.Entries.Count,"pack has unique populated asset entries");
+                    }
+                    bool missingAssetPack=false;
+                    try{AssetResources.OpenFromPack(Path.Combine(root,"missing-assets.zip"),"OrchardPanorama.png");}catch(FileNotFoundException e){missingAssetPack=e.Message==AssetResources.MissingPack;}
+                    Check(missingAssetPack,"missing asset pack gives a direct recovery message");
+                    string relocation=Path.Combine(root,"asset-relocation-"+Guid.NewGuid().ToString("N"));
+                    Directory.CreateDirectory(relocation);
+                    string staged=Path.Combine(relocation,AssetResources.PackName);
+                    File.WriteAllText(staged,"first fixture");
+                    AssetResources.RelocatePack(relocation);
+                    string located=AssetResources.InstalledPackPath(relocation);
+                    Check(!File.Exists(staged)&&located==Path.Combine(relocation,"Data",AssetResources.PackName)&&File.ReadAllText(located)=="first fixture","move first assets into Data after startup");
+                    File.WriteAllText(staged,"second fixture");
+                    Check(AssetResources.InstalledPackPath(relocation)==staged&&File.ReadAllText(located)=="first fixture","staged update leaves previous pack available for rollback");
+                    AssetResources.RelocatePack(relocation);
+                    Check(!File.Exists(staged)&&File.ReadAllText(located)=="second fixture","successful update replaces Data asset pack");
+                    using(var backupStore=new Store(Path.Combine(relocation,"Data"))){
+                        string backup=Path.Combine(relocation,"test-backup.zip");backupStore.Export(backup);
+                        using(var bf=File.OpenRead(backup))using(var bz=new ZipArchive(bf,ZipArchiveMode.Read))
+                            Check(!bz.Entries.Any(e=>e.FullName.Contains(AssetResources.PackName)),"bundled assets excluded from journal backups");
+                    }
+#endif
                     var earlier=File.ReadAllLines(@"..\Catalog\selection.tsv").Skip(1).Select(s=>s.Split('\t')).ToList();
                     foreach(var r in earlier) {
                         if(!r[9].StartsWith("https://") || !catalog.Search(r[0],r[1],r[2]).Any(x=>
@@ -1942,7 +2038,7 @@ namespace Orchard
                             var entry=catalog.PhotoFor(new Tree{Species=fields[0],Variety=fields[1]});
                             if(entry==null || (primary.Add(fields[0]+"/"+fields[1]) && !entry.SequenceEqual(fields)) || fields.Any(String.IsNullOrWhiteSpace))
                                 throw new Exception("Invalid photo link: "+fields[0]+" "+fields[1]);
-                            using(var stream=typeof(App).Assembly.GetManifestResourceStream("Variety."+fields[2])) {
+                            using(var stream=AssetResources.Open("Variety."+fields[2])) {
                                 var bitmap=BitmapFrame.Create(stream,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
                                 if(bitmap.PixelWidth<1 || bitmap.PixelHeight<1) throw new Exception(entry[2]);
                             }

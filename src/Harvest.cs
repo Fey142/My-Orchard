@@ -485,18 +485,23 @@ namespace Orchard
             var items=UI<WrapPanel>("SummaryPlants");
             items.Children.Clear();
             if(!group.Active[day]) {
-                items.Children.Add(new TextBlock{Text=Lang.T("No plants ripening"),Foreground=theme["TableHint"],Margin=new Thickness(0,6,0,0)});
+                items.Children.Add(new TextBlock{Text=Lang.T("No plants ripening"),Foreground=theme["SummaryFooterText"],FontSize=11.5,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0)});
                 return;
             }
             foreach(var plant in group.Plants.Where(t=>t.Ripening.Value.Contains(day))) {
                 string species=catalog.SpeciesSortName(plant.Species);
-                var item=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,4,16,4),
-                    ToolTip=species+" · "+plant.Ripening.Value.ToString()};
-                item.Children.Add(new Image{Source=Art.Fruit(catalog.Icon(plant.Species)),Width=24,Height=24,Stretch=Stretch.Uniform});
+                var item=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center,
+                    ToolTip=Lang.T("Edit plant")+" · "+species+" · "+plant.Ripening.Value.ToString()};
+                item.Children.Add(new Image{Source=Art.Fruit(catalog.Icon(plant.Species)),Width=20,Height=20,Stretch=Stretch.Uniform});
                 item.Children.Add(new TextBlock{Text=String.IsNullOrWhiteSpace(plant.Variety)?species:Lang.Variety(plant.Variety),
-                    Margin=new Thickness(6,0,0,0),VerticalAlignment=VerticalAlignment.Center,MaxWidth=260,
-                    FontSize=13,TextWrapping=TextWrapping.Wrap});
-                items.Children.Add(item);
+                    Margin=new Thickness(5,0,0,0),VerticalAlignment=VerticalAlignment.Center,MaxWidth=260,
+                    FontSize=11.5,Foreground=theme["SummaryFooterText"],TextWrapping=TextWrapping.Wrap});
+                var link=new Button{Content=item,Tag=plant,Margin=new Thickness(0,1,6,1),
+                    Style=(Style)win.Resources["HarvestSummaryLink"],ToolTip=item.ToolTip,VerticalAlignment=VerticalAlignment.Center};
+                System.Windows.Automation.AutomationProperties.SetName(link,Lang.T("Edit plant")+": "+species+
+                    (String.IsNullOrWhiteSpace(plant.Variety)?"":" · "+Lang.Variety(plant.Variety)));
+                link.Click+=(sender,e)=>Edit(plant);
+                items.Children.Add(link);
             }
         }
 

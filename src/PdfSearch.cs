@@ -34,7 +34,7 @@ namespace Orchard
 
             public static SearchPage[] Read(int year,string path,int count)
             {
-                using(var resource=typeof(App).Assembly.GetManifestResourceStream("pdf-search-"+year+".gz"))
+                using(var resource=AssetResources.Open("pdf-search-"+year+".gz"))
                 using(var zip=new GZipStream(resource,CompressionMode.Decompress))
                 using(var reader=new BinaryReader(zip)) {
                     using(var hash=SHA256.Create())

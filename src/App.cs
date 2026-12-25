@@ -44,7 +44,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.8.3";
+        internal const string ReleaseVersion="0.8.4";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -822,10 +822,9 @@ namespace Orchard
         }
 
 #if !TEST
-        [STAThread] public static void Main(string[] args)
+        internal static void Run(string[] args)
         {
             try {
-                if(OrchardUpdater.RunHelper(args))return;
                 var application=new Application();
                 using(var store=new Store(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Data"))) {
                     Lang.Code=store.LoadLanguage();
@@ -837,7 +836,17 @@ namespace Orchard
                         store.Restore(picker.FileName);
                     }
                     var app=new App(store);
-                    app.win.Loaded+=(s,e)=>{try {OrchardUpdater.Ready(args);}catch(Exception ex){System.Diagnostics.Trace.WriteLine(ex);}};
+                    app.win.Loaded+=(s,e)=>{
+                        try {
+                            OrchardUpdater.Ready(args);
+                            // Do not relocate a staged update asset before the helper receives its ready marker.
+                            if(args.Length==0 || (args.Length==2&&args[0]=="--update-ready"&&File.Exists(args[1])))
+                            {
+                                AssetResources.RelocatePack(AppDomain.CurrentDomain.BaseDirectory);
+                                BridgeResources.RelocateAfterReady();
+                            }
+                        }catch(Exception ex){System.Diagnostics.Trace.WriteLine(ex);}
+                    };
                     application.Run(app.win);
                 }
             } catch(Exception ex) {

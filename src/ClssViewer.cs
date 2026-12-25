@@ -12,9 +12,18 @@ namespace Orchard
     // template. Use its normal square selection; never guess flight blocks.
     internal static class ClssViewer
     {
+        static bool loaderConfigured;
+        internal static Task<CoreWebView2Environment> CreateEnvironment(string folder)
+        {
+            if(!loaderConfigured){
+                CoreWebView2Environment.SetLoaderDllFolderPath(BridgeResources.LoaderFolder);
+                loaderConfigured=true;
+            }
+            return CoreWebView2Environment.CreateAsync(null,folder,null);
+        }
         public static async Task<Uri> Find(Window owner,string id,string folder,CancellationToken cancel)
         {
-            var env=await CoreWebView2Environment.CreateAsync(null,folder,null);
+            var env=await CreateEnvironment(folder);
             cancel.ThrowIfCancellationRequested();
             // The page lays out its map only in an active controller. Keep that
             // surface separate from the orchard, with no focus or taskbar entry.

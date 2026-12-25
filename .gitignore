@@ -39,6 +39,8 @@
 !/src/PlantingDate.cs
 !/src/Harvest.cs
 !/src/Art.cs
+!/src/AssetResources.cs
+!/src/BridgeResources.cs
 !/src/OrchardPanorama.png
 !/src/Catalog.cs
 !/src/Map.cs

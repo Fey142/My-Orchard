@@ -11,7 +11,7 @@ The goal is a free, offline orchard journal that helps growers preserve local cu
 
 ## Before 0.9.0
 
-- Separate large static illustration, cultivar-photo, icon, PDF-search and place-index resources from the executable so ordinary code updates are much smaller. Keep offline operation and the full catalog intact.
+- Completed in 0.8.4: separate large static resources from the executable so ordinary code updates are much smaller. Keep offline operation and the full catalog intact.
 - Verify a compatible migration from the current portable distribution before changing the package layout or app name. Test direct upgrades, older installations, missing asset recovery and backups. Preserve journal, bookmarks, photos and settings.
 
 ## Proposed improvements

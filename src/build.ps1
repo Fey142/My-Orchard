@@ -1,17 +1,18 @@
-param([switch]$Test)
+param([switch]$Test,[switch]$LegacyEmbedded,[switch]$WebViewSmoke)
 $ErrorActionPreference = 'Stop'
+if ($WebViewSmoke) { $Test=$true }
 Push-Location $PSScriptRoot
 try {
     $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
     $compiler = Join-Path $framework 'csc.exe'
     $flags = @('/nologo','/optimize+','/codepage:65001','/platform:anycpu',"/lib:$framework\WPF",'/r:PresentationCore.dll,PresentationFramework.dll,WindowsBase.dll,System.Xaml.dll,System.IO.Compression.dll,System.Runtime.Serialization.dll')
     if (!(Test-Path Orchard.ico) -or (Get-Item Art.cs).LastWriteTime -gt (Get-Item Orchard.ico).LastWriteTime) {
-        & $compiler @flags /define:ICON /out:LogoBuilder.exe Art.cs
+        & $compiler @flags /define:ICON /out:LogoBuilder.exe Art.cs AssetResources.cs
         if ($LASTEXITCODE) { throw 'Icon compilation failed.' }
         & .\LogoBuilder.exe
         if ($LASTEXITCODE) { throw 'Icon rendering failed.' }
     }
-    $sources = @('/resource:Main.xaml,Main.xaml','/resource:OrchardPanorama.png,OrchardPanorama.png','/win32icon:Orchard.ico',
+    $sources = @('/resource:Main.xaml,Main.xaml','AssetResources.cs','BridgeResources.cs','/win32icon:Orchard.ico',
         '/resource:..\Catalog\entries.tsv,entries.tsv','/resource:..\Catalog\species.tsv,species.tsv',
         '/resource:..\Catalog\Humek1923.tsv,Humek1923.tsv',
         '/resource:..\Catalog\sources.tsv,sources.tsv','App.cs','Language.cs','/resource:Slovenian.tsv,Slovenian.tsv',
@@ -33,20 +34,28 @@ try {
     if ((Get-FileHash $core).Hash -ne 'E0D7CE1A7CD11F5BA3CA15986EEF8FEE405B40B72AA69D0FA98030BAA910B9E7' -or
         (Get-FileHash $loader).Hash -ne 'AAB9CEDC175F7C4173A864E4D8B5708CCDE7A2BD5FD07EA7365E85944E6AAFF3') { throw 'Unexpected WebView2 bridge.' }
     $target = if ($Test) { $PSScriptRoot } else { Split-Path $PSScriptRoot }
-    foreach ($dll in $core,$loader) {
-        $dest = Join-Path $target (Split-Path $dll -Leaf)
+    $bridgeDir=Join-Path $target 'Data'; [IO.Directory]::CreateDirectory($bridgeDir)|Out-Null; foreach ($dll in $core,$loader) {
+        $dest = Join-Path $bridgeDir (Split-Path $dll -Leaf)
         if (!(Test-Path $dest) -or (Get-FileHash $dest).Hash -ne (Get-FileHash $dll).Hash) { Copy-Item -LiteralPath $dll -Destination $dest }
     }
     $flags += "/r:$core",'/r:System.Drawing.dll'
     $sources += 'Pof.cs','ClssViewer.cs','PofMap.cs'
     $sources += '/resource:..\Catalog\selection.tsv,selection.tsv'
-    $sources += 'Map.cs','MapProjection.cs','OnlineMap.cs','MapTiles.cs','MapLoading.cs','AutoMaps.cs','PlaceSearch.cs','MapNavigation.cs','Updater.cs','UpdaterPatch.cs','/resource:..\Catalog\places.tsv.gz,places.tsv.gz','/resource:MapRegions.tsv,MapRegions.tsv'
+    $sources += 'Map.cs','MapProjection.cs','OnlineMap.cs','MapTiles.cs','MapLoading.cs','AutoMaps.cs','PlaceSearch.cs','MapNavigation.cs','Updater.cs','UpdaterPatch.cs','/resource:MapRegions.tsv,MapRegions.tsv'
     $flags += '/r:System.Net.Http.dll'
     $flags += '/r:System.Runtime.WindowsRuntime.dll,System.Runtime.dll,System.Runtime.InteropServices.WindowsRuntime.dll'
     foreach ($name in 'Foundation','Storage','Data') { $flags += "/r:$env:WINDIR\System32\WinMetadata\Windows.$name.winmd" }
     $sources += 'PdfViewer.cs','PdfSearch.cs'
+    $assets=[Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+    function Add-OrchardAsset([string]$name,[string]$path){
+        $resolved=(Resolve-Path -LiteralPath $path).Path
+        if(!(Test-Path -LiteralPath $resolved -PathType Leaf)){throw "Missing asset: $name"}
+        $assets.Add($name,$resolved)
+    }
+    Add-OrchardAsset 'OrchardPanorama.png' 'OrchardPanorama.png'
+    Add-OrchardAsset 'places.tsv.gz' '..\Catalog\places.tsv.gz'
     foreach ($year in 1923,1928,2010,2014,2018,2022,2026) {
-        $sources += "/resource:..\Catalog\pdf-search-$year.gz,pdf-search-$year.gz"
+        Add-OrchardAsset "pdf-search-$year.gz" "..\Catalog\pdf-search-$year.gz"
     }
     $sources += 'VarietyDetails.cs','/resource:..\Catalog\descriptions.tsv,descriptions.tsv','/resource:..\Catalog\saskatoon-details.tsv,saskatoon-details.tsv'
     $sources += 'VarietyPhoto.cs','/resource:..\Catalog\variety-photos.tsv,variety-photos.tsv'
@@ -64,30 +73,65 @@ try {
             $photo.File -cne "$id.jpg" -or !$photo.Source -or !$photo.Created -or !(Test-Path -LiteralPath "..\Catalog\species-photos\$id.jpg" -PathType Leaf)) {
             throw "Missing or inconsistent species image for $id."
         }
-        $sources += "/resource:..\Catalog\species-photos\$id.jpg,Species.$id.jpg"
+        Add-OrchardAsset "Species.$id.jpg" "..\Catalog\species-photos\$id.jpg"
     }
     if (Test-Path OrchardLocation.local.cs) { $sources += 'OrchardLocation.local.cs' }
     else { $sources += 'OrchardLocation.example.cs' }
-    # Keep the compiler command line short even for thousands of cultivars.
-    $rsp = [IO.Path]::GetTempFileName()
-    $resources = foreach ($file in (Import-Csv '..\Catalog\variety-photos.tsv' -Delimiter "`t" -Encoding UTF8).File | Sort-Object -Unique) {
-        '/resource:"..\Catalog\variety-photos\'+$file+'",Variety.'+$file
+    foreach ($file in (Import-Csv '..\Catalog\variety-photos.tsv' -Delimiter "`t" -Encoding UTF8).File | Sort-Object -Unique) {
+        Add-OrchardAsset ("Variety."+$file) ("..\Catalog\variety-photos\"+$file)
     }
-    [IO.File]::WriteAllLines($rsp,[string[]]$resources,[Text.Encoding]::UTF8)
-    $sources += "@$rsp"
     $icons = Get-ChildItem -LiteralPath '..\references\fruit-icons' -Filter '*.png' -File
     if ($icons.Count -ne 73) { throw 'Expected the complete set of 73 fruit icons.' }
     foreach ($icon in $icons) {
-        $sources += "/resource:$($icon.FullName),Fruit.$($icon.Name)"
+        Add-OrchardAsset ("Fruit."+$icon.Name) $icon.FullName
+    }
+    # Stable archive: ordinal ordering, fixed timestamps, no variable metadata.
+    $names=[string[]]@($assets.Keys);[Array]::Sort($names,[StringComparer]::Ordinal)
+    if($LegacyEmbedded){
+        $flags += '/define:LEGACY_ASSETS'
+        $rsp=[IO.Path]::GetTempFileName()
+        $resources=foreach($name in $names){'/resource:"'+$assets[$name]+'",'+$name}
+        [IO.File]::WriteAllLines($rsp,[string[]]$resources,[Text.Encoding]::UTF8)
+        $sources += "@$rsp"
+    }else{
+        Add-Type -AssemblyName System.IO.Compression
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $assetDir=Join-Path $target 'Data'; [IO.Directory]::CreateDirectory($assetDir)|Out-Null; $assetPack=Join-Path $assetDir 'My Orchard.assets.zip'
+        $packTemp=Join-Path $assetDir ('My-Orchard-assets-'+[guid]::NewGuid().ToString('N')+'.tmp')
+        try {
+            $archive=[IO.Compression.ZipFile]::Open($packTemp,[IO.Compression.ZipArchiveMode]::Create)
+            try{
+                foreach($name in $names){
+                    $entry=$archive.CreateEntry($name,[IO.Compression.CompressionLevel]::NoCompression)
+                    $entry.LastWriteTime=[DateTimeOffset]::new(2000,1,1,0,0,0,[TimeSpan]::Zero)
+                    $entry.ExternalAttributes=0
+                    $input=[IO.File]::OpenRead($assets[$name]);$output=$entry.Open()
+                    try{$input.CopyTo($output)}finally{$output.Dispose();$input.Dispose()}
+                }
+            }finally{$archive.Dispose()}
+            $newHash=(Get-FileHash -LiteralPath $packTemp).Hash
+            if((Test-Path -LiteralPath $assetPack) -and (Get-FileHash -LiteralPath $assetPack).Hash -eq $newHash){
+                [IO.File]::Delete($packTemp)
+            }elseif(Test-Path -LiteralPath $assetPack){
+                [IO.File]::Replace($packTemp,$assetPack,$null)
+            }else{
+                [IO.File]::Move($packTemp,$assetPack)
+            }
+        }finally{if(Test-Path -LiteralPath $packTemp){[IO.File]::Delete($packTemp)}}
     }
     if ($Test) {
         & $compiler @flags /define:TEST /out:Test.exe @sources Test.cs PofTests.cs MapLoadingTests.cs UpdaterTests.cs
         if ($LASTEXITCODE) { throw 'Test compilation failed.' }
         $testdir = Join-Path $env:TEMP ('MyOrchard-' + [guid]::NewGuid().ToString('N'))
+        if($WebViewSmoke){
+            & .\Test.exe --webview-bridge-smoke $testdir
+            if($LASTEXITCODE){throw 'WebView2 smoke test failed.'}
+        }else{
         & .\Test.exe create $testdir
         if ($LASTEXITCODE) { throw 'Create failed.' }
         & .\Test.exe verify $testdir
         if ($LASTEXITCODE) { throw 'Verify failed.' }
+        }
     } else {
         & $compiler @flags /target:winexe '/out:..\My Orchard.exe' @sources
         if ($LASTEXITCODE) { throw 'Build failed.' }

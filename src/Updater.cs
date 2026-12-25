@@ -252,7 +252,7 @@ namespace Orchard
             string helper=Path.Combine(stage,"UpdateHelper.exe");
             File.Copy(Assembly.GetExecutingAssembly().Location,helper,false);
             foreach(string dependency in new[]{"Microsoft.Web.WebView2.Core.dll","WebView2Loader.dll"})
-                File.Copy(Path.Combine(install,dependency),Path.Combine(stage,dependency),false);
+                File.Copy(CheckedPath(install,BridgeResources.DistributedRelativePath(install,dependency)),Path.Combine(stage,dependency),false);
             var current=Process.GetCurrentProcess();
             var info=new ProcessStartInfo(helper,"--apply-update "+current.Id+" "+current.StartTime.ToUniversalTime().Ticks+" "+
                 Quote(install)+" "+Quote(stage)+" "+expected+" "+version.ToString(3)+(patch?" patch":"")){UseShellExecute=false,WorkingDirectory=stage,CreateNoWindow=true};

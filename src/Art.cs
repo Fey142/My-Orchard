@@ -47,7 +47,7 @@ namespace Orchard
             if(String.IsNullOrEmpty(icon) || icon=="-") return neutral;
             ImageSource cached;
             if(fruitCache.TryGetValue(icon,out cached)) return cached;
-            using(var src=typeof(Art).Assembly.GetManifestResourceStream("Fruit."+icon+".png")) {
+            using(var src=AssetResources.Open("Fruit."+icon+".png")) {
                 if(src==null) return neutral;
                 var image=new BitmapImage();
                 image.BeginInit();
@@ -61,7 +61,7 @@ namespace Orchard
             }
         }
         public static BitmapFrame Scene() {
-            using(var src=typeof(Art).Assembly.GetManifestResourceStream("OrchardPanorama.png")) {
+            using(var src=AssetResources.Open("OrchardPanorama.png")) {
                 var image=BitmapFrame.Create(src,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);
                 image.Freeze();
                 return image;

@@ -103,6 +103,7 @@ namespace Orchard
             Add("TableHeader","EFF4EC","2A4034","333333");
             Add("HeadingText","516A57","C3DCCC","D9D9D9");
             Add("TableText","243F31","E4F3EA","EEEEEE");
+            Add("SummaryFooterText","243F31","FFFFFF","FFFFFF");
             Add("MonthEdge","AABFAA","607965","717171");
             Add("MonthEven","E4EEDF","304438","404040");
             Add("MonthOdd","EDF3E9","293B31","363636");
