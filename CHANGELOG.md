@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.9.1
+
+### Backups and location search
+
+- Restore a valid backup even if the current garden has missing or damaged photos. A new prompt in English, Slovenian and German lets you cancel or save a recovery copy with all records and usable photos. The ZIP keeps the original photo references and any damaged files separately under `Recovery/`.
+- Check the incoming ZIP before replacing photos. Reject incomplete backups and keep manual exports and pre-update backups strict.
+- Find towns whose names begin with numbers, including 100 Mile House and 108 Mile Ranch. Invalid coordinates still show a validation message.
+
+### Updates and packaging
+
+- Use the renamed My-Garden-Planner GitHub repository for release checks and exact download URL validation. Install 0.9.1 manually when upgrading from 0.9.0 or earlier.
+- Clean up downloaded packages, extracted files and rollback copies after a confirmed update. Keep recovery files if installation fails.
+- Share one distribution file list between the installer code and both packaging scripts. Build the image and search index pack with the same Windows PowerShell runtime from either shell.
+- Rename the multi-species catalog table to `Catalog/variety-details.tsv`. The app can still read the former `saskatoon-details.tsv` when the new table is absent.
+- Update the Windows instructions, catalog guide, image inventory and upgrade guidance for all 75 species.
+
 ## 0.9.0
 
 ### Branding and compatibility
@@ -172,7 +188,7 @@ The main tabs are now **Plants**, **Location** and **Calendar**. The map and har
 - Added offline Slovenian and German translations of 472 distinct cultivar summaries, including Saskatoon. Each summary retains its source and edition information. New or edited summaries fall back to English until a translation is available.
 - Language changes preserve stored plant records, cultivar names, personal notes and original reference documents.
 
-## [0.4.0](https://github.com/Fey142/My-Orchard/releases/tag/0.4.0)
+## [0.4.0](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.4.0)
 
 ### Plants and photos
 
@@ -195,7 +211,7 @@ The main tabs are now **Plants**, **Location** and **Calendar**. The map and har
 - Read all seven books inside My Orchard. Scroll continuously, zoom around the pointer with **Ctrl + mouse wheel**, toggle full screen with **F11** and search the current book offline with **Ctrl + F**. **Open PDF** in a cultivar description jumps to the cited section.
 - Explore 46 **Saskatoon** cultivars with synonyms, offline descriptions and source links. The **Rdeči delišes** apple now has a corrected photograph.
 
-## [0.3.0](https://github.com/Fey142/My-Orchard/releases/tag/0.3.0)
+## [0.3.0](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.3.0)
 
 ### Harvest Overview
 
@@ -210,7 +226,7 @@ The main tabs are now **Plants**, **Location** and **Calendar**. The map and har
 - The navigation tabs move to a second row in narrow windows.
 - Editing a plant preserves its original latitude and longitude when the map position has not changed. Orchard backups include the new ripening periods.
 
-## [0.2.2](https://github.com/Fey142/My-Orchard/releases/tag/0.2.2)
+## [0.2.2](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.2.2)
 
 ### Plant records
 
@@ -225,7 +241,7 @@ The main tabs are now **Plants**, **Location** and **Calendar**. The map and har
 - **Rootstock** now follows the selected species. It is hidden for 24 fruit types, including currants and cranberries. Switching to one of these species prevents a previous rootstock from being saved with it.
 - Choose **Chance seedling** under **Variety** for any species. Where applicable, the app fills in the rootstock. Switching to a named variety clears only the automatic value and preserves a manual choice, even after reopening the record.
 
-## [0.2.1](https://github.com/Fey142/My-Orchard/releases/tag/0.2.1)
+## [0.2.1](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.2.1)
 
 - Added 29 pawpaw cultivars from six sources. Search offline using Pawpaw, Asimina or Asimina triloba.
 - Merged duplicate Boskopski kosmač apple entries. The historical spelling Boskoopski kosmač remains searchable, and existing records retain their photos, descriptions and citations.
@@ -240,7 +256,7 @@ The main tabs are now **Plants**, **Location** and **Calendar**. The map and har
 - Preserved the aspect ratio of portrait photographs and added source and license details on hover.
 - Added a [species photo register](Catalog/species-photos.tsv) and automated checks for image selection and offline loading.
 
-## [0.1.0](https://github.com/Fey142/My-Orchard/releases/tag/0.1.0)
+## [0.1.0](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.1.0)
 
 First public release for Windows 11. The portable ZIP includes the application, local catalog, user guide and credits.
 

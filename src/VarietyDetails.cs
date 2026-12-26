@@ -53,10 +53,13 @@ namespace Orchard
                 if(!notes.Any(n=>n.Citation==label && n.Summary==r[6]))
                     notes.Add(new VarietyNote{Edition=year,PdfPage=VarietyNote.DocumentPage(year,r[4]),Citation=label,Summary=r[6]});
             }
-            const string webFile="saskatoon-details.tsv";
+            string webFile="variety-details.tsv";
+            // Support a pre-0.9.1 local catalog until the new table is installed.
+            if(!UsingFallback && !File.Exists(Path.Combine(folder,webFile)) &&
+                File.Exists(Path.Combine(folder,"saskatoon-details.tsv"))) webFile="saskatoon-details.tsv";
             embedded=UsingFallback || !File.Exists(Path.Combine(folder,webFile));
             try { rows=Rows(webFile,4,embedded).ToArray(); }
-            catch(IOException) { rows=Rows(webFile,4,true).ToArray(); }
+            catch(IOException) { rows=Rows("variety-details.tsv",4,true).ToArray(); }
             foreach(var r in rows) {
                 string[] source;
                 Uri link;

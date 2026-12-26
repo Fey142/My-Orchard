@@ -798,7 +798,7 @@ namespace Orchard
                         ui.catalog.Icon(x.DisplayName)==ui.catalog.Icon(x.Name) &&
                         ui.catalog.ShowsRootstock(x.Name)==ui.catalog.ShowsRootstock(x.DisplayName)),
                     "German 75 species, stable keys, icons and rootstock rules");
-                var summaries=new[]{@"..\Catalog\descriptions.tsv",@"..\Catalog\saskatoon-details.tsv"}
+                var summaries=new[]{@"..\Catalog\descriptions.tsv",@"..\Catalog\variety-details.tsv"}
                     .SelectMany(path=>File.ReadLines(path).Skip(1)).Select(line=>line.Split('\t').Last()).Distinct().ToList();
                 Check(summaries.Count>0 && summaries.All(s=>Lang.Summary(s)!=s && !String.IsNullOrWhiteSpace(Lang.Summary(s))) &&
                     Lang.Summary("Private description")=="Private description","German descriptions including Saskatoon");
@@ -876,7 +876,7 @@ namespace Orchard
                     Check(ui.Input("SpeciesFilter").Text=="Jablana","translate active filter");
                     click("CloseSettings");
                 }
-                var catalogText=new[]{@"..\Catalog\descriptions.tsv",@"..\Catalog\saskatoon-details.tsv"}
+                var catalogText=new[]{@"..\Catalog\descriptions.tsv",@"..\Catalog\variety-details.tsv"}
                     .SelectMany(path=>File.ReadLines(path).Skip(1)).Select(line=>line.Split('\t').Last()).Distinct().ToList();
                 Check(catalogText.Count>0 && catalogText.All(s=>Lang.Summary(s)!=s && !String.IsNullOrWhiteSpace(Lang.Summary(s))) &&
                     Lang.Summary("Private description")=="Private description","all bundled descriptions translated, custom text unchanged");
@@ -1715,6 +1715,46 @@ namespace Orchard
             if(failure!=null)throw failure;
             return 0;
         }
+        static void CheckPhotoRecovery(string root)
+        {
+            string folder=Path.Combine(root,"recovery-"+Guid.NewGuid().ToString("N"));
+            using(var data=new Store(folder)) {
+                string incoming=Path.Combine(folder,"clean.zip");
+                data.Upsert(new Tree{Species="Apple",Variety="Original"},new string[0]);
+                data.Export(incoming);
+                data.Upsert(new Tree{Species="Apple",Variety="Gala",Notes="Test čšž"},
+                    new[]{@"..\Catalog\species-photos\apple.jpg",@"..\Catalog\species-photos\pear.jpg",
+                        @"..\Catalog\species-photos\plum.jpg"});
+                string same=Path.Combine(folder,"with-photos.zip");
+                data.Export(same);
+                var names=data.Trees.Last().Photos.ToArray();
+                string journal=Path.Combine(folder,"orchard.json");
+                byte[] original=File.ReadAllBytes(journal);
+                File.Delete(data.Photo(names[0]));
+                File.WriteAllText(data.Photo(names[1]),"damaged");
+                bool refused=false;
+                try { data.Export(Path.Combine(folder,"strict.zip")); } catch(InvalidDataException) { refused=true; }
+                Check(refused,"manual exports remain strict when a local photo is missing");
+                bool cancelled=false;
+                try { data.Restore(same,()=>false); } catch(OperationCanceledException) { cancelled=true; }
+                Check(cancelled && original.SequenceEqual(File.ReadAllBytes(journal)) &&
+                    !File.Exists(data.Photo(names[0])) && File.ReadAllText(data.Photo(names[1]))=="damaged" &&
+                    File.Exists(data.Photo(names[2])) && !Directory.GetFiles(Path.Combine(folder,"Photos"),"*.tmp").Any(),
+                    "cancel recovery without changing the open garden or its photos");
+                int prompts=0;
+                string safety=data.Restore(incoming,()=>{prompts++;return true;});
+                Check(prompts==1 && data.Trees.Single().Variety=="Original","confirm once for missing and damaged photos");
+                using(var stream=File.OpenRead(safety)) using(var archive=new ZipArchive(stream,ZipArchiveMode.Read)) {
+                    Check(archive.GetEntry("Recovery/original-orchard.json")!=null &&
+                        archive.GetEntry("Recovery/Photos/"+names[1])!=null,"keep previous photo links and damaged bytes separately");
+                }
+                data.Restore(safety);
+                Check(data.Trees.Count==2 && data.Trees.Last().Notes=="Test čšž" &&
+                    data.Trees.Last().Photos.Single()==names[2] && File.Exists(data.Photo(names[2])),
+                    "recovery backup restores every plant and all available photos");
+            }
+        }
+
         [STAThread] public static int Main(string[] args)
         {
             try {
@@ -2063,7 +2103,7 @@ namespace Orchard
                         VarietyNote.DocumentPage(2022,"33")==33 && VarietyNote.DocumentPage(2026,"33")==35,
                         "citation pages in seven local PDF editions");
                     CheckMapNavigation(root,args[0]=="create");
-                    if(args[0]=="create") CheckUpdater(root);
+                    if(args[0]=="create") { CheckUpdater(root); CheckPhotoRecovery(root); }
                     CheckHarvestFilter(root,args[0]=="create");
                     CheckHarvestView(root,args[0]=="create");
                     CheckSettings(root,args[0]=="create");
@@ -2391,6 +2431,13 @@ namespace Orchard
                               "search from a local map opens automatic imagery");
                         Check((ui.FromScreen(ui.Mid)-found[0].Geo).Length<1e-8 && ui.level==15 && ui.detail==Detail.Slovenia &&
                               !ui.clickedPoint.HasValue && !ui.Btn("AddHere").IsEnabled,"search zooms to Ljubljana without placing a tree");
+                        foreach(string name in new[]{"100 Mile House","108 Mile Ranch"}) {
+                            var match=Place.Find(name).GetAwaiter().GetResult().First();
+                            ui.Input("GoLocation").Text=name;
+                            ui.Btn("GoCenter").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                            Check((ui.FromScreen(ui.Mid)-match.Geo).Length<1e-8 && !ui.clickedPoint.HasValue,
+                                "numeric place name reaches the correct town: "+name);
+                        }
                         var alternate=Place.Find("springfield, massachusetts").GetAwaiter().GetResult().First();
                         ui.VisitPlace(alternate);
                         ui.Btn("GoCenter").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -2662,7 +2709,7 @@ namespace Orchard
                             z.GetEntry("Photos/"+t.Photos.Single()).Delete();
                         }
                         bool refused=false;
-                        try { data.Restore(broken); } catch(InvalidDataException) { refused=true; }
+                        try { data.Restore(broken,()=>{throw new Exception("Invalid backup must never trigger recovery");}); } catch(InvalidDataException) { refused=true; }
                         Check(refused && File.Exists(photo) && data.Trees.Single().Id==t.Id,"missing photo rejected without replacing current orchard");
                         data.Restore(previous);
                         Check(data.Trees.Single().Variety=="Golden Delicious","automatic backup also restores");

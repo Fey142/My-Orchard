@@ -1,5 +1,16 @@
 param([switch]$Test,[switch]$LegacyEmbedded,[switch]$WebViewSmoke)
 $ErrorActionPreference = 'Stop'
+# .NET Framework and modern .NET encode even uncompressed ZIP entries differently.
+# Run both launch paths with the Windows 11 inbox runtime for reproducible packs.
+if ($PSVersionTable.PSEdition -eq 'Core') {
+    $options = @()
+    if ($Test) { $options += '-Test' }
+    if ($LegacyEmbedded) { $options += '-LegacyEmbedded' }
+    if ($WebViewSmoke) { $options += '-WebViewSmoke' }
+    & "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath @options
+    if ($LASTEXITCODE) { throw "Windows PowerShell build failed ($LASTEXITCODE)." }
+    return
+}
 if ($WebViewSmoke) { $Test=$true }
 Push-Location $PSScriptRoot
 try {
@@ -12,7 +23,7 @@ try {
         & .\LogoBuilder.exe
         if ($LASTEXITCODE) { throw 'Icon rendering failed.' }
     }
-    $sources = @('/resource:Main.xaml,Main.xaml','AssetResources.cs','BridgeResources.cs','/win32icon:GardenPlanner.ico',
+    $sources = @('/resource:distribution-files.txt,distribution-files.txt','/resource:Main.xaml,Main.xaml','AssetResources.cs','BridgeResources.cs','/win32icon:GardenPlanner.ico',
         '/resource:..\Catalog\entries.tsv,entries.tsv','/resource:..\Catalog\species.tsv,species.tsv',
         '/resource:..\Catalog\Humek1923.tsv,Humek1923.tsv',
         '/resource:..\Catalog\sources.tsv,sources.tsv','App.cs','Language.cs','/resource:Slovenian.tsv,Slovenian.tsv',
@@ -57,7 +68,7 @@ try {
     foreach ($year in 1923,1928,2010,2014,2018,2022,2026) {
         Add-OrchardAsset "pdf-search-$year.gz" "..\Catalog\pdf-search-$year.gz"
     }
-    $sources += 'VarietyDetails.cs','/resource:..\Catalog\descriptions.tsv,descriptions.tsv','/resource:..\Catalog\saskatoon-details.tsv,saskatoon-details.tsv'
+    $sources += 'VarietyDetails.cs','/resource:..\Catalog\descriptions.tsv,descriptions.tsv','/resource:..\Catalog\variety-details.tsv,variety-details.tsv'
     $sources += 'VarietyPhoto.cs','/resource:..\Catalog\variety-photos.tsv,variety-photos.tsv'
     $sources += '/resource:..\Catalog\species-photos.tsv,species-photos.tsv'
     $species = Import-Csv '..\Catalog\species.tsv' -Delimiter "`t" -Encoding UTF8

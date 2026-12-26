@@ -6,11 +6,11 @@
 
 **My Garden Planner (formerly My Orchard) is a free Windows desktop application for home growers and fruit enthusiasts.** Plan plantings, keep a record of each plant, and explore traditional and regional fruit cultivars. The orchard journal works offline without an account. The map displays satellite and aerial imagery online without an API key.
 
-[Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
+[Wiki](https://github.com/Fey142/My-Garden-Planner/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Garden Planner 0.9.0](https://github.com/Fey142/My-Orchard/releases/tag/0.9.0)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Garden Planner 0.9.1](https://github.com/Fey142/My-Garden-Planner/releases/tag/0.9.1)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.9.0/My-Garden-Planner-0.9.0-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.9.0/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.1/My-Garden-Planner-0.9.1-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.1/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Garden Planner.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -18,7 +18,7 @@
 
 *The Beličnik card in My Orchard 0.7.0. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.9.0** · My Orchard becomes My Garden Planner, with a new garden-themed app icon and refreshed branding in all three languages. Existing journals, backups, photos, map caches and updates remain compatible.
+**0.9.1 · Local preview** · Restore a valid backup when local photos are missing, search for places with numeric names, and use the renamed GitHub repository for future updates. The download links above point to the latest published release.
 
 ## About My Garden Planner
 
@@ -59,7 +59,7 @@ Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.
 
 Choose **Apple** and type `Belicnik` to find **Beličnik**. Searching for **Cigančica** also finds **Rdeči jesenski kalvil** through a documented synonym. Use the arrow keys to navigate suggestions and **Enter** to select one.
 
-The species picker groups the name in your chosen language, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 52 mulberry cultivars. **Saskatoon** groups 46 cultivars with [offline summaries](Catalog/saskatoon-details.tsv). The same source-linked summaries cover 29 kiwiberry, 33 jujube, 11 Japanese quince, 15 autumn olive and 42 Cornelian cherry cultivar and selection entries. The Slovenian names are Bavarski kivi and Rumeni dren, with the older names still searchable. The expanded catalog includes 1,379 further sourced entries across 15 species, including citrus, guava, feijoa, pomegranate, carob, passionfruit and berry selections. Research selections and ornamental forms are identified in their summaries. **Open source** opens the cited website in your browser.
+The species picker groups the name in your chosen language, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 52 mulberry cultivars. **Saskatoon** groups 46 cultivars with [offline summaries](Catalog/variety-details.tsv). The same source-linked summaries cover 29 kiwiberry, 33 jujube, 11 Japanese quince, 15 autumn olive and 42 Cornelian cherry cultivar and selection entries. The Slovenian names are Bavarski kivi and Rumeni dren, with the older names still searchable. The expanded catalog includes 1,379 further sourced entries across 15 species, including citrus, guava, feijoa, pomegranate, carob, passionfruit and berry selections. Research selections and ornamental forms are identified in their summaries. **Open source** opens the cited website in your browser.
 
 Save a plant with a custom species, variety or rootstock to remember the name under **User added**. Varieties and rootstocks appear only for the corresponding species. Remove a suggestion with the trash icon or **Shift+Delete**. This leaves saved records intact.
 
@@ -155,17 +155,19 @@ The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog ph
 
 ### Windows 11 portable app
 
-1. Open the [latest release](https://github.com/Fey142/My-Orchard/releases/latest) and download the Windows ZIP under **Assets**.
+1. Open the [latest release](https://github.com/Fey142/My-Garden-Planner/releases/latest) and download the Windows ZIP under **Assets**.
 2. In File Explorer, right-click the ZIP and choose **Extract All**. Use a folder where you can save files.
 3. Open the extracted **My Garden Planner** folder and double-click **My Garden Planner.exe**.
 
 The version number appears beside **My Garden Planner** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Garden Planner using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
 
-**Existing My Orchard installations:** Update normally to 0.9.0. The installed filename stays `My Orchard.exe` so old shortcuts and the running updater remain valid; its window and product name now say My Garden Planner. To rename the executable in place without losing preferences, export a backup, complete the update, close the app and rename the updated file to `My Garden Planner.exe` (never leave two executables in use). Recreate any desktop shortcut. You may then rename the folder while the app is closed, provided all its files and Data remain together. Alternatively extract the branded ZIP into a new writable folder and restore the backup; reselect preferences in the new installation. Keep your previous folder until records, photos and map bookmarks have been checked. Map caches retain their established location.
+**Upgrading from 0.9.0 or earlier** — Install 0.9.1 manually. Older installers check downloads against the previous GitHub repository address.
 
-**From 0.8.3 onward:** Open **Settings → Updates** and select **Check now** or **Update now**. The update verifies the download, exports a journal backup and replaces only distribution files. Keep separate backups of custom catalog files. Source checkouts cannot install updates.
+1. Export a ZIP with **Backups → Export backup** and close the old app. Save any custom catalog files separately.
+2. Extract the new Windows ZIP into a separate writable folder and run **My Garden Planner.exe**.
+3. Choose **Backups → Restore backup**. Check your plants, photos and map bookmarks before moving the old folder. Reselect preferences in the new installation.
 
-**Upgrading from 0.8.2 or earlier?** Use **Backups → Export backup** in your current app. Put the new version in a separate writable folder and use **Backups → Restore backup** in the new app. Keep the old folder until you have checked your records and photos.
+**From 0.9.1 onward** — In a portable installation, open **Settings → Updates** to check for future releases. The app verifies the download and saves a backup before replacing distribution files. After a successful restart it removes temporary update files. Failed installations keep recovery files. Source checkouts do not install updates.
 
 ### Reference books
 
@@ -185,7 +187,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\src\build.ps1
 & ".\My Garden Planner.exe"
 ```
 
-The [build script](src/build.ps1) embeds the catalog, translations and images. For subsequent launches, double-click **My Garden Planner.exe**.
+The [build script](src/build.ps1) embeds the catalog and translations and builds a separate ZIP for images and search indexes. For subsequent launches, double-click **My Garden Planner.exe**.
 
 To add a single book, place it in the **references** subfolder next to the executable with the exact manifest filename. To verify and copy the complete set from a local folder, use the [restore script](src/restore-books.ps1). Replace the example path with your own. The script checks SHA-256 hashes, skips existing matching books and never downloads files.
 
@@ -284,7 +286,7 @@ Use a private, writable directory outside any automatically shared folder.
 | `src/OrchardLocation.local.cs` | Private build-time map center |
 | `references/*.pdf` | Seven compressed offline reference books |
 
-**Restore backup** replaces the current orchard and first saves a safety copy in `Data`. The ZIP includes active and archived plants, personal variety descriptions, user-added suggestions and personal photos. Keep separate copies of the books, map, and local configuration.
+**Restore backup** replaces the current orchard and first saves a safety copy in `Data`. The ZIP includes active and archived plants, personal variety descriptions, user-added suggestions, bookmarks and personal photos. If local photos are missing or damaged, you can cancel or continue with a recovery copy. This copy restores all records and usable photos. The original journal and damaged files are kept separately in its `Recovery/` folder. Incomplete incoming backups are rejected. Keep separate copies of the books, map, and local configuration.
 
 Git ignores private paths and build outputs. A locally built executable can contain the orchard center. Keep it, backup archives, and personal screenshots out of public issues and pull requests.
 
@@ -300,11 +302,17 @@ These are proposed priorities for community discussion. They are not shipped fea
 
 ## Separate asset pack
 
-The standard development build keeps large static images and search indexes in **Data/My Orchard.assets.zip**. The Windows release initially includes the pack beside the EXE for compatibility; the app moves it to Data only after successful startup. The pack is deterministic: unchanged inputs produce the same SHA-256 hash, so compatible updates can skip it. The journal and personal photos remain in Data; the static pack and WebView2 bridge DLLs are excluded from journal backups. For 0.9.0, use `src/build-distribution.ps1` to create the branded My-Garden-Planner-<version>-Windows.zip and the legacy-compatible My-Orchard-<version>-Windows.zip from the same built executable. The latter is required for 0.8.x auto-updates. Keep the previous patch protocol for compatible delta updates. The optional "src/build.ps1 -LegacyEmbedded" build remains available for development compatibility testing, but is no longer a second public package. Include SHA-256 checksums for the full ZIP and compatible update ZIP. Version 0.8.3 and later support the separate pack in the standard Windows ZIP.
+The app stores images and offline search indexes in **Data/My Orchard.assets.zip** after first launch. Journal backups exclude this file and the two WebView2 bridge DLLs. Launching the build from PowerShell 7 runs the same Windows PowerShell 5.1 build as a direct invocation. This keeps the pack byte-identical across shells for unchanged inputs on the same system.
 
 ## Preparing update packages
 
-After creating and verifying the complete Windows ZIP for the new version, use "src/build-update-patch.ps1" with the previous verified full release ZIP, new full ZIP, existing output directory, and base and target versions. Upload the resulting smaller ZIP alongside the full ZIP, and append its exact ChecksumLine to SHA256SUMS.txt before publishing. The updater selects a patch only if it matches the installed version and is smaller than the full release. Additional direct patches for older versions are optional; no intermediate installations are required.
+Build the executable from a clean checkout without private location settings. Both ZIP layouts and the in-app updater use [one distribution file list](src/distribution-files.txt). From the repository root, provide an empty output folder.
+
+```powershell
+.\src\build-distribution.ps1 -Version 0.9.1 -OutputDirectory .\release
+```
+
+The script generates both portable ZIPs and **SHA256SUMS.txt**. The branded ZIP uses **My Garden Planner.exe**. The compatibility ZIP retains **My Orchard.exe** for existing shortcuts. To prepare a delta as well, pass `-BaseVersion` and `-BaseZip` with the previous verified **My-Orchard** ZIP. The script recognizes the old catalog filename in 0.9.0. Users of 0.9.0 still need a manual upgrade because of the repository rename.
 
 ## Contributing
 

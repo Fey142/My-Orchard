@@ -449,3 +449,4 @@ UiArchiveReason	Reason (optional)	Razlog (neobvezno)
 -	Pollinator	Opraševalec
 -	Male pollinators do not produce fruit.	Moški opraševalci ne tvorijo plodov.
 -	No fruit-bearing plants in the calendar.	V koledarju ni rodnih rastlin.
+-	Some photos in the current garden are missing or damaged. Continue restoring? A safety copy will keep all plant records and available photos. Missing or damaged photos will not be linked in that copy.	Nekatere fotografije v trenutni zbirki manjkajo ali so poškodovane. Želite nadaljevati obnovitev? Varnostna kopija bo ohranila vse vnose rastlin in razpoložljive fotografije. Manjkajoče ali poškodovane fotografije v njej ne bodo povezane z rastlinami.

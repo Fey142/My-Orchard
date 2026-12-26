@@ -379,7 +379,7 @@ namespace Orchard
         }
 
         // Copy selected files only on Save. Backups and imports use the same content checks.
-        string Import(Stream input,string extension,string expected)
+        string Import(Stream input,string extension,string expected,Dictionary<string,string> pending=null)
         {
             string tmp=Photo(Guid.NewGuid().ToString("N")+".tmp");
             try {
@@ -395,9 +395,16 @@ namespace Orchard
                 if(expected!=null && expected!=name) throw new InvalidDataException(Lang.T("A photo in this backup is damaged."));
                 Picture(tmp,240);
                 string target=Photo(name);
-                if(!File.Exists(target) || Hash(target)!=digest) Replace(tmp,target);
+                if(!File.Exists(target) || Hash(target)!=digest) {
+                    if(pending==null) Replace(tmp,target);
+                    else {
+                        // Defer all replacements until the ZIP and the safety copy are complete.
+                        pending.Add(name,tmp);
+                        tmp=null;
+                    }
+                }
                 return name;
-            } finally { Cleanup(tmp); }
+            } finally { if(tmp!=null) Cleanup(tmp); }
         }
 
         public void Upsert(Tree tree,IEnumerable<string> paths)
@@ -434,32 +441,52 @@ namespace Orchard
             return true;
         }
 
-        public void Export(string file)
+        public void Export(string file) { WriteBackup(file,null); }
+
+        // Only a pre-restore safety copy may omit broken links. Manual exports
+        // and the mandatory backup before an update always remain strict.
+        void WriteBackup(string file,Func<bool> confirmRecovery)
         {
             if(!file.EndsWith(".zip",StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException(Lang.T("Use a .zip file name."));
             string temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
             try {
                 using(var stream=File.Create(temp))
                 using(var zip=new ZipArchive(stream,ZipArchiveMode.Create)) {
-                    using(var s=zip.CreateEntry("orchard.json").Open()) Write(s,Trees,UserOptions,Bookmarks);
+                    var unavailable=new HashSet<string>();
                     foreach(var name in Names(Trees)) {
                         string path=Photo(name);
-                        if(!File.Exists(path) || !name.StartsWith(Hash(path),StringComparison.Ordinal)) {
-                            var tree=Trees.First(t=>t.Photos.Contains(name));
-                            throw new InvalidDataException(Lang.T("A photo for ")+tree.Title+Lang.T(" is missing or damaged. Remove or replace it in Edit plant before exporting."));
+                        bool exists=File.Exists(path);
+                        bool valid=exists && name.StartsWith(Hash(path),StringComparison.Ordinal);
+                        if(!valid) {
+                            if(confirmRecovery==null) {
+                                var tree=Trees.First(t=>t.Photos.Contains(name));
+                                throw new InvalidDataException(Lang.T("A photo for ")+tree.Title+Lang.T(" is missing or damaged. Remove or replace it in Edit plant before exporting."));
+                            }
+                            if(unavailable.Count==0 && !confirmRecovery()) throw new OperationCanceledException();
+                            unavailable.Add(name);
+                            if(!exists) continue;
                         }
-                        using(var s=zip.CreateEntry("Photos/"+name,CompressionLevel.NoCompression).Open())
+                        string entry=(valid?"Photos/":"Recovery/Photos/")+name;
+                        using(var s=zip.CreateEntry(entry,CompressionLevel.NoCompression).Open())
                         using(var input=File.OpenRead(path)) input.CopyTo(s);
                     }
+                    var snapshot=Trees;
+                    if(unavailable.Count!=0) {
+                        // Retain original references and any damaged bytes separately.
+                        using(var s=zip.CreateEntry("Recovery/original-orchard.json").Open())
+                            Write(s,Trees,UserOptions,Bookmarks);
+                        snapshot=Trees.Select(t=>t.WithPhotos(t.Photos.Where(n=>!unavailable.Contains(n)).ToList())).ToList();
+                    }
+                    using(var s=zip.CreateEntry("orchard.json").Open()) Write(s,snapshot,UserOptions,Bookmarks);
                 }
                 Replace(temp,file);
             } finally { Cleanup(temp); }
         }
 
-        public string Restore(string file)
+        public string Restore(string file,Func<bool> confirmRecovery=null)
         {
             var imported=new List<string>();
-            var existing=new HashSet<string>(Names(Trees));
+            var pending=new Dictionary<string,string>();
             try {
                 OrchardFile next;
                 using(var stream=File.OpenRead(file))
@@ -470,26 +497,30 @@ namespace Orchard
                     foreach(string name in Names(next.Trees)) {
                         var photo=zip.GetEntry("Photos/"+name);
                         if(photo==null || photo.Length>Limit) throw new InvalidDataException(Lang.T("A photo is missing or too large."));
-                        using(var s=photo.Open()) Import(s,Path.GetExtension(name),name);
-                        if(!existing.Contains(name)) imported.Add(name);
+                        using(var s=photo.Open()) Import(s,Path.GetExtension(name),name,pending);
                     }
                 }
                 string previous=null;
                 if(NeedsRecovery) {
                     previous=Path.Combine(root,"Unreadable orchard "+DateTime.Now.ToString("yyyy-MM-dd HHmmss-fffffff")+".json");
                     File.Copy(manifest,previous);
-                    NeedsRecovery=false;
-                    try { Save(next.Trees,next.UserOptions,next.Bookmarks); }
-                    catch { NeedsRecovery=true; throw; }
-                    return previous;
-                }
-                if(Trees.Count>0 || UserOptions.Count>0 || Bookmarks.Count>0) {
+                } else if(Trees.Count>0 || UserOptions.Count>0 || Bookmarks.Count>0) {
                     previous=Path.Combine(root,"Before restore "+DateTime.Now.ToString("yyyy-MM-dd HHmmss-fffffff")+".zip");
-                    Export(previous);
+                    WriteBackup(previous,confirmRecovery);
                 }
-                Save(next.Trees,next.UserOptions,next.Bookmarks);
+                foreach(var pair in pending) {
+                    string target=Photo(pair.Key);
+                    bool added=!File.Exists(target);
+                    Replace(pair.Value,target);
+                    if(added) imported.Add(pair.Key);
+                }
+                bool wasRecovering=NeedsRecovery;
+                NeedsRecovery=false;
+                try { Save(next.Trees,next.UserOptions,next.Bookmarks); }
+                catch { NeedsRecovery=wasRecovering; throw; }
                 return previous;
             } catch { foreach(var name in imported) Cleanup(Photo(name)); throw; }
+            finally { foreach(var path in pending.Values) Cleanup(path); }
         }
     }
 }

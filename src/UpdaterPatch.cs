@@ -33,7 +33,6 @@ namespace Orchard
     internal static partial class OrchardUpdater
     {
         const string PatchManifest="patch-manifest.tsv";
-        internal const string OptionalAssetPack="My Orchard.assets.zip";
         // Future split packages can coexist with the original full ZIP for older updaters.
         internal static ReleaseAsset FullAsset(OrchardRelease release)
         {
@@ -113,10 +112,6 @@ namespace Orchard
             internal long Length;
             internal bool Changed;
         }
-        internal static string[] DistributionFiles()
-        {
-            return RootFiles.Concat(CatalogFiles.Select(n=>"Catalog/"+n)).Concat(ReferenceFiles.Select(n=>"references/"+n)).ToArray();
-        }
         static bool RegularZipEntry(ZipArchiveEntry entry)
         {
             return ((entry.ExternalAttributes>>16)&0xf000)!=0xa000&&(entry.ExternalAttributes&0x400)==0;
@@ -131,7 +126,7 @@ namespace Orchard
             if(payload!=null)Directory.CreateDirectory(payload);
             using(var stream=File.OpenRead(zip))
             using(var archive=new ZipArchive(stream,ZipArchiveMode.Read)) {
-                if(archive.Entries.Count<2||archive.Entries.Count>DistributionFiles().Length+2)throw new InvalidDataException("Unexpected patch entries.");
+                if(archive.Entries.Count<2||archive.Entries.Count>Distribution.Count+1)throw new InvalidDataException("Unexpected patch entries.");
                 var entries=new Dictionary<string,ZipArchiveEntry>(StringComparer.Ordinal);
                 foreach(var e in archive.Entries) {
                     if(!RegularZipEntry(e)||entries.ContainsKey(e.FullName))throw new InvalidDataException("Unsafe patch entry.");
@@ -147,7 +142,7 @@ namespace Orchard
                     text=new UTF8Encoding(false,true).GetString(buffer.ToArray());
                 }
                 var rows=text.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);
-                if((rows.Length<DistributionFiles().Length+1||rows.Length>DistributionFiles().Length+2)||rows[0]!="my-orchard-patch-v1\t"+basis.ToString(3)+"\t"+target.ToString(3))throw new InvalidDataException("Patch targets another version.");
+                if(rows.Length!=Distribution.Count+1||rows[0]!="my-orchard-patch-v1\t"+basis.ToString(3)+"\t"+target.ToString(3))throw new InvalidDataException("Patch targets another version.");
                 var files=new Dictionary<string,PatchFile>(StringComparer.Ordinal);
                 long expanded=0;
                 foreach(string row in rows.Skip(1)){
@@ -157,7 +152,7 @@ namespace Orchard
                     if(length>MaxExpanded-expanded)throw new InvalidDataException("Patch too large.");expanded+=length;
                     files.Add(b[3],new PatchFile{Name=b[3],Hash=b[0],Length=length,Changed=b[2]=="1"});
                 }
-                if(!DistributionFiles().All(files.ContainsKey)||!files["My Orchard.exe"].Changed||
+                if(!Distribution.SetEquals(files.Keys)||!files["My Orchard.exe"].Changed||
                     entries.Count!=1+files.Values.Count(f=>f.Changed))throw new InvalidDataException("Incomplete patch.");
                 var changed=new List<string>();
                 foreach(var f in files.Values.OrderBy(x=>x.Name,StringComparer.Ordinal)){
@@ -165,7 +160,7 @@ namespace Orchard
                     bool present=entries.TryGetValue("My Orchard/"+f.Name,out entry);
                     if(present!=f.Changed)throw new InvalidDataException("Patch entry mismatch.");
                     if(!f.Changed){
-                        string relative=BridgeResources.IsBridge(f.Name)?BridgeResources.DistributedRelativePath(install,f.Name):f.Name==OptionalAssetPack&&!File.Exists(CheckedPath(install,f.Name))?"Data/"+OptionalAssetPack:InstalledName(f.Name,branded); string local=CheckedPath(install,relative);
+                        string relative=BridgeResources.IsBridge(f.Name)?BridgeResources.DistributedRelativePath(install,f.Name):f.Name==AssetResources.PackName&&!File.Exists(CheckedPath(install,f.Name))?"Data/"+AssetResources.PackName:InstalledName(f.Name,branded); string local=CheckedPath(install,relative);
                         if(!File.Exists(local)||new FileInfo(local).Length!=f.Length||Hash(local)!=f.Hash)throw new InvalidDataException("Local distribution differs from patch base.");
                         continue;
                     }

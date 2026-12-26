@@ -5,6 +5,7 @@
     [string]$BaseVersion
 )
 $ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 if($Version -notmatch '^\d+\.\d+\.\d+$'){throw 'Invalid release version.'}
 if([bool]$BaseZip -ne [bool]$BaseVersion){throw 'Supply both BaseZip and BaseVersion or neither.'}
@@ -14,9 +15,11 @@ $output=(Resolve-Path -LiteralPath $OutputDirectory).Path
 $exe=Join-Path $root 'My Garden Planner.exe'
 if(!(Test-Path -LiteralPath $exe -PathType Leaf) -or [Diagnostics.FileVersionInfo]::GetVersionInfo($exe).ProductVersion -ne $Version){throw 'Build the requested version first.'}
 # Explicit public distribution allowlist; never read or bundle personal journal data.
-$required=@('My Orchard.exe','Microsoft.Web.WebView2.Core.dll','WebView2Loader.dll','My Orchard.assets.zip','LICENSE','CC0-1.0.txt','CHANGELOG.md','Instructions.txt','THIRD_PARTY_NOTICES.md',
-'Catalog/descriptions.tsv','Catalog/entries.tsv','Catalog/Humek1923.tsv','Catalog/Instructions.txt','Catalog/Primerjava.tsv','Catalog/Sadni-izbor.md','Catalog/saskatoon-details.tsv','Catalog/selection.tsv','Catalog/sources.tsv','Catalog/species-photos.tsv','Catalog/species.tsv','Catalog/variety-photos.tsv',
-'references/books.csv','references/Praktični sadjar - Martin Humek (1923).pdf','references/Sadni izbor 1928.pdf','references/Sadni izbor 2010.pdf','references/Sadni izbor 2014.pdf','references/Sadni izbor 2018.pdf','references/Sadni-izbor-2026_koncna-elektronska-oblika.pdf','references/Sadni_izbor_2022.pdf','references/fruit-icons/LICENSE.md')
+$required=@(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'distribution-files.txt') -Encoding UTF8)
+if(!$required.Count -or ($required | Sort-Object -Unique).Count -ne $required.Count){throw 'Invalid distribution file list.'}
+foreach($entry in $required){
+    if($entry -notmatch '^(?:Catalog/|references/(?:fruit-icons/)?)?[^/:\\]+$' -or $entry -match '[. ]$'){throw "Invalid distribution path: $entry"}
+}
 $inputs=@{};$hashes=@{}
 foreach($name in $required){
     $path=if($name -eq 'My Orchard.exe'){$exe}elseif($name -cin @('Microsoft.Web.WebView2.Core.dll','WebView2Loader.dll','My Orchard.assets.zip')){Join-Path (Join-Path $root 'Data') $name}else{Join-Path $root $name}
@@ -59,12 +62,12 @@ function Write-Distribution([string]$path,[bool]$newBrand){
         }
     }finally{$a.Dispose()}
 }
-# Both archives use the exact same executable bytes; the former remains valid for 0.8.x's strict updater.
+# Keep the legacy executable name for existing shortcuts and the patch protocol.
 Write-Distribution $legacy $false
 Write-Distribution $branded $true
 $packages=@($branded,$legacy)
 if($BaseZip){
-    $result=& (Join-Path $PSScriptRoot 'build-update-patch.ps1') -BaseZip $BaseZip -TargetZip $legacy -OutputDirectory $output -BaseVersion $BaseVersion -TargetVersion $Version
+    $result= & (Join-Path $PSScriptRoot 'build-update-patch.ps1') -BaseZip $BaseZip -TargetZip $legacy -OutputDirectory $output -BaseVersion $BaseVersion -TargetVersion $Version
     if($result.Bytes -lt $result.FullBytes){$packages+=$result.Patch}else{Write-Warning 'Delta is not smaller than full ZIP; omit it.'}
 }
 $lines=@(foreach($p in $packages){(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+[IO.Path]::GetFileName($p)})

@@ -49,7 +49,12 @@ namespace Orchard
             var angle=Dms.Match(text);
             var pair=Pair.Match(text);
             if(!angle.Success && !pair.Success) {
-                if(!Regex.IsMatch(text,@"^(?:[+-]?[0-9]|[EN]\s*[=:]?\s*[0-9]|D96/TM|EPSG:3794)|[°º′″]")) return false;
+                // Numeric place names ("100 Mile House", "1A") belong to GeoNames.
+                // Keep malformed numeric pairs, grid labels and DMS out of place lookup.
+                bool coordinateSyntax=Regex.IsMatch(text,@"^(?:[EN]\s*[=:]?\s*[0-9]|D96/TM|EPSG:3794)|[°º′″]") ||
+                    Regex.IsMatch(text,@"^[+-]?\d[\d.,;\s+\-'"":NSEW]*$") ||
+                    Regex.IsMatch(text,@"^\d{1,3}\s*(?:DEG|D)\s*\d");
+                if(!coordinateSyntax) return false;
                 error="Invalid coordinates. Use latitude, longitude or D96/TM E, N.";
                 return true;
             }

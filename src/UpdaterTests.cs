@@ -13,7 +13,7 @@ namespace Orchard
         {
             string folder=Path.Combine(root,"updater-"+Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
-            byte[] json=Encoding.UTF8.GetBytes("{\"tag_name\":\"0.10.0\",\"draft\":false,\"prerelease\":false,\"body\":\"Test\",\"assets\":[{\"name\":\"My-Orchard-0.10.0-Windows.zip\",\"browser_download_url\":\"https://github.com/Fey142/My-Orchard/releases/download/0.10.0/My-Orchard-0.10.0-Windows.zip\",\"size\":123}]}");
+            byte[] json=Encoding.UTF8.GetBytes("{\"tag_name\":\"0.10.0\",\"draft\":false,\"prerelease\":false,\"body\":\"Test\",\"assets\":[{\"name\":\"My-Orchard-0.10.0-Windows.zip\",\"browser_download_url\":\"https://github.com/Fey142/My-Garden-Planner/releases/download/0.10.0/My-Orchard-0.10.0-Windows.zip\",\"size\":123}]}");
             OrchardRelease release;
             using(var s=new MemoryStream(json))release=OrchardUpdater.ParseRelease(s);
             Check(OrchardUpdater.IsNewer(release,"0.9.9")&&!OrchardUpdater.IsNewer(release,"0.10.0")&&!OrchardUpdater.IsNewer(release,"1.0.0"),"update numeric version comparison");
@@ -21,6 +21,9 @@ namespace Orchard
             release.Assets[0].Url="https://example.com/fake.zip";
             bool rejected=false;try{OrchardUpdater.Asset(release,release.ZipName,4096);}catch(InvalidDataException){rejected=true;}
             Check(rejected,"update rejects untrusted assets");
+            release.Assets[0].Url="https://github.com/Fey142/Other-Repository/releases/download/0.10.0/"+release.ZipName;
+            rejected=false;try{OrchardUpdater.Asset(release,release.ZipName,4096);}catch(InvalidDataException){rejected=true;}
+            Check(rejected,"update rejects another GitHub repository");
             release.Prerelease=true;Check(!OrchardUpdater.IsNewer(release,"0.8.1"),"ignore prerelease");
             release.Prerelease=false;release.Draft=true;Check(!OrchardUpdater.IsNewer(release,"0.8.1"),"ignore draft");
             Check(OrchardUpdater.VersionOf("v1.0.0")==new Version(1,0,0)&&OrchardUpdater.VersionOf("1.0.0-beta")==null,"reject malformed and prerelease version");
@@ -65,6 +68,31 @@ namespace Orchard
             rejected=false;try{OrchardUpdater.Extract(mixedZip,Path.Combine(folder,"mixed"),OrchardUpdater.Hash(mixedZip),OrchardUpdater.VersionOf(ReleaseVersion));}catch(InvalidDataException){rejected=true;}
             Check(rejected,"reject mixed legacy and branded roots");
 
+            Check(new System.Collections.Generic.HashSet<string>(OrchardUpdater.DistributionFiles(),StringComparer.Ordinal)
+                .SetEquals(File.ReadAllLines("distribution-files.txt")) &&
+                OrchardUpdater.Allowed("Catalog/variety-details.tsv") &&
+                !OrchardUpdater.Allowed("Catalog/saskatoon-details.tsv"),"shared release manifest and current catalog filename");
+            string stage=OrchardUpdater.CreateStage();
+            string rollback=Path.Combine(stage,"rollback","Catalog");
+            Directory.CreateDirectory(rollback);
+            string preserved=Path.Combine(rollback,"entries.tsv");
+            File.WriteAllText(preserved,"previous");
+            File.WriteAllText(Path.Combine(stage,"result.txt"),"Failed");
+            Check(!OrchardUpdater.CleanStage(stage) && !OrchardUpdater.CleanStage(stage,true) &&
+                  File.Exists(preserved),"retain rollback files on update failure");
+            File.WriteAllText(Path.Combine(stage,"result.txt"),"Updated successfully.");
+            File.WriteAllText(Path.Combine(stage,"package.zip"),"download");
+            File.WriteAllText(Path.Combine(stage,"UpdateHelper.exe"),"running");
+            using(var locked=File.OpenRead(Path.Combine(stage,"UpdateHelper.exe"))) {
+                Check(!OrchardUpdater.CleanStage(stage) && !File.Exists(preserved) &&
+                    !File.Exists(Path.Combine(stage,"package.zip")),"successful update releases large files before helper exits");
+            }
+            Check(OrchardUpdater.CleanStage(stage) && !Directory.Exists(stage),"clean completed stage after helper exits");
+            stage=OrchardUpdater.CreateStage();
+            File.WriteAllText(Path.Combine(stage,"patch.zip"),"partial");
+            Check(OrchardUpdater.CleanStage(stage,true) && !Directory.Exists(stage),"clean incomplete download before install");
+            Check(!OrchardUpdater.CleanStage(folder,true) && Directory.Exists(folder),"cleanup ignores other directories");
+
             string zip=Path.Combine(folder,"bad.zip");
             using(var s=File.Create(zip))using(var a=new ZipArchive(s,ZipArchiveMode.Create))using(var w=new StreamWriter(a.CreateEntry("My Orchard/../Data/orchard.json").Open()))w.Write("bad");
             rejected=false;try{OrchardUpdater.Extract(zip,Path.Combine(folder,"bad-hash"),sha,new Version(0,9,0));}catch(InvalidDataException){rejected=true;}
@@ -96,21 +124,21 @@ namespace Orchard
             tx.Rollback();
             Check(File.ReadAllText(newExe)=="old branded binary","branded rollback restores previous executable");
             var next=new OrchardRelease{Tag="0.9.0",Assets=new System.Collections.Generic.List<ReleaseAsset>{
-                new ReleaseAsset{Name="My-Orchard-0.9.0-Windows.zip",Size=500,Url="https://github.com/Fey142/My-Orchard/releases/download/0.9.0/My-Orchard-0.9.0-Windows.zip"},
-                new ReleaseAsset{Name="My-Orchard-0.8.2-to-0.9.0-Update.zip",Size=120,Url="https://github.com/Fey142/My-Orchard/releases/download/0.9.0/My-Orchard-0.8.2-to-0.9.0-Update.zip"}}};
+                new ReleaseAsset{Name="My-Orchard-0.9.0-Windows.zip",Size=500,Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.0/My-Orchard-0.9.0-Windows.zip"},
+                new ReleaseAsset{Name="My-Orchard-0.8.2-to-0.9.0-Update.zip",Size=120,Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.0/My-Orchard-0.8.2-to-0.9.0-Update.zip"}}};
             Check(OrchardUpdater.PatchAsset(next,"0.8.2").Size==120,"prefer compatible smaller patch");
-            Check(OrchardUpdater.Allowed("My Orchard.assets.zip")&&!OrchardUpdater.Allowed("Assets/unknown.dll"),"allow only the explicit future data pack");
+            Check(OrchardUpdater.Allowed("My Orchard.assets.zip")&&!OrchardUpdater.Allowed("Assets/unknown.dll"),"allow only the distributed asset pack");
             Check(OrchardUpdater.FullAsset(next).Name==next.ZipName,"legacy full release remains supported");
-            next.Assets.Add(new ReleaseAsset{Name=next.BrandedZipName,Size=500,Url="https://github.com/Fey142/My-Orchard/releases/download/0.9.0/"+next.BrandedZipName});
+            next.Assets.Add(new ReleaseAsset{Name=next.BrandedZipName,Size=500,Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.0/"+next.BrandedZipName});
             Check(OrchardUpdater.FullAsset(next).Name==next.BrandedZipName,"new branded full archive preferred");
             next.Assets.RemoveAt(next.Assets.Count-1);
-            next.Assets.Add(new ReleaseAsset{Name="My-Orchard-0.9.0-Windows-split.zip",Size=499,Url="https://github.com/Fey142/My-Orchard/releases/download/0.9.0/My-Orchard-0.9.0-Windows-split.zip"});
+            next.Assets.Add(new ReleaseAsset{Name="My-Orchard-0.9.0-Windows-split.zip",Size=499,Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.0/My-Orchard-0.9.0-Windows-split.zip"});
             Check(OrchardUpdater.FullAsset(next).Name.EndsWith("-split.zip"),"prefer compatible split distribution over legacy full ZIP");
             next.Assets.RemoveAt(2);
             Check(OrchardUpdater.PatchAsset(next,"0.8.1")==null,"skipped release uses full ZIP without intermediate upgrades");
             next.Assets[1].Url="https://example.com/patch.zip";
             Check(OrchardUpdater.PatchAsset(next,"0.8.2")==null,"untrusted optional patch falls back to full release");
-            next.Assets[1].Url="https://github.com/Fey142/My-Orchard/releases/download/0.9.0/My-Orchard-0.8.2-to-0.9.0-Update.zip";next.Assets[1].Size=501;
+            next.Assets[1].Url="https://github.com/Fey142/My-Garden-Planner/releases/download/0.9.0/My-Orchard-0.8.2-to-0.9.0-Update.zip";next.Assets[1].Size=501;
             Check(OrchardUpdater.PatchAsset(next,"0.8.2")==null,"larger patch falls back to full release");
             Check(OrchardUpdater.CompactNotes("### Plants\n- **Fixed** filters.\n\n### Windows download\nExtract ZIP.\n[Guide](https://example.com)",new Version(0,9,0))=="Plants\n- Fixed filters.","update dialog omits installation instructions and links");
             Check(OrchardUpdater.CompactNotes("## 0.9.0\n- New\n## 0.8.2\n- Old",new Version(0,9,0))=="- New","update dialog excludes older version notes");

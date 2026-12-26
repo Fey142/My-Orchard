@@ -1,0 +1,30 @@
+My Orchard.exe
+Microsoft.Web.WebView2.Core.dll
+WebView2Loader.dll
+My Orchard.assets.zip
+LICENSE
+CC0-1.0.txt
+CHANGELOG.md
+Instructions.txt
+THIRD_PARTY_NOTICES.md
+Catalog/descriptions.tsv
+Catalog/entries.tsv
+Catalog/Humek1923.tsv
+Catalog/Instructions.txt
+Catalog/Primerjava.tsv
+Catalog/Sadni-izbor.md
+Catalog/variety-details.tsv
+Catalog/selection.tsv
+Catalog/sources.tsv
+Catalog/species-photos.tsv
+Catalog/species.tsv
+Catalog/variety-photos.tsv
+references/books.csv
+references/Praktični sadjar - Martin Humek (1923).pdf
+references/Sadni izbor 1928.pdf
+references/Sadni izbor 2010.pdf
+references/Sadni izbor 2014.pdf
+references/Sadni izbor 2018.pdf
+references/Sadni-izbor-2026_koncna-elektronska-oblika.pdf
+references/Sadni_izbor_2022.pdf
+references/fruit-icons/LICENSE.md

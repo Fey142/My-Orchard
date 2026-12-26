@@ -58,6 +58,7 @@
 !/src/MapNavigation.cs
 !/src/Updater.cs
 !/src/UpdaterPatch.cs
+!/src/distribution-files.txt
 !/src/build-update-patch.ps1
 !/src/build-distribution.ps1
 !/src/UpdaterTests.cs
@@ -94,7 +95,7 @@
 !/Catalog/sources.tsv
 !/Catalog/selection.tsv
 !/Catalog/descriptions.tsv
-!/Catalog/saskatoon-details.tsv
+!/Catalog/variety-details.tsv
 !/Catalog/Humek1923.tsv
 !/Catalog/Primerjava.tsv
 !/Catalog/variety-photos.tsv

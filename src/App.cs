@@ -45,7 +45,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.9.0";
+        internal const string ReleaseVersion="0.9.1";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -815,10 +815,13 @@ namespace Orchard
             Busy(true);
             try {
                 string file=picker.FileName;
-                string copy=await Task.Run(()=>db.Restore(file));
+                Func<bool> confirmRecovery=()=>win.Dispatcher.Invoke(()=>Ask(Lang.T(
+                    "Some photos in the current garden are missing or damaged. Continue restoring? A safety copy will keep all plant records and available photos. Missing or damaged photos will not be linked in that copy.")));
+                string copy=await Task.Run(()=>db.Restore(file,confirmRecovery));
                 SelectMap(false); BackupPanel(false); Refresh(null,true);
                 Message(Lang.T("Backup restored. Plants in this garden: ")+db.Trees.Count+(copy==null?"":Lang.T("\n\nPrevious garden saved to\n")+copy));
-            } catch(Exception e) { Message(Lang.T("Could not restore this backup.\n\n")+e.Message,true); }
+            } catch(OperationCanceledException) { /* The current garden stays open. */ }
+            catch(Exception e) { Message(Lang.T("Could not restore this backup.\n\n")+e.Message,true); }
             finally { Busy(false); }
         }
 

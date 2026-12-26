@@ -40,8 +40,8 @@ namespace Orchard
 
     internal static partial class OrchardUpdater
     {
-        // Keep repository slug and the legacy update protocol during the migration.
-        const string Repo="Fey142/My-Orchard";
+        // Use the renamed GitHub repository; preserve the legacy package protocol.
+        const string Repo="Fey142/My-Garden-Planner";
         internal const string LegacyExecutable="My Orchard.exe", BrandedExecutable="My Garden Planner.exe";
         internal const string LegacyZipRoot="My Orchard/", BrandedZipRoot="My Garden Planner/";
         internal static bool BrandedInstall { get { return String.Equals(Path.GetFileName(Assembly.GetExecutingAssembly().Location),BrandedExecutable,StringComparison.OrdinalIgnoreCase); } }
@@ -53,9 +53,20 @@ namespace Orchard
         const string Releases="https://github.com/"+Repo+"/releases/download/";
         internal const string StagePrefix="MyOrchardUpdate-";
         const long MaxArchive=1024L*1024*1024, MaxExpanded=2L*1024*1024*1024;
-        static readonly string[] RootFiles={LegacyExecutable,"Microsoft.Web.WebView2.Core.dll","WebView2Loader.dll","LICENSE","CC0-1.0.txt","CHANGELOG.md","Instructions.txt","THIRD_PARTY_NOTICES.md"};
-        static readonly string[] CatalogFiles={"descriptions.tsv","entries.tsv","Humek1923.tsv","Instructions.txt","Primerjava.tsv","Sadni-izbor.md","saskatoon-details.tsv","selection.tsv","sources.tsv","species-photos.tsv","species.tsv","variety-photos.tsv"};
-        static readonly string[] ReferenceFiles={"books.csv","Praktični sadjar - Martin Humek (1923).pdf","Sadni izbor 1928.pdf","Sadni izbor 2010.pdf","Sadni izbor 2014.pdf","Sadni izbor 2018.pdf","Sadni-izbor-2026_koncna-elektronska-oblika.pdf","Sadni_izbor_2022.pdf","fruit-icons/LICENSE.md"};
+        // Compile the same distribution list used by both packaging scripts.
+        static readonly HashSet<string> Distribution=ReadDistribution();
+        static HashSet<string> ReadDistribution()
+        {
+            var files=new HashSet<string>(StringComparer.Ordinal);
+            using(var reader=new StreamReader(typeof(OrchardUpdater).Assembly.GetManifestResourceStream("distribution-files.txt"))) {
+                string line;
+                while((line=reader.ReadLine())!=null)
+                    if(String.IsNullOrWhiteSpace(line) || !files.Add(line))
+                        throw new InvalidDataException("Invalid distribution file list.");
+            }
+            return files;
+        }
+        internal static IEnumerable<string> DistributionFiles() { return Distribution.ToArray(); }
         internal static Version VersionOf(string value)
         {
             Version v;
@@ -148,10 +159,7 @@ namespace Orchard
         {
             if(String.IsNullOrEmpty(name) || name.Contains("\\") || name.IndexOf(':')>=0 ||
                name.Split('/').Any(s=>s.Length==0 || s=="." || s==".." || s.EndsWith(".") || s.EndsWith(" ")))return false;
-            if(RootFiles.Contains(name,StringComparer.Ordinal)||name==OptionalAssetPack)return true;
-            if(name.StartsWith("Catalog/",StringComparison.Ordinal))return CatalogFiles.Contains(name.Substring(8),StringComparer.Ordinal);
-            if(name.StartsWith("references/",StringComparison.Ordinal))return ReferenceFiles.Contains(name.Substring(11),StringComparer.Ordinal);
-            return false;
+            return Distribution.Contains(name);
         }
         static string CheckedPath(string root,string relative)
         {
@@ -197,8 +205,7 @@ namespace Orchard
                     files.Add(name);
                 }
             }
-            if(!RootFiles.All(f=>seen.Contains(f)) || !CatalogFiles.All(f=>seen.Contains("Catalog/"+f)) ||
-                !ReferenceFiles.All(f=>seen.Contains("references/"+f)))throw new InvalidDataException("Incomplete portable package.");
+            if(!Distribution.SetEquals(seen))throw new InvalidDataException("Incomplete portable package.");
             var exe=CheckedPath(stage,LegacyExecutable);
             if(VersionOf(FileVersionInfo.GetVersionInfo(exe).ProductVersion)!=version)throw new InvalidDataException("Executable version does not match release.");
             return files;
@@ -276,14 +283,59 @@ namespace Orchard
         }
         static bool ValidStage(string stage)
         {
-            return Path.GetFileName(stage).StartsWith(StagePrefix,StringComparison.Ordinal) &&
+            return Regex.IsMatch(Path.GetFileName(stage),"^"+StagePrefix+"[0-9a-f]{32}$") &&
+                Directory.Exists(stage) && (File.GetAttributes(stage)&FileAttributes.ReparsePoint)==0 &&
                 String.Equals(Path.GetDirectoryName(Path.GetFullPath(stage)),Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar),StringComparison.OrdinalIgnoreCase);
+        }
+        const string Success="Updated successfully.";
+        // Remove only this updater's known files. Never follow a directory link
+        // or touch an installation, a journal backup, or an unsuccessful rollback.
+        internal static bool CleanStage(string stage,bool beforeHandoff=false)
+        {
+            try {
+                if(!ValidStage(stage)) return false;
+                string result=CheckedPath(stage,"result.txt");
+                if(!beforeHandoff && (!File.Exists(result) || File.ReadAllText(result)!=Success)) return false;
+                if(beforeHandoff && (File.Exists(result) || Directory.Exists(Path.Combine(stage,"rollback")))) return false;
+                foreach(string folder in new[]{"payload","rollback"}) {
+                    string path=CheckedPath(stage,folder);
+                    if(!Directory.Exists(path)) continue;
+                    foreach(string name in Distribution) {
+                        string file=CheckedPath(path,name);
+                        if(File.Exists(file)) File.Delete(file);
+                    }
+                    var dirs=Distribution.Select(Path.GetDirectoryName).Where(n=>!String.IsNullOrEmpty(n))
+                        .Distinct().OrderByDescending(n=>n.Length);
+                    foreach(string name in dirs) {
+                        string sub=CheckedPath(path,name);
+                        if(Directory.Exists(sub)) Directory.Delete(sub);
+                    }
+                    Directory.Delete(path);
+                }
+                foreach(string name in new[]{"package.zip","patch.zip","Microsoft.Web.WebView2.Core.dll",
+                    "WebView2Loader.dll","UpdateHelper.exe","ready","result.txt"})
+                    File.Delete(CheckedPath(stage,name));
+                Directory.Delete(stage);
+                return true;
+            } catch(IOException) { return false; }
+              catch(UnauthorizedAccessException) { return false; }
+              catch(InvalidDataException) { return false; }
         }
         internal static void Ready(string[] args)
         {
             if(args.Length!=2||args[0]!="--update-ready")return;
             string marker=Path.GetFullPath(args[1]);
-            if(Path.GetFileName(marker)=="ready" && ValidStage(Path.GetDirectoryName(marker)))File.WriteAllText(marker,"ready");
+            string stage=Path.GetDirectoryName(marker);
+            if(Path.GetFileName(marker)!="ready" || !ValidStage(stage)) return;
+            File.WriteAllText(marker,"ready");
+            // The helper EXE stays locked until it exits. Only clean after it
+            // reports success, and retry briefly without blocking the UI.
+            Task.Run(async delegate {
+                for(int i=0;i<60 && Directory.Exists(stage);i++) {
+                    await Task.Delay(500).ConfigureAwait(false);
+                    if(CleanStage(stage)) break;
+                }
+            });
         }
         internal static bool RunHelper(string[] args)
         {
@@ -315,7 +367,10 @@ namespace Orchard
                 var timer=Stopwatch.StartNew();
                 while(timer.Elapsed<TimeSpan.FromSeconds(60)&&!File.Exists(ready)&&launched!=null&&!launched.HasExited)Thread.Sleep(250);
                 if(launched==null||launched.HasExited||!File.Exists(ready))throw new IOException("New version did not start.");
-                try{File.WriteAllText(Path.Combine(stage,"result.txt"),"Updated successfully.");}catch{}
+                try {
+                    File.WriteAllText(Path.Combine(stage,"result.txt"),Success);
+                    CleanStage(stage); // Release large files even if the new app exits immediately.
+                } catch(IOException) {} catch(UnauthorizedAccessException) {}
             } catch(Exception e) {
                 try {if(launched!=null&&!launched.HasExited){launched.Kill();launched.WaitForExit(10000);}}catch{}
                 string error=e.GetBaseException().Message;
@@ -377,12 +432,13 @@ namespace Orchard
             string root=AppDomain.CurrentDomain.BaseDirectory;
             if(Directory.Exists(Path.Combine(root,".git"))||File.Exists(Path.Combine(root,".git"))){Message(Lang.T("Download the release to a separate folder before installing updates."),true);return;}
             var r=updateRelease;
+            string stage=null;
             try{
                 var a=OrchardUpdater.FullAsset(r); var patch=OrchardUpdater.PatchAsset(r,ReleaseVersion);
                 string notes=OrchardUpdater.CompactNotes(r.Notes,r.Version); string size=patch==null?Math.Round(a.Size/1000000.0)+" MB":Math.Round(patch.Size/1000000.0)+" MB; "+Lang.T("full download if needed")+": "+Math.Round(a.Size/1000000.0)+" MB";
                 if(!Ask(Lang.T("Install update")+" v"+r.Version.ToString(3)+" ("+size+")?"+(notes.Length==0?"":"\n\n"+notes)))return;
                 updateWorking=true;Busy(true);updateStatus="Downloading update...";RefreshUpdateStatus();Show("UpdateProgress",true);
-                string stage=OrchardUpdater.CreateStage();
+                stage=OrchardUpdater.CreateStage();
                 var package=await OrchardUpdater.DownloadUpdateAsync(r,stage,root,ReleaseVersion,new Progress<UpdateTransfer>(p=>{
                     if(!updateWorking || updateStatus=="Preparing update...")return;
                     UI<ProgressBar>("UpdateProgress").Value=p.Percent;
@@ -394,8 +450,10 @@ namespace Orchard
                 string backup=Path.Combine(root,"Data","Before update "+DateTime.Now.ToString("yyyy-MM-dd HHmmss-fffffff")+".zip");
                 await Task.Run(()=>db.Export(backup));
                 OrchardUpdater.StartHelper(stage,root,package.Hash,r.Version,package.Patch);
+                stage=null; // The helper now owns the update folder.
                 Busy(false);updateWorking=false;win.Close();
             }catch(Exception ex){
+                if(stage!=null) OrchardUpdater.CleanStage(stage,true);
                 Debug.WriteLine(ex);updateStatus="Update failed. Your data has not been changed.";
                 Busy(false);updateWorking=false;Show("UpdateProgress",false);RefreshUpdateStatus();
                 Message(Lang.T(updateStatus)+"\n"+ex.GetBaseException().Message,true);
