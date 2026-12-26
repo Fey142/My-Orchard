@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+## 0.8.6
+
+### Localization
+
+- Use Mirabolana as the Slovenian name of cherry plum (Prunus cerasifera), preserving the previous Češnjeva sliva label as a searchable alias and maintaining existing plant identities.
+
+### Catalog
+
+- Add 1,379 sourced cultivar and named selection entries across the remaining 15 fruit types, with English, Slovenian and German summaries and source links. Distinguish documented hybrids, historical names, research selections and ornamental strawberry-tree cultivars. Retain Japanese wineberry without verified cultivars.
+
+- Add Japanese rose hip (Rosa rugosa) as a distinct berry species with localized names and an original AI-generated species photograph, retaining the general rose hip entry. Keep the flower and bud visible in the panoramic card header. Add a dedicated generated fruit icon rather than reusing the ordinary rose hip icon.
+
+- Add 25 sourced Japanese rose hip cultivars, fruit selections and research accessions, with English, Slovenian and German summaries. Distinguish hybrids, sparse-fruiting ornamental cultivars and unverified fruit traits.
+
+- Add 57 sourced loquat, rowan and service tree cultivar and selection entries with localized descriptions. Identify five documented rowan hybrids and their parent species in descriptions; retain European crabapple without named cultivars.
+
+- Add 100 sourced cherry plum, Nanking cherry and blackthorn cultivar, historical designation and selection entries with English, Slovenian and German summaries; label documented and possible interspecific crosses and uncertain parentage rather than treating all as pure species.
+
+- Add 197 sourced pecan and pistachio cultivar and selection entries with localized descriptions; mark 45 male pistachio pollinizers so they cannot have ripening dates or appear in the calendar. Pecan flowering types I and II remain fruit-bearing.
+
+- Add 60 sourced Akebia and Schisandra cultivars and selections (36 and 24 respectively), including original-name aliases, localized summaries, documented species and hybrid ancestry, and distinctions between registered cultivars and research selections.
+
+- Add 215 sourced boysenberry, American cranberry, goji and sea buckthorn cultivar and selection entries (13, 76, 46 and 80), with localized descriptions; mark 12 verified male sea buckthorn pollinizers. Retain wild bilberry without named cultivars. Keep male-sterile fruit-bearing goji selectable in the calendar.
+
 ## 0.8.5
 
 ### Calendar

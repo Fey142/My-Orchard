@@ -38,6 +38,7 @@ namespace Orchard
     {
         readonly Dictionary<string,BitmapFrame> headerPhotos=new Dictionary<string,BitmapFrame>();
         ImageSource headerImage;
+        string headerSpeciesId;
         BitmapFrame CatalogImage(string resource)
         {
             BitmapFrame photo;
@@ -57,6 +58,7 @@ namespace Orchard
             var species=tree==null?null:catalog.SpeciesPhotoFor(tree.Species);
             var image=species==null?null:CatalogImage("Species."+species[2]);
             headerImage=image==null?orchardHeader:image;
+            headerSpeciesId=image==null?null:species[3];
             UI<Border>("Banner").ToolTip=image==null?null:
                 Lang.Fruit(species[0])+" · "+species[1]+"\n"+Lang.T("AI-generated illustration · ChatGPT · December 2026");
             PaintHeader();
@@ -112,11 +114,13 @@ namespace Orchard
             if(w<=0 || h<=0) return;
             // Limit the crop on panoramic displays. Extend only the soft background.
             bool illustrated=headerImage!=orchardHeader;
-            double photoWidth=illustrated?Math.Min(w*.405,h*2.15):w*.4;
+            // Keep the blossom and bud near the top of the approved rugosa photo visible.
+            bool rugosa=illustrated && headerSpeciesId=="japanese-rosehip";
+            double photoWidth=illustrated?Math.Min(w*.405,h*(rugosa?1.8:2.15)):w*.4;
             double scale=Math.Max(photoWidth/headerImage.Width,h/headerImage.Height);
             double width=headerImage.Width*scale, height=headerImage.Height*scale;
             var bounds=new Rect(0,0,w,h);
-            var imageRect=new Rect(w-width,(h-height)*(illustrated?.53:.5),width,height);
+            var imageRect=new Rect(w-width,(h-height)*(rugosa?0:illustrated?.53:.5),width,height);
             var drawing=new DrawingGroup{ClipGeometry=new RectangleGeometry(bounds)};
             using(var dc=drawing.Open()) {
                 var fill=theme["HeroFill"].Clone();
@@ -126,7 +130,7 @@ namespace Orchard
                 if(illustrated) {
                     double textLimit=UI<Grid>("Hero").ColumnDefinitions[0].MaxWidth;
                     start=Math.Max(w*.385,Math.Min(edge,textLimit));
-                    end=edge+photoWidth*.19;
+                    end=edge+photoWidth*(rugosa?.12:.19);
                     // Sample the left background of the same illustration behind the transition.
                     var backdrop=new ImageBrush(headerImage) {
                         ViewboxUnits=BrushMappingMode.RelativeToBoundingBox,
@@ -134,7 +138,7 @@ namespace Orchard
                     };
                     dc.DrawRectangle(backdrop,null,bounds);
                     dc.PushOpacityMask(new LinearGradientBrush(Colors.Transparent,Colors.Black,
-                        new Point(edge,0),new Point(edge+photoWidth*.22,0)){MappingMode=BrushMappingMode.Absolute});
+                        new Point(edge,0),new Point(edge+photoWidth*(rugosa?.12:.22),0)){MappingMode=BrushMappingMode.Absolute});
                 }
                 dc.DrawImage(headerImage,imageRect);
                 if(illustrated) dc.Pop();

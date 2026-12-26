@@ -357,7 +357,8 @@ fruit.serviceberry	Saskatoon	Šmarna hrušica
 fruit.service-tree	Service tree	Skorš
 fruit.apricot	Apricot	Marelica
 fruit.sweet-cherry	Cherry	Češnja
-fruit.cherry-plum	Cherry plum	Češnjeva sliva
+fruit.cherry-plum	Cherry plum	Mirabolana
+fruit.cherry-plum.legacy	Češnjeva sliva	Mirabolana
 fruit.cornelian-cherry	Cornelian cherry	Rumeni dren
 fruit.cornelian-cherry.legacy	Debeloplodni dren	Rumeni dren
 fruit.flat-peach	Flat peach	Kitajska breskev
@@ -387,6 +388,7 @@ fruit.mulberry	Mulberry	Murva
 fruit.raspberry	Raspberry	Malina
 fruit.redcurrant	Red currant	Rdeči ribez
 fruit.rosehip	Rose hip	Šipek
+fruit.japanese-rosehip	Japanese rose hip	Japonski šipek
 fruit.schisandra	Schisandra	Šisandra
 fruit.sea-buckthorn	Sea buckthorn	Rakitovec
 fruit.strawberry	Strawberry	Jagoda

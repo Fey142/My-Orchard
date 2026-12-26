@@ -1,4 +1,4 @@
-My Orchard 0.8.5 for Windows 11
+My Orchard 0.8.6 for Windows 11
 
 Getting started
 The top bar shows the running version beside My Orchard.

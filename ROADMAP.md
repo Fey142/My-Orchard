@@ -21,6 +21,7 @@ The goal is a free, offline orchard journal that helps growers preserve local cu
 | Map setup | Growers can configure compatible local imagery and its center without rebuilding. |
 | Catalog maintenance | Automated checks identify missing citations, conflicting identity links and missing attribution fields before distribution. |
 | Species artwork | Replace the inaccurate autumn olive (Elaeagnus umbellata) species illustration with a botanically representative image based on verified references; review and approve the replacement before changing the current asset. |
+| Cultivar sex indicators | Show a small male (♂) or female (♀) icon beside cultivar names in suggestions, plant cards and editing views when the sex is explicitly documented. Preserve the existing male-pollinator calendar restriction; do not infer female sex from fruiting ability or show a sex icon for monoecious, bisexual or unverified cultivars. |
 | Cultivar artwork | Add a dedicated, verified or approved image of the yellow-fruited autumn olive cultivar Fortunella (Pointilla Fortunella), distinct from red-fruited cultivars and the general species image. |
 
 ## How to help

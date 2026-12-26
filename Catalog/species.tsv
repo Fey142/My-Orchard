@@ -12,7 +12,7 @@ Saskatoon	Kanadska šmarna hrušica|Šmarna hrušica|Saskatoon berry|Serviceberr
 Service tree	Skorš|Oskoruš	Pome fruit	service-tree		service-tree	true	Cormus domestica
 Apricot	Marelica|Marelice|Prunus armeniaca	Stone fruit	apricot		apricot	true	Prunus armeniaca
 Cherry	Češnja|Češnje|Sweet cherry|Prunus avium|Cherry tree|Sweet cherries	Stone fruit	sweet-cherry		sweet-cherry	true	Prunus avium
-Cherry plum	Češnjeva sliva|Mirabolana	Stone fruit	cherry-plum		cherry-plum	true	Prunus cerasifera
+Cherry plum	Mirabolana|Češnjeva sliva	Stone fruit	cherry-plum		cherry-plum	true	Prunus cerasifera
 Cornelian cherry	Rumeni dren|Debeloplodni dren|Dren	Stone fruit	cornelian-cherry		cornelian-cherry	true	Cornus mas
 Flat peach	Kitajska breskev|Ploščata breskev|Donut peach|Chinese flat peach|Saturn peach	Stone fruit	-		flat-peach	true	Prunus persica
 Nanking cherry	Korejska češnja|Prunus tomentosa	Stone fruit	nanking-cherry	Mongolska češnja	nanking-cherry	true	Prunus tomentosa
@@ -41,6 +41,7 @@ Mulberry	Murva	Berries	mulberry		mulberry	true	Morus spp.
 Raspberry	Malina|Maline|Rubus idaeus	Berries	raspberry		raspberry	false	Rubus idaeus
 Red currant	Rdeči ribez|Redcurrant|Ribes rubrum	Berries	redcurrant		redcurrant	false	Ribes rubrum
 Rose hip	Šipek	Berries	rosehip		rosehip	false	Rosa spp.
+Japanese rose hip	Japonski šipek|Rugosa rose|Japanese rose|Beach rose|Kartoffelrose|Apfelrose|Rosa rugosa	Berries	japanese-rosehip		japanese-rosehip	false	Rosa rugosa
 Schisandra	Šisandra|Kitajska šisandra	Berries	schisandra		schisandra	false	Schisandra chinensis
 Sea buckthorn	Rakitovec|Navadni rakitovec	Berries	sea-buckthorn		sea-buckthorn	false	Hippophae rhamnoides
 Strawberry	Jagoda|Jagode|Fragaria	Berries	strawberry		strawberry	false	Fragaria spp.|Fragaria

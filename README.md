@@ -8,9 +8,9 @@
 
 [Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Orchard 0.8.5](https://github.com/Fey142/My-Orchard/releases/tag/0.8.5)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Orchard 0.8.6](https://github.com/Fey142/My-Orchard/releases/tag/0.8.6)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.5/My-Orchard-0.8.5-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.5/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.6/My-Orchard-0.8.6-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.6/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
 > Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
@@ -18,7 +18,7 @@
 
 *The Beličnik card in My Orchard 0.7.0. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.8.5** · 130 sourced cultivar and selection entries for five fruit types, trilingual descriptions, automatic male-pollinator handling, corrected Slovenian species names and a vertically centered calendar summary. The small executable and separate static asset pack make compatible updates much smaller.
+**New in 0.8.6** · 2,033 additional sourced cultivar and selection entries, with English, Slovenian and German summaries; a distinct Japanese rose hip species with its own artwork; documented male pistachio and sea buckthorn pollinators; and the Slovenian name Mirabolana. The catalog offers 75 fruit species and types.
 
 ## About My Orchard
 
@@ -28,7 +28,7 @@ The project has a particular interest in Slovenian and Central European fruit gr
 
 ## Key features
 
-- Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface, all 74 species names and 602 distinct cultivar summaries are available offline.
+- Switch between **English**, **Slovenščina** and **Deutsch** in **Settings → Language**. The interface, all 75 species names and 2,635 distinct cultivar summaries are available offline.
 - Plan the harvest with a [ripening calendar](#calendar) for individual plants, each species or the whole orchard.
 - Search plants by text, status and species. **All fruit species** lists species from active records, or from the archive when **Archived** is selected. **Add plant** and **Edit plant** still offer the full catalog.
 - Sort by species and variety, planting year or ripening time. The app remembers the last sort order.
@@ -43,13 +43,13 @@ The project has a particular interest in Slovenian and Central European fruit gr
 
 ## Supported fruit species and cultivar database
 
-The [species catalog](Catalog/species.tsv) offers **74 choices in five groups**. These are practical categories for growers. Some choices, such as flat peach and nectarine, distinguish fruit types within a botanical species.
+The [species catalog](Catalog/species.tsv) offers **75 choices in five groups**. These are practical categories for growers. Some choices, such as flat peach and nectarine, distinguish fruit types within a botanical species.
 
 | Group | Choices | Examples |
 | --- | ---: | --- |
 | Pome fruit | 11 | Apple, pear, nashi, quince, medlar |
 | Stone fruit | 11 | Cherry, sour cherry, apricot, peach, plum |
-| Berries | 25 | Black currant, gooseberry, haskap, raspberry, strawberry |
+| Berries | 26 | Black currant, gooseberry, haskap, raspberry, strawberry |
 | Nuts | 6 | Almond, chestnut, hazelnut, pecan, pistachio, walnut |
 | Other fruit | 21 | Fig, kiwi, olive, persimmon, pomegranate, table grape |
 
@@ -59,13 +59,13 @@ Browse the [catalog entries](Catalog/entries.tsv) and [sources](Catalog/sources.
 
 Choose **Apple** and type `Belicnik` to find **Beličnik**. Searching for **Cigančica** also finds **Rdeči jesenski kalvil** through a documented synonym. Use the arrow keys to navigate suggestions and **Enter** to select one.
 
-The species picker groups the name in your chosen language, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 52 mulberry cultivars. **Saskatoon** groups 46 cultivars with [offline summaries](Catalog/saskatoon-details.tsv). The same source-linked summaries cover 29 kiwiberry, 33 jujube, 11 Japanese quince, 15 autumn olive and 42 Cornelian cherry cultivar and selection entries. The Slovenian names are Bavarski kivi and Rumeni dren, with the older names still searchable. **Open source** opens the cited website in your browser.
+The species picker groups the name in your chosen language, scientific name and available alternatives in a single entry. The catalog includes 82 haskap, 25 medlar and 52 mulberry cultivars. **Saskatoon** groups 46 cultivars with [offline summaries](Catalog/saskatoon-details.tsv). The same source-linked summaries cover 29 kiwiberry, 33 jujube, 11 Japanese quince, 15 autumn olive and 42 Cornelian cherry cultivar and selection entries. The Slovenian names are Bavarski kivi and Rumeni dren, with the older names still searchable. The expanded catalog includes 1,379 further sourced entries across 15 species, including citrus, guava, feijoa, pomegranate, carob, passionfruit and berry selections. Research selections and ornamental forms are identified in their summaries. **Open source** opens the cited website in your browser.
 
 Save a plant with a custom species, variety or rootstock to remember the name under **User added**. Varieties and rootstocks appear only for the corresponding species. Remove a suggestion with the trash icon or **Shift+Delete**. This leaves saved records intact.
 
 ### Rootstock catalog
 
-The **Rootstock** field appears for **50 of the 74** catalog choices. The catalog contains **359 documented species and rootstock combinations**, including propagation options. A rootstock used for two species counts once for each. Multiple sources for the same combination count only once.
+The **Rootstock** field appears for **50 of the 75** catalog choices. The catalog contains **359 documented species and rootstock combinations**, including propagation options. A rootstock used for two species counts once for each. Multiple sources for the same combination count only once.
 
 - Search in English, Slovenian or German. For example, **Pear seedling**, **Sejanec hruške** and **Birnensämling** find the same pear rootstock. Switching languages keeps the stored value and any notes you entered.
 - Select **Own roots** for an ungrafted plant. **(ungrafted)** appears below the name in smaller text. The field starts blank and **Unknown** is available when you do not know the rootstock.
@@ -325,7 +325,7 @@ The tests use temporary orchard records and separate processes to exercise persi
 
 Original My Orchard code is licensed under the [MIT License](LICENSE), copyright 2026 Miha Katnik. The grant excludes datasets, photographs, icons, reference works, and third-party material. See [Third-party notices](THIRD_PARTY_NOTICES.md) before redistribution.
 
-The [73 fruit icons and their preview sheet](references/fruit-icons/LICENSE.md) are offered under [CC0 1.0 Universal](CC0-1.0.txt) to the extent permitted by law.
+The [original 73 fruit icons and their preview sheet](references/fruit-icons/LICENSE.md) are offered under [CC0 1.0 Universal](CC0-1.0.txt) to the extent permitted by law.
 
 Third-party material has separate terms. Consult the [photo register](Catalog/variety-photos.tsv) for attribution and license links, including [National Fruit Collection](https://nationalfruitcollection.org.uk/) material under the Open Government Licence and images under various Creative Commons licenses. Preserve required credits and comply with the applicable terms for adaptations.
 

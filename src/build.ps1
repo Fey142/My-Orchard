@@ -81,7 +81,7 @@ try {
         Add-OrchardAsset ("Variety."+$file) ("..\Catalog\variety-photos\"+$file)
     }
     $icons = Get-ChildItem -LiteralPath '..\references\fruit-icons' -Filter '*.png' -File
-    if ($icons.Count -ne 73) { throw 'Expected the complete set of 73 fruit icons.' }
+    if ($icons.Count -ne 74) { throw 'Expected the complete set of 74 fruit icons.' }
     foreach ($icon in $icons) {
         Add-OrchardAsset ("Fruit."+$icon.Name) $icon.FullName
     }
@@ -113,7 +113,9 @@ try {
             if((Test-Path -LiteralPath $assetPack) -and (Get-FileHash -LiteralPath $assetPack).Hash -eq $newHash){
                 [IO.File]::Delete($packTemp)
             }elseif(Test-Path -LiteralPath $assetPack){
-                [IO.File]::Replace($packTemp,$assetPack,$null)
+                $backup=Join-Path $assetDir ('My-Orchard-assets-'+[guid]::NewGuid().ToString('N')+'.bak')
+                [IO.File]::Replace($packTemp,$assetPack,$backup)
+                [IO.File]::Delete($backup)
             }else{
                 [IO.File]::Move($packTemp,$assetPack)
             }
