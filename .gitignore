@@ -59,6 +59,7 @@
 !/src/Updater.cs
 !/src/UpdaterPatch.cs
 !/src/build-update-patch.ps1
+!/src/build-distribution.ps1
 !/src/UpdaterTests.cs
 !/src/prepare-places.cjs
 !/src/MapRegions.tsv
@@ -72,7 +73,7 @@
 !/src/prepare-pdf-search.py
 !/src/VarietyPhoto.cs
 !/src/Main.xaml
-!/src/Orchard.ico
+!/src/GardenPlanner.ico
 !/src/build.ps1
 !/src/restore-books.ps1
 !/Catalog/

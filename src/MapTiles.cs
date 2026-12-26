@@ -107,7 +107,7 @@ namespace Orchard
                 BaseAddress=new Uri("https://tile.openstreetmap.org/"),
                 Timeout=TimeSpan.FromSeconds(12),MaxResponseContentBufferSize=1024*1024
             };
-            c.DefaultRequestHeaders.UserAgent.ParseAdd("MyOrchard/"+App.ReleaseVersion+" (Windows desktop; Miha Katnik)");
+            c.DefaultRequestHeaders.UserAgent.ParseAdd("MyGardenPlanner/"+App.ReleaseVersion+" (Windows desktop; Miha Katnik)");
             return c;
         }
         static BitmapFrame Decode(byte[] bytes) {

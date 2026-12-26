@@ -124,7 +124,7 @@ namespace Orchard
                 try { store.RemoveSuggestion(choice); }
                 catch(Exception ex) {
                     MessageBox.Show(Window.GetWindow(field),Lang.T("Could not remove the suggestion.")+"\n\n"+ex.Message,
-                        "My Orchard",MessageBoxButton.OK,MessageBoxImage.Warning);
+                        "My Garden Planner",MessageBoxButton.OK,MessageBoxImage.Warning);
                 }
             }
             if(field.IsVisible && field.IsEnabled) {

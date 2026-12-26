@@ -32,9 +32,12 @@ namespace Orchard
         }
         public static readonly DrawingImage Logo=Draw(64,64,d=>{
             d.DrawRoundedRectangle(Ink("214D39"),null,new Rect(0,0,64,64),17,17);
+            Stroke(d,"EFD9A0",2.5,"M9 49 Q32 42 55 49 M12 56 Q32 50 52 56");
+            d.PushTransform(new MatrixTransform(.83,0,0,.83,5.44,-1.5));
             Stroke(d,"FCF5D7",3.3,"M32,53 L32,28 M32,43 Q19,41 14,30 M32,46 Q46,43 51,32");
             Shape(d,"AACB85","M30 33 Q14 31 16 15 Q33 16 30 33 M33 26 Q31 9 46 10 Q46 24 33 26 M23 49 Q13 52 10 40 Q23 39 23 49");
             Oval(d,"FFB052",42,31,6.6,6.6); Oval(d,"F7824D",11,22,4.6,4.6); Oval(d,"F79D4B",49,47,4.5,4.5);
+            d.Pop();
         });
         static readonly System.Collections.Generic.Dictionary<string,ImageSource> fruitCache=
             new System.Collections.Generic.Dictionary<string,ImageSource>();
@@ -78,7 +81,7 @@ namespace Orchard
         }
 #if ICON
         [STAThread] public static void Main() {
-            using(var w=new BinaryWriter(File.Create("Orchard.ico"))) {
+            using(var w=new BinaryWriter(File.Create("GardenPlanner.ico"))) {
                 w.Write((short)0); w.Write((short)1); w.Write((short)1);
                 var img=Png(Logo,256);
                 w.Write(0); w.Write((short)1); w.Write((short)32); w.Write(img.Length); w.Write(22); w.Write(img);

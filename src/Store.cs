@@ -129,7 +129,7 @@ namespace Orchard
             photos=Path.Combine(root,"Photos");
             Directory.CreateDirectory(photos);
             try { session=new FileStream(Path.Combine(root,"session.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None,1,FileOptions.DeleteOnClose); }
-            catch(IOException) { throw new IOException(Lang.T("My Orchard may already be open. Close the other window and try again.")); }
+            catch(IOException) { throw new IOException(Lang.T("My Garden Planner may already be open. Close the other window and try again.")); }
             try {
                 Trees=new List<Tree>();
                 Bookmarks=new List<MapBookmark>();
@@ -166,7 +166,7 @@ namespace Orchard
                    (t.ArchiveReason!=null && t.ArchiveReason.Length>100000) ||
                    !t.Date.IsValid || (t.Status!="Planted" && t.Status!="Planned") || t.Photos==null ||
                    t.Photos.Any(p=>p==null || !Regex.IsMatch(p,@"\A[a-f0-9]{64}\.(jpg|png|gif|bmp)\z")))
-                    throw new InvalidDataException(Lang.T("The orchard contains an invalid plant or photo reference."));
+                    throw new InvalidDataException(Lang.T("The garden contains an invalid plant or photo reference."));
             }
         }
         static bool Finite(double value) { return !Double.IsNaN(value) && !Double.IsInfinity(value); }
@@ -186,7 +186,7 @@ namespace Orchard
             } else if(obj.UserOptions.Any(x=>x==null || String.IsNullOrWhiteSpace(x.SpeciesId) ||
                 x.SpeciesId.Length>512 || (x.Kind!="S" && x.Kind!="V" && x.Kind!="R") ||
                 String.IsNullOrWhiteSpace(x.Name) || x.Name.Length>(x.Kind=="S"?100:150)))
-                throw new InvalidDataException(Lang.T("The orchard contains an invalid plant or photo reference."));
+                throw new InvalidDataException(Lang.T("The garden contains an invalid plant or photo reference."));
             return obj;
         }
         static void ValidateBookmarks(List<MapBookmark> bookmarks)
@@ -465,7 +465,7 @@ namespace Orchard
                 using(var stream=File.OpenRead(file))
                 using(var zip=new ZipArchive(stream,ZipArchiveMode.Read)) {
                     var item=zip.GetEntry("orchard.json");
-                    if(item==null || item.Length>Limit) throw new InvalidDataException(Lang.T("This is not a valid My Orchard backup."));
+                    if(item==null || item.Length>Limit) throw new InvalidDataException(Lang.T("This is not a valid My Garden Planner backup."));
                     using(var s=item.Open()) next=Read(s);
                     foreach(string name in Names(next.Trees)) {
                         var photo=zip.GetEntry("Photos/"+name);

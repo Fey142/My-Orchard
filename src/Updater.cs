@@ -35,15 +35,25 @@ namespace Orchard
         [DataMember(Name="assets")] public List<ReleaseAsset> Assets { get; set; }
         internal Version Version { get { return OrchardUpdater.VersionOf(Tag); } }
         internal string ZipName { get { return "My-Orchard-"+Tag.TrimStart('v','V')+"-Windows.zip"; } }
+        internal string BrandedZipName { get { return "My-Garden-Planner-"+Tag.TrimStart('v','V')+"-Windows.zip"; } }
     }
 
     internal static partial class OrchardUpdater
     {
+        // Keep repository slug and the legacy update protocol during the migration.
         const string Repo="Fey142/My-Orchard";
+        internal const string LegacyExecutable="My Orchard.exe", BrandedExecutable="My Garden Planner.exe";
+        internal const string LegacyZipRoot="My Orchard/", BrandedZipRoot="My Garden Planner/";
+        internal static bool BrandedInstall { get { return String.Equals(Path.GetFileName(Assembly.GetExecutingAssembly().Location),BrandedExecutable,StringComparison.OrdinalIgnoreCase); } }
+        internal static string InstalledName(string logical,bool branded) { return branded&&logical==LegacyExecutable?BrandedExecutable:logical; }
+        internal static string LogicalName(string name,bool brandedPackage) {
+            if(brandedPackage) { if(name==LegacyExecutable)throw new InvalidDataException("Legacy executable in branded package.");return name==BrandedExecutable?LegacyExecutable:name; }
+            if(name==BrandedExecutable)throw new InvalidDataException("Branded executable in legacy package.");return name;
+        }
         const string Releases="https://github.com/"+Repo+"/releases/download/";
         internal const string StagePrefix="MyOrchardUpdate-";
         const long MaxArchive=1024L*1024*1024, MaxExpanded=2L*1024*1024*1024;
-        static readonly string[] RootFiles={"My Orchard.exe","Microsoft.Web.WebView2.Core.dll","WebView2Loader.dll","LICENSE","CC0-1.0.txt","CHANGELOG.md","Instructions.txt","THIRD_PARTY_NOTICES.md"};
+        static readonly string[] RootFiles={LegacyExecutable,"Microsoft.Web.WebView2.Core.dll","WebView2Loader.dll","LICENSE","CC0-1.0.txt","CHANGELOG.md","Instructions.txt","THIRD_PARTY_NOTICES.md"};
         static readonly string[] CatalogFiles={"descriptions.tsv","entries.tsv","Humek1923.tsv","Instructions.txt","Primerjava.tsv","Sadni-izbor.md","saskatoon-details.tsv","selection.tsv","sources.tsv","species-photos.tsv","species.tsv","variety-photos.tsv"};
         static readonly string[] ReferenceFiles={"books.csv","Praktični sadjar - Martin Humek (1923).pdf","Sadni izbor 1928.pdf","Sadni izbor 2010.pdf","Sadni izbor 2014.pdf","Sadni izbor 2018.pdf","Sadni-izbor-2026_koncna-elektronska-oblika.pdf","Sadni_izbor_2022.pdf","fruit-icons/LICENSE.md"};
         internal static Version VersionOf(string value)
@@ -84,7 +94,7 @@ namespace Orchard
             for(int i=0;i<6;i++) {
                 if(!Trusted(uri)) throw new InvalidDataException("Unexpected download host.");
                 using(var request=new HttpRequestMessage(HttpMethod.Get,uri)) {
-                    request.Headers.UserAgent.ParseAdd("My-Orchard/"+App.ReleaseVersion);
+                    request.Headers.UserAgent.ParseAdd("My-Garden-Planner/"+App.ReleaseVersion);
                     var response=await Http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,cancel).ConfigureAwait(false);
                     if((int)response.StatusCode>=300 && (int)response.StatusCode<400) {
                         var next=response.Headers.Location;
@@ -162,11 +172,12 @@ namespace Orchard
             var files=new List<string>();var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             using(var input=File.OpenRead(zip))
             using(var archive=new ZipArchive(input,ZipArchiveMode.Read)) {
-                long total=0;
+                long total=0; string prefix=null;
                 foreach(var e in archive.Entries) {
-                    const string prefix="My Orchard/";
-                    if(!e.FullName.StartsWith(prefix,StringComparison.Ordinal))throw new InvalidDataException("Unexpected ZIP root.");
-                    string name=e.FullName.Substring(prefix.Length);
+                    string entryPrefix=e.FullName.StartsWith(LegacyZipRoot,StringComparison.Ordinal)?LegacyZipRoot:e.FullName.StartsWith(BrandedZipRoot,StringComparison.Ordinal)?BrandedZipRoot:null;
+                    if(entryPrefix==null || (prefix!=null&&prefix!=entryPrefix))throw new InvalidDataException("Unexpected or mixed ZIP root.");
+                    prefix=entryPrefix;
+                    string name=LogicalName(e.FullName.Substring(prefix.Length),prefix==BrandedZipRoot);
                     // The release package contains files only. Reject special entries and Windows aliases.
                     if(!Allowed(name)||!seen.Add(name)||((e.ExternalAttributes>>16)&0xf000)==0xa000||
                        (e.ExternalAttributes&0x400)!=0)
@@ -188,7 +199,7 @@ namespace Orchard
             }
             if(!RootFiles.All(f=>seen.Contains(f)) || !CatalogFiles.All(f=>seen.Contains("Catalog/"+f)) ||
                 !ReferenceFiles.All(f=>seen.Contains("references/"+f)))throw new InvalidDataException("Incomplete portable package.");
-            var exe=CheckedPath(stage,"My Orchard.exe");
+            var exe=CheckedPath(stage,LegacyExecutable);
             if(VersionOf(FileVersionInfo.GetVersionInfo(exe).ProductVersion)!=version)throw new InvalidDataException("Executable version does not match release.");
             return files;
         }
@@ -208,14 +219,14 @@ namespace Orchard
         internal sealed class Transaction
         {
             readonly List<Change> changes=new List<Change>();
-            internal void Install(string source,string root,string rollback,IEnumerable<string> paths,int failAfter=-1)
+            internal void Install(string source,string root,string rollback,IEnumerable<string> paths,int failAfter=-1,bool branded=false)
             {
                 if(Directory.Exists(Path.Combine(root,".git"))||File.Exists(Path.Combine(root,".git")))throw new InvalidOperationException("Updates cannot replace a source checkout.");
                 Directory.CreateDirectory(rollback);
                 // Validate and back up every destination before changing a single file.
                 foreach(var name in paths) {
                     if(!Allowed(name))throw new InvalidDataException("Unexpected update path.");
-                    string dest=CheckedPath(root,name),backup=CheckedPath(rollback,name);
+                    string dest=CheckedPath(root,InstalledName(name,branded)),backup=CheckedPath(rollback,name);
                     var c=new Change{Dest=dest,Backup=backup,Existed=File.Exists(dest)};
                     if(c.Existed){Directory.CreateDirectory(Path.GetDirectoryName(backup));File.Copy(dest,backup,false);}
                     changes.Add(c);
@@ -255,12 +266,12 @@ namespace Orchard
                 File.Copy(CheckedPath(install,BridgeResources.DistributedRelativePath(install,dependency)),Path.Combine(stage,dependency),false);
             var current=Process.GetCurrentProcess();
             var info=new ProcessStartInfo(helper,"--apply-update "+current.Id+" "+current.StartTime.ToUniversalTime().Ticks+" "+
-                Quote(install)+" "+Quote(stage)+" "+expected+" "+version.ToString(3)+(patch?" patch":"")){UseShellExecute=false,WorkingDirectory=stage,CreateNoWindow=true};
+                Quote(install)+" "+Quote(stage)+" "+expected+" "+version.ToString(3)+(BrandedInstall?" branded":"")+(patch?" patch":"")){UseShellExecute=false,WorkingDirectory=stage,CreateNoWindow=true};
             if(Process.Start(info)==null)throw new IOException("Could not start updater.");
         }
-        static Process StartApp(string root,string ready=null)
+        static Process StartApp(string root,string ready=null,bool branded=false)
         {
-            return Process.Start(new ProcessStartInfo(Path.Combine(root,"My Orchard.exe"),ready==null?"":"--update-ready "+Quote(ready)){
+            return Process.Start(new ProcessStartInfo(Path.Combine(root,InstalledName(LegacyExecutable,branded)),ready==null?"":"--update-ready "+Quote(ready)){
                 UseShellExecute=false,WorkingDirectory=root});
         }
         static bool ValidStage(string stage)
@@ -277,27 +288,30 @@ namespace Orchard
         internal static bool RunHelper(string[] args)
         {
             if(args.Length==0||args[0]!="--apply-update")return false;
-            string root=null,stage=null;var tx=new Transaction();bool canRestart=false;Process launched=null;
+            string root=null,stage=null;var tx=new Transaction();bool canRestart=false,branded=false;Process launched=null;
             try {
-                bool patch=args.Length==8&&args[7]=="patch"; if(args.Length!=7&&!patch)throw new InvalidDataException("Invalid update arguments.");
+                bool patch=false; branded=args.Length>=8&&args[7]=="branded";
+                if(args.Length==8) { if(!branded&&args[7]!="patch")throw new InvalidDataException("Invalid update arguments."); patch=!branded; }
+                else if(args.Length==9&&branded&&args[8]=="patch")patch=true;
+                else if(args.Length!=7)throw new InvalidDataException("Invalid update arguments.");
                 int pid=int.Parse(args[1],CultureInfo.InvariantCulture);long ticks=long.Parse(args[2],CultureInfo.InvariantCulture);
                 root=Path.GetFullPath(args[3]).TrimEnd(Path.DirectorySeparatorChar);stage=Path.GetFullPath(args[4]);
-                if(!ValidStage(stage)||Directory.Exists(Path.Combine(root,".git"))||File.Exists(Path.Combine(root,".git"))||!File.Exists(Path.Combine(root,"My Orchard.exe")))
+                if(!ValidStage(stage)||Directory.Exists(Path.Combine(root,".git"))||File.Exists(Path.Combine(root,".git"))||!File.Exists(Path.Combine(root,InstalledName(LegacyExecutable,branded))))
                     throw new InvalidDataException("Invalid installation.");
                 var version=VersionOf(args[6]);if(version==null||version<=VersionOf(App.ReleaseVersion))throw new InvalidDataException("Not a newer version.");
                 string extracted=Path.Combine(stage,"payload");
                 try {
                     using(var parent=Process.GetProcessById(pid))
-                        if(parent.StartTime.ToUniversalTime().Ticks==ticks && !parent.WaitForExit(60000))throw new IOException("My Orchard is still running.");
+                        if(parent.StartTime.ToUniversalTime().Ticks==ticks && !parent.WaitForExit(60000))throw new IOException("My Garden Planner is still running.");
                 }catch(ArgumentException){}
                 string session=CheckedPath(root,"Data/session.lock");
                 using(var locked=new FileStream(session,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None,1,FileOptions.DeleteOnClose)) {
                     canRestart=true;
-                    var paths=patch?ValidatePatch(Path.Combine(stage,"patch.zip"),root,extracted,args[5],VersionOf(App.ReleaseVersion),version):Extract(Path.Combine(stage,"package.zip"),extracted,args[5],version);
-                    tx.Install(extracted,root,Path.Combine(stage,"rollback"),paths);
+                    var paths=patch?ValidatePatch(Path.Combine(stage,"patch.zip"),root,extracted,args[5],VersionOf(App.ReleaseVersion),version,branded):Extract(Path.Combine(stage,"package.zip"),extracted,args[5],version);
+                    tx.Install(extracted,root,Path.Combine(stage,"rollback"),paths,branded:branded);
                 }
                 string ready=Path.Combine(stage,"ready");
-                launched=StartApp(root,ready);
+                launched=StartApp(root,ready,branded);
                 var timer=Stopwatch.StartNew();
                 while(timer.Elapsed<TimeSpan.FromSeconds(60)&&!File.Exists(ready)&&launched!=null&&!launched.HasExited)Thread.Sleep(250);
                 if(launched==null||launched.HasExited||!File.Exists(ready))throw new IOException("New version did not start.");
@@ -305,9 +319,9 @@ namespace Orchard
             } catch(Exception e) {
                 try {if(launched!=null&&!launched.HasExited){launched.Kill();launched.WaitForExit(10000);}}catch{}
                 string error=e.GetBaseException().Message;
-                try {tx.Rollback();if(canRestart)StartApp(root);}catch(Exception restore){error+="\n"+restore.Message;}
+                try {tx.Rollback();if(canRestart)StartApp(root,null,branded);}catch(Exception restore){error+="\n"+restore.Message;}
                 try {if(stage!=null&&ValidStage(stage))File.WriteAllText(Path.Combine(stage,"result.txt"),error);}catch{}
-                MessageBox.Show("Update failed. Previous files were restored where possible.\n"+error+"\nRecovery files: "+stage,"My Orchard",MessageBoxButton.OK,MessageBoxImage.Warning);
+                MessageBox.Show("Update failed. Previous files were restored where possible.\n"+error+"\nRecovery files: "+stage,"My Garden Planner",MessageBoxButton.OK,MessageBoxImage.Warning);
             }
             return true;
         }

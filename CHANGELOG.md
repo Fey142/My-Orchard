@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.9.0
+
+### Branding and compatibility
+
+- Rename My Orchard to My Garden Planner with a new garden-themed icon, app title and localized backup prompts. Keep the existing journal format, data directory, map-cache path and update protocol.
+- Provide a branded portable distribution and an identical-binary compatibility distribution for existing My Orchard installations. Verify upgrades and rollback without changing personal records.
+
 ## 0.8.6
 
 ### Localization

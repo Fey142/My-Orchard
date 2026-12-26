@@ -21,7 +21,7 @@ UiBackups	Backups	Sicherungen
 UiReferences	References	Quellen
 UiPlants	Plants	Pflanzen
 UiCalendar	Calendar	Kalender
-UiOrchardMap	Orchard Map	Obstgartenkarte
+UiOrchardMap	Garden Map	Gartenkarte
 UiHarvestOverview	Harvest Overview	Reifeübersicht
 UiRipening	Ripening	Reifezeit
 UiShowPlannedHarvest	Show planned plants	Geplante Pflanzen anzeigen
@@ -60,7 +60,7 @@ UiSearch	Search	Suchen
 UiFindAPlaceOrMarkEnteredCoordinates	Find a place or mark entered coordinates	Ort suchen oder Koordinaten markieren
 UiOpenInGoogleSatellite	Open in Google Satellite	Google-Satellitenbild öffnen
 UiOpensGoogleMapsInYourBrowserAndSharesTheSe	Opens Google Maps in your browser and shares the selected coordinates or map center with Google.	Öffnet Google Maps im Browser und übermittelt die gewählten Koordinaten oder die Kartenmitte an Google.
-UiOrchardMapUnavailable	Orchard map unavailable	Obstgartenkarte nicht verfügbar
+UiOrchardMapUnavailable	Garden map unavailable	Gartenkarte nicht verfügbar
 UiFitToView	Fit to view	Alles anzeigen
 UiAddTreeHere	Add plant here	Hier pflanzen
 UiConfirmLocation	Confirm location	Standort bestätigen
@@ -83,7 +83,7 @@ UiPlanted	Planted	Gepflanzt
 UiPlanned	Planned	Geplant
 UiSavedOnThisDevice	Saved on this device	Auf diesem Gerät gespeichert
 UiEditPlant	Edit plant	Pflanze bearbeiten
-UiWelcomeToMyOrchard	Welcome to My Orchard	Willkommen bei My Orchard
+UiWelcomeToMyOrchard	Welcome to My Garden Planner	Willkommen bei My Garden Planner
 UiAddPhotos	Add photos	Fotos hinzufügen
 UiPhotos	Photos	Fotos
 UiNotes	Notes	Notizen
@@ -147,11 +147,11 @@ UiFr	Fr	Fr
 UiSa	Sa	Sa
 UiSu	Su	So
 UiCloseBackups	Close backups	Sicherungen schließen
-UiExportYourOrchard	Export your orchard	Obstgarten sichern
+UiExportYourOrchard	Export your garden	Garten sichern
 UiSaveAllTreesNotesAndPhotosTogetherInAZIPFi	Save all plants, notes and photos together in a ZIP file.	Alle Pflanzen, Notizen und Fotos in einer ZIP-Datei speichern.
 UiExportBackup	Export backup	Sicherung exportieren
 UiRestoreFromABackup	Restore from a backup	Sicherung einspielen
-UiReplaceThisOrchardWithASavedZIPFileACopyOf	Replace this orchard with a saved ZIP file. A copy of your current orchard will be kept in the Data folder.	Diesen Obstgarten durch den Inhalt einer ZIP-Datei ersetzen. Eine Kopie des bisherigen Obstgartens bleibt im Ordner Data erhalten.
+UiReplaceThisOrchardWithASavedZIPFileACopyOf	Replace this garden with a saved ZIP file. A copy of your current garden will be kept in the Data folder.	Diesen Garten durch den Inhalt einer ZIP-Datei ersetzen. Eine Kopie des bisherigen Gartens bleibt im Ordner Data erhalten.
 UiRestoreBackup	Restore backup	Wiederherstellen
 UiClosePDF	Close PDF	PDF schließen
 UiClosePDFEsc	Close PDF (Esc)	PDF schließen (Esc)
@@ -188,13 +188,13 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	No planned plants.	Keine geplanten Pflanzen.
 -	No planted plants.	Keine gepflanzten Pflanzen.
 -	No active plants.	Keine aktiven Pflanzen.
--	Add plants to your orchard.	Fügen Sie Pflanzen zu Ihrem Obstgarten hinzu.
+-	Add plants to your garden.	Fügen Sie Pflanzen zu Ihrem Garten hinzu.
 -	No archived plants.	Keine archivierten Pflanzen.
 -	Add the plants you plan to grow.	Fügen Sie Pflanzen hinzu, die Sie pflanzen möchten.
 -	Add plants	Pflanzen hinzufügen
 -	No matching plants.	Keine passenden Pflanzen.
 -	No matching plants	Keine passenden Pflanzen
--	Keep photos, planting details and notes for every plant in your orchard. Add a plant to get started.	Speichern Sie Fotos, Pflanzdaten und Notizen zu jeder Pflanze. Fügen Sie zuerst eine Pflanze hinzu.
+-	Keep photos, planting details and notes for every plant in your garden. Add a plant to get started.	Speichern Sie Fotos, Pflanzdaten und Notizen zu jeder Pflanze. Fügen Sie zuerst eine Pflanze hinzu.
 -	Try a different search or clear the filters to see all your plants.	Ändern Sie die Suche oder setzen Sie die Filter zurück, um alle Pflanzen zu sehen.
 -	+   Add your first plant	+   Erste Pflanze hinzufügen
 -	Clear filters	Filter zurücksetzen
@@ -208,7 +208,7 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Remove photo	Foto entfernen
 -	Add more	Weitere hinzufügen
 -	Choose photos or drop them here	Fotos auswählen oder hier ablegen
--	My Orchard   ·   Photo\s	My Orchard   ·   Foto\s
+-	My Garden Planner   ·   Photo\s	My Garden Planner   ·   Foto\s
 -	\sof\s	\svon\s
 -	Photo unavailable	Foto nicht verfügbar
 -	Choose a JPG, PNG, GIF or BMP photo.	Wählen Sie ein Foto im Format JPG, PNG, GIF oder BMP.
@@ -217,19 +217,19 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Save changes	Änderungen speichern
 -	Discard unsaved changes?	Ungespeicherte Änderungen verwerfen?
 -	Could not delete the plant.\n\n	Pflanze konnte nicht gelöscht werden.\n\n
--	My Orchard   ·   Working...	My Orchard   ·   Bitte warten …
+-	My Garden Planner   ·   Working...	My Garden Planner   ·   Bitte warten …
 -	Enter the fruit species.	Geben Sie die Obstart ein.
 -	Could not save this plant.\n\n	Pflanze konnte nicht gespeichert werden.\n\n
 -	Backup exported to\n	Sicherung exportiert nach\n
 -	Could not export a backup.\n\n	Sicherung konnte nicht exportiert werden.\n\n
 -	Replace all current plants, photos and map bookmarks with the contents of\s	Alle Pflanzen, Fotos und Kartenlesezeichen durch den Inhalt dieser Datei ersetzen?\n
--	?\n\nA copy of your current orchard will be kept in the Data folder.	\n\nEine Kopie des bisherigen Obstgartens bleibt im Ordner Data erhalten.
--	Backup restored. Plants in this orchard:\s	Sicherung wiederhergestellt. Anzahl der Pflanzen:\s
--	\n\nPrevious orchard saved to\n	\n\nBisheriger Obstgarten gesichert unter\n
+-	?\n\nA copy of your current garden will be kept in the Data folder.	\n\nEine Kopie des bisherigen Gartens bleibt im Ordner Data erhalten.
+-	Backup restored. Plants in this garden:\s	Sicherung wiederhergestellt. Anzahl der Pflanzen:\s
+-	\n\nPrevious garden saved to\n	\n\nBisheriger Garten gesichert unter\n
 -	Could not restore this backup.\n\n	Sicherung konnte nicht wiederhergestellt werden.\n\n
--	The local plant file could not be read. Restore from a My Orchard backup? The unreadable file will be kept in the Data folder.	Die lokale Pflanzendatei ist nicht lesbar. Eine Sicherung von My Orchard wiederherstellen? Die unlesbare Datei bleibt im Ordner Data erhalten.
--	Could not open My Orchard.\n\n	My Orchard konnte nicht geöffnet werden.\n\n
--	My Orchard backup (*.zip)	My Orchard-Sicherung (*.zip)
+-	The local plant file could not be read. Restore from a My Garden Planner backup? The unreadable file will be kept in the Data folder.	Die lokale Pflanzendatei ist nicht lesbar. Eine Sicherung von My Garden Planner wiederherstellen? Die unlesbare Datei bleibt im Ordner Data erhalten.
+-	Could not open My Garden Planner.\n\n	My Garden Planner konnte nicht geöffnet werden.\n\n
+-	My Garden Planner backup (*.zip)	My Garden Planner-Sicherung (*.zip)
 -	Loading map…	Karte wird geladen …
 -	Some images unavailable. Retry or use another layer.	Einige Bilder sind nicht verfügbar. Bitte erneut versuchen.
 -	Preparing POF RGB…	POF RGB wird aufbereitet…
@@ -273,9 +273,9 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Loading page…	Seite wird geladen …
 -	Page unavailable	Seite nicht verfügbar
 -	Exit full screen	Vollbild verlassen
--	My Orchard may already be open. Close the other window and try again.	My Orchard ist möglicherweise bereits geöffnet. Schließen Sie das andere Fenster und versuchen Sie es erneut.
+-	My Garden Planner may already be open. Close the other window and try again.	My Garden Planner ist möglicherweise bereits geöffnet. Schließen Sie das andere Fenster und versuchen Sie es erneut.
 -	Missing plant list.	Pflanzenliste fehlt.
--	The orchard contains an invalid plant or photo reference.	Der Obstgarten enthält einen ungültigen Pflanzeneintrag oder Fotoverweis.
+-	The garden contains an invalid plant or photo reference.	Der Garten enthält einen ungültigen Pflanzeneintrag oder Fotoverweis.
 -	Unsupported backup version.	Nicht unterstützte Sicherungsversion.
 -	The plant has changed.	Die Pflanze wurde geändert.
 -	Restore a valid backup before saving changes.	Stellen Sie vor dem Speichern eine gültige Sicherung wieder her.
@@ -287,7 +287,7 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	PDF Praktični sadja
 -	Use a .zip file name.	Verwenden Sie einen Dateinamen mit der Endung .zip.
 -	A photo for\s	Ein Foto von\s
 -	\sis missing or damaged. Remove or replace it in Edit plant before exporting.	\sfehlt oder ist beschädigt. Entfernen oder ersetzen Sie es vor dem Export unter „Pflanze bearbeiten“.
--	This is not a valid My Orchard backup.	Dies ist keine gültige My Orchard-Sicherung.
+-	This is not a valid My Garden Planner backup.	Dies ist keine gültige My Garden Planner-Sicherung.
 -	A photo is missing or too large.	Ein Foto fehlt oder ist zu groß.
 -	Could not save the color palette for the next launch.	Die Farbpalette konnte nicht für den nächsten Start gespeichert werden.
 -	Could not save language.	Die Sprache konnte nicht gespeichert werden.

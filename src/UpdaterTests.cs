@@ -32,6 +32,39 @@ namespace Orchard
             foreach(string path in new[]{"../Data/orchard.json","Data/orchard.json","Catalog/../x","C:/test.exe","Catalog\\entries.tsv","My Orchard.exe:evil","references/local.tif","references/fruit-icons/LICENSE.md/","Catalog//entries.tsv","Catalog/entries.tsv."})
                 Check(!OrchardUpdater.Allowed(path),"update rejects unsafe path "+path);
             Check(OrchardUpdater.Allowed("Catalog/entries.tsv")&&OrchardUpdater.Allowed("My Orchard.exe"),"accept known distributed files");
+            Check(OrchardUpdater.LogicalName(OrchardUpdater.BrandedExecutable,true)==OrchardUpdater.LegacyExecutable &&
+                OrchardUpdater.InstalledName(OrchardUpdater.LegacyExecutable,true)==OrchardUpdater.BrandedExecutable &&
+                OrchardUpdater.InstalledName(OrchardUpdater.LegacyExecutable,false)==OrchardUpdater.LegacyExecutable,
+                "branded executable maps to the stable update protocol without aliasing user files");
+            rejected=false;try{OrchardUpdater.LogicalName(OrchardUpdater.LegacyExecutable,true);}catch(InvalidDataException){rejected=true;}
+            Check(rejected,"reject legacy executable in branded package");
+            rejected=false;try{OrchardUpdater.LogicalName(OrchardUpdater.BrandedExecutable,false);}catch(InvalidDataException){rejected=true;}
+            Check(rejected,"reject branded executable in legacy package");
+            foreach(bool branded in new[]{false,true}) {
+                string sampleZip=Path.Combine(folder,branded?"branded.zip":"legacy.zip");
+                string samplePayload=Path.Combine(folder,branded?"branded-payload":"legacy-payload");
+                using(var stream=File.Create(sampleZip))using(var a=new ZipArchive(stream,ZipArchiveMode.Create)) {
+                    foreach(var name in OrchardUpdater.DistributionFiles()) {
+                        var entry=a.CreateEntry((branded?OrchardUpdater.BrandedZipRoot:OrchardUpdater.LegacyZipRoot)+OrchardUpdater.InstalledName(name,branded));
+                        using(var output=entry.Open()) {
+                            if(name==OrchardUpdater.LegacyExecutable) {
+                                using(var input=File.OpenRead(typeof(App).Assembly.Location))input.CopyTo(output);
+                            } else output.WriteByte(42);
+                        }
+                    }
+                }
+                var files=OrchardUpdater.Extract(sampleZip,samplePayload,OrchardUpdater.Hash(sampleZip),OrchardUpdater.VersionOf(ReleaseVersion));
+                Check(files.Contains(OrchardUpdater.LegacyExecutable)&&File.Exists(Path.Combine(samplePayload,OrchardUpdater.LegacyExecutable)),
+                    "both full archive layouts normalize to a verified executable: "+branded);
+            }
+            string mixedZip=Path.Combine(folder,"mixed.zip");
+            using(var stream=File.Create(mixedZip))using(var a=new ZipArchive(stream,ZipArchiveMode.Create)) {
+                using(var w=new StreamWriter(a.CreateEntry(OrchardUpdater.BrandedZipRoot+"Instructions.txt").Open()))w.Write("new");
+                using(var w=new StreamWriter(a.CreateEntry(OrchardUpdater.LegacyZipRoot+"CHANGELOG.md").Open()))w.Write("old");
+            }
+            rejected=false;try{OrchardUpdater.Extract(mixedZip,Path.Combine(folder,"mixed"),OrchardUpdater.Hash(mixedZip),OrchardUpdater.VersionOf(ReleaseVersion));}catch(InvalidDataException){rejected=true;}
+            Check(rejected,"reject mixed legacy and branded roots");
+
             string zip=Path.Combine(folder,"bad.zip");
             using(var s=File.Create(zip))using(var a=new ZipArchive(s,ZipArchiveMode.Create))using(var w=new StreamWriter(a.CreateEntry("My Orchard/../Data/orchard.json").Open()))w.Write("bad");
             rejected=false;try{OrchardUpdater.Extract(zip,Path.Combine(folder,"bad-hash"),sha,new Version(0,9,0));}catch(InvalidDataException){rejected=true;}
@@ -53,12 +86,24 @@ namespace Orchard
             tx=new OrchardUpdater.Transaction();tx.Install(src,dest,Path.Combine(folder,"backup"),list);
             Check(File.ReadAllText(Path.Combine(dest,"Instructions.txt"))=="new instructions"&&File.ReadAllText(Path.Combine(dest,"Data","orchard.json"))=="fictional plant"&&File.ReadAllText(Path.Combine(dest,"Data","theme.txt"))=="CharcoalGrove","update preserves journal and settings");
             tx.Rollback();Check(File.ReadAllText(Path.Combine(dest,"Instructions.txt"))=="old instructions","rollback previous files");
+            string newExe=Path.Combine(dest,OrchardUpdater.BrandedExecutable);
+            File.WriteAllText(newExe,"old branded binary");
+            File.WriteAllText(Path.Combine(src,OrchardUpdater.LegacyExecutable),"new binary");
+            tx=new OrchardUpdater.Transaction();
+            tx.Install(src,dest,Path.Combine(folder,"branded-backup"),new[]{OrchardUpdater.LegacyExecutable},branded:true);
+            Check(File.ReadAllText(newExe)=="new binary"&&!File.Exists(Path.Combine(dest,OrchardUpdater.LegacyExecutable)) &&
+                  File.ReadAllText(Path.Combine(dest,"Data","orchard.json"))=="fictional plant","branded install changes only its executable");
+            tx.Rollback();
+            Check(File.ReadAllText(newExe)=="old branded binary","branded rollback restores previous executable");
             var next=new OrchardRelease{Tag="0.9.0",Assets=new System.Collections.Generic.List<ReleaseAsset>{
                 new ReleaseAsset{Name="My-Orchard-0.9.0-Windows.zip",Size=500,Url="https://github.com/Fey142/My-Orchard/releases/download/0.9.0/My-Orchard-0.9.0-Windows.zip"},
                 new ReleaseAsset{Name="My-Orchard-0.8.2-to-0.9.0-Update.zip",Size=120,Url="https://github.com/Fey142/My-Orchard/releases/download/0.9.0/My-Orchard-0.8.2-to-0.9.0-Update.zip"}}};
             Check(OrchardUpdater.PatchAsset(next,"0.8.2").Size==120,"prefer compatible smaller patch");
             Check(OrchardUpdater.Allowed("My Orchard.assets.zip")&&!OrchardUpdater.Allowed("Assets/unknown.dll"),"allow only the explicit future data pack");
             Check(OrchardUpdater.FullAsset(next).Name==next.ZipName,"legacy full release remains supported");
+            next.Assets.Add(new ReleaseAsset{Name=next.BrandedZipName,Size=500,Url="https://github.com/Fey142/My-Orchard/releases/download/0.9.0/"+next.BrandedZipName});
+            Check(OrchardUpdater.FullAsset(next).Name==next.BrandedZipName,"new branded full archive preferred");
+            next.Assets.RemoveAt(next.Assets.Count-1);
             next.Assets.Add(new ReleaseAsset{Name="My-Orchard-0.9.0-Windows-split.zip",Size=499,Url="https://github.com/Fey142/My-Orchard/releases/download/0.9.0/My-Orchard-0.9.0-Windows-split.zip"});
             Check(OrchardUpdater.FullAsset(next).Name.EndsWith("-split.zip"),"prefer compatible split distribution over legacy full ZIP");
             next.Assets.RemoveAt(2);
@@ -72,6 +117,13 @@ namespace Orchard
             Check(new UpdateTransfer{Received=1250000,Total=2500000,Seconds=1}.Percent==50,"real byte download progress");
             using(var store=new Store(Path.Combine(folder,"ui-data"))) {
                 var app=new App(store);
+                Check(app.win.Title=="My Garden Planner" && app.Text("BrandTitle").Text=="My Garden Planner" &&
+                    app.Text("AppVersion").Text=="v"+ReleaseVersion,"branded title, header and version");
+                foreach(var language in new[]{"en","sl","de"}){
+                    Lang.Code=language;app.ShowLanguage();
+                    Check(Lang.T("Welcome to My Garden Planner").Contains("My Garden Planner"),"localized branded welcome "+language);
+                }
+                Lang.Code="en";app.ShowLanguage();
                 Check(app.UI<FrameworkElement>("UpdateBadge").Visibility==Visibility.Collapsed&&app.Text("UpdateCurrent").Text=="v"+ReleaseVersion,"no badge at startup until check");
                 app.updateRelease=new OrchardRelease{Tag="99.0.0"};app.updateAvailable=true;app.updateStatus="Update available";
                 foreach(var language in new[]{"en","sl","de"}){

@@ -108,7 +108,7 @@ namespace Orchard
                 BridgeResources.Initialize(AppDomain.CurrentDomain.BaseDirectory,true);
                 Run(args);
             }catch(Exception e){
-                System.Windows.MessageBox.Show(e.GetBaseException().Message,"My Orchard",System.Windows.MessageBoxButton.OK,System.Windows.MessageBoxImage.Error);
+                System.Windows.MessageBox.Show(e.GetBaseException().Message,"My Garden Planner",System.Windows.MessageBoxButton.OK,System.Windows.MessageBoxImage.Error);
             }
         }
         [MethodImpl(MethodImplOptions.NoInlining)]

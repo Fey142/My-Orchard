@@ -6,13 +6,13 @@ try {
     $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
     $compiler = Join-Path $framework 'csc.exe'
     $flags = @('/nologo','/optimize+','/codepage:65001','/platform:anycpu',"/lib:$framework\WPF",'/r:PresentationCore.dll,PresentationFramework.dll,WindowsBase.dll,System.Xaml.dll,System.IO.Compression.dll,System.Runtime.Serialization.dll')
-    if (!(Test-Path Orchard.ico) -or (Get-Item Art.cs).LastWriteTime -gt (Get-Item Orchard.ico).LastWriteTime) {
+    if (!(Test-Path GardenPlanner.ico) -or (Get-Item Art.cs).LastWriteTime -gt (Get-Item GardenPlanner.ico).LastWriteTime) {
         & $compiler @flags /define:ICON /out:LogoBuilder.exe Art.cs AssetResources.cs
         if ($LASTEXITCODE) { throw 'Icon compilation failed.' }
         & .\LogoBuilder.exe
         if ($LASTEXITCODE) { throw 'Icon rendering failed.' }
     }
-    $sources = @('/resource:Main.xaml,Main.xaml','AssetResources.cs','BridgeResources.cs','/win32icon:Orchard.ico',
+    $sources = @('/resource:Main.xaml,Main.xaml','AssetResources.cs','BridgeResources.cs','/win32icon:GardenPlanner.ico',
         '/resource:..\Catalog\entries.tsv,entries.tsv','/resource:..\Catalog\species.tsv,species.tsv',
         '/resource:..\Catalog\Humek1923.tsv,Humek1923.tsv',
         '/resource:..\Catalog\sources.tsv,sources.tsv','App.cs','Language.cs','/resource:Slovenian.tsv,Slovenian.tsv',
@@ -135,7 +135,7 @@ try {
         if ($LASTEXITCODE) { throw 'Verify failed.' }
         }
     } else {
-        & $compiler @flags /target:winexe '/out:..\My Orchard.exe' @sources
+        & $compiler @flags /target:winexe '/out:..\My Garden Planner.exe' @sources
         if ($LASTEXITCODE) { throw 'Build failed.' }
     }
 } finally {

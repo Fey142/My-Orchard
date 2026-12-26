@@ -1,4 +1,4 @@
-# My Orchard roadmap
+# My Garden Planner roadmap
 
 The goal is a free, offline orchard journal that helps growers preserve local cultivar knowledge. The [README](README.md#key-features) describes current behavior. The items below are proposals without delivery dates.
 
@@ -9,9 +9,9 @@ The goal is a free, offline orchard journal that helps growers preserve local cu
 - Validate a clean Windows build with distributable inputs. Check the resulting package for embedded books, image credits and local coordinates.
 - Prepare screenshots using fictional records, licensed images and a synthetic plot.
 
-## Before 0.9.0
+## 0.9.0 transition
 
-- Verify a compatible migration from the current portable distribution before changing the package layout or app name. Test direct upgrades, older installations, missing asset recovery and backups. Preserve journal, bookmarks, photos and settings.
+- Validate the brand transition from My Orchard to My Garden Planner, including the legacy updater and new portable package. Test direct upgrades, older installations, missing asset recovery and backups. Preserve journal, bookmarks, photos and settings.
 
 ## Proposed improvements
 

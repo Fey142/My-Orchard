@@ -10,8 +10,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: My Orchard build or commit
-      description: Look beside My Orchard in the top bar (0.7.0 and later). Enter unknown if you cannot identify the build.
+      label: My Garden Planner build or commit
+      description: Look beside My Garden Planner in the top bar (0.7.0 and later). Enter unknown if you cannot identify the build.
     validations:
       required: true
   - type: input

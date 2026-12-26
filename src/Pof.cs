@@ -133,7 +133,7 @@ namespace Orchard
                 var part=Path.Combine(Root,Guid.NewGuid().ToString("N")+".part");
                 try {
                     using(var req=new HttpRequestMessage(HttpMethod.Get,url)) {
-                        req.Headers.UserAgent.ParseAdd("MyOrchard/"+App.ReleaseVersion+" (Windows desktop)");
+                        req.Headers.UserAgent.ParseAdd("MyGardenPlanner/"+App.ReleaseVersion+" (Windows desktop)");
                         using(var reply=await OpenSheet(req,token).ConfigureAwait(false)) {
                             if((int)reply.StatusCode==429 || reply.StatusCode==HttpStatusCode.Forbidden || reply.Headers.RetryAfter!=null) {
                                 var pause=Path.Combine(Root,"pause");

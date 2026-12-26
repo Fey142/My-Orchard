@@ -1,9 +1,9 @@
-My Orchard 0.8.6 — Local catalog
+My Garden Planner 0.9.0 — Local catalog
 
 Editing the catalog
 Catalog tables are UTF-8 plain text files with tab-separated columns.
 The Catalog folder is separate from your tree records. Make a copy of it
-before editing. My Orchard reads your changes the next time it starts.
+before editing. My Garden Planner reads your changes the next time it starts.
 If the folder is missing, the app uses its built-in catalog. When updating
 or moving the app, keep your own Catalog folder to preserve your changes.
 

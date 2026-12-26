@@ -21,7 +21,7 @@ UiBackups	Backups	Varnostne kopije
 UiReferences	References	Viri
 UiPlants	Plants	Rastline
 UiCalendar	Calendar	Koledar
-UiOrchardMap	Orchard Map	Zemljevid sadovnjaka
+UiOrchardMap	Garden Map	Zemljevid vrta
 UiHarvestOverview	Harvest Overview	Pregled zorenja
 UiRipening	Ripening	Zorenje
 UiShowPlannedHarvest	Show planned plants	Prikaži načrtovane rastline
@@ -60,7 +60,7 @@ UiSearch	Search	Išči
 UiFindAPlaceOrMarkEnteredCoordinates	Find a place or mark entered coordinates	Poišči kraj ali označi vnesene koordinate
 UiOpenInGoogleSatellite	Open in Google Satellite	Odpri satelitski pogled v Googlu
 UiOpensGoogleMapsInYourBrowserAndSharesTheSe	Opens Google Maps in your browser and shares the selected coordinates or map center with Google.	Odpre Google Zemljevide v brskalniku in Googlu posreduje izbrane koordinate ali središče zemljevida.
-UiOrchardMapUnavailable	Orchard map unavailable	Zemljevid sadovnjaka ni na voljo
+UiOrchardMapUnavailable	Garden map unavailable	Zemljevid vrta ni na voljo
 UiFitToView	Fit to view	Prikaži vse
 UiAddTreeHere	Add plant here	Dodaj rastlino tu
 UiConfirmLocation	Confirm location	Potrdi lokacijo
@@ -83,7 +83,7 @@ UiPlanted	Planted	Posajene
 UiPlanned	Planned	Načrtovane
 UiSavedOnThisDevice	Saved on this device	Shranjeno v tej napravi
 UiEditPlant	Edit plant	Uredi rastlino
-UiWelcomeToMyOrchard	Welcome to My Orchard	Dobrodošli v My Orchard
+UiWelcomeToMyOrchard	Welcome to My Garden Planner	Dobrodošli v My Garden Planner
 UiAddPhotos	Add photos	Dodaj fotografije
 UiPhotos	Photos	Fotografije
 UiNotes	Notes	Zapiski
@@ -147,11 +147,11 @@ UiFr	Fr	Pe
 UiSa	Sa	So
 UiSu	Su	Ne
 UiCloseBackups	Close backups	Zapri varnostne kopije
-UiExportYourOrchard	Export your orchard	Izvoz sadovnjaka
+UiExportYourOrchard	Export your garden	Izvoz vrta
 UiSaveAllTreesNotesAndPhotosTogetherInAZIPFi	Save all plants, notes and photos together in a ZIP file.	Shranite vse rastline, zapiske in fotografije v datoteko ZIP.
 UiExportBackup	Export backup	Izvozi varnostno kopijo
 UiRestoreFromABackup	Restore from a backup	Obnovitev iz varnostne kopije
-UiReplaceThisOrchardWithASavedZIPFileACopyOf	Replace this orchard with a saved ZIP file. A copy of your current orchard will be kept in the Data folder.	Podatke zamenjajte z vsebino datoteke ZIP. Kopija trenutnega sadovnjaka bo shranjena v mapi Data.
+UiReplaceThisOrchardWithASavedZIPFileACopyOf	Replace this garden with a saved ZIP file. A copy of your current garden will be kept in the Data folder.	Podatke zamenjajte z vsebino datoteke ZIP. Kopija trenutnega vrta bo shranjena v mapi Data.
 UiRestoreBackup	Restore backup	Obnovi iz kopije
 UiClosePDF	Close PDF	Zapri PDF
 UiClosePDFEsc	Close PDF (Esc)	Zapri PDF (Esc)
@@ -188,13 +188,13 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	No planned plants.	Ni načrtovanih rastlin.
 -	No planted plants.	Ni posajenih rastlin.
 -	No active plants.	Ni aktivnih rastlin.
--	Add plants to your orchard.	Dodajte rastline v sadovnjak.
+-	Add plants to your garden.	Dodajte rastline na vrt.
 -	No archived plants.	Ni arhiviranih rastlin.
 -	Add the plants you plan to grow.	Dodajte načrtovane rastline za sajenje.
 -	Add plants	Dodaj rastline
 -	No matching plants.	Ni ustreznih rastlin.
 -	No matching plants	Ni ustreznih rastlin
--	Keep photos, planting details and notes for every plant in your orchard. Add a plant to get started.	Za vsako rastlino shranite fotografije, podatke o sajenju in zapiske. Za začetek dodajte prvo rastlino.
+-	Keep photos, planting details and notes for every plant in your garden. Add a plant to get started.	Za vsako rastlino shranite fotografije, podatke o sajenju in zapiske. Za začetek dodajte prvo rastlino.
 -	Try a different search or clear the filters to see all your plants.	Poskusite z drugim iskalnim izrazom ali počistite filtre za prikaz vseh rastlin.
 -	+   Add your first plant	+   Dodaj prvo rastlino
 -	Clear filters	Počisti filtre
@@ -208,7 +208,7 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Remove photo	Odstrani fotografijo
 -	Add more	Dodaj še
 -	Choose photos or drop them here	Izberite ali spustite fotografije
--	My Orchard   ·   Photo\s	My Orchard   ·   Fotografija\s
+-	My Garden Planner   ·   Photo\s	My Garden Planner   ·   Fotografija\s
 -	\sof\s	\sod\s
 -	Photo unavailable	Fotografija ni na voljo
 -	Choose a JPG, PNG, GIF or BMP photo.	Izberite fotografijo JPG, PNG, GIF ali BMP.
@@ -217,19 +217,19 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Save changes	Shrani spremembe
 -	Discard unsaved changes?	Želite zavreči neshranjene spremembe?
 -	Could not delete the plant.\n\n	Rastline ni bilo mogoče izbrisati.\n\n
--	My Orchard   ·   Working...	My Orchard   ·   Obdelovanje …
+-	My Garden Planner   ·   Working...	My Garden Planner   ·   Obdelovanje …
 -	Enter the fruit species.	Vnesite sadno vrsto.
 -	Could not save this plant.\n\n	Rastline ni bilo mogoče shraniti.\n\n
 -	Backup exported to\n	Varnostna kopija je shranjena v\n
 -	Could not export a backup.\n\n	Varnostne kopije ni bilo mogoče izvoziti.\n\n
 -	Replace all current plants, photos and map bookmarks with the contents of\s	Želite zamenjati vse trenutne rastline, fotografije in zaznamke zemljevida z vsebino datoteke\s
--	?\n\nA copy of your current orchard will be kept in the Data folder.	?\n\nKopija trenutnega sadovnjaka bo shranjena v mapi Data.
--	Backup restored. Plants in this orchard:\s	Obnovitev je uspela. Število rastlin v sadovnjaku:\s
--	\n\nPrevious orchard saved to\n	\n\nPrejšnji sadovnjak je shranjen v\n
+-	?\n\nA copy of your current garden will be kept in the Data folder.	?\n\nKopija trenutnega vrta bo shranjena v mapi Data.
+-	Backup restored. Plants in this garden:\s	Obnovitev je uspela. Število rastlin na vrtu:\s
+-	\n\nPrevious garden saved to\n	\n\nPrejšnji vrt je shranjen v\n
 -	Could not restore this backup.\n\n	Varnostne kopije ni bilo mogoče obnoviti.\n\n
--	The local plant file could not be read. Restore from a My Orchard backup? The unreadable file will be kept in the Data folder.	Datoteke z rastlinami ni bilo mogoče prebrati. Želite obnoviti varnostno kopijo My Orchard? Neberljiva datoteka bo ostala v mapi Data.
--	Could not open My Orchard.\n\n	Aplikacije My Orchard ni bilo mogoče odpreti.\n\n
--	My Orchard backup (*.zip)	Varnostna kopija My Orchard (*.zip)
+-	The local plant file could not be read. Restore from a My Garden Planner backup? The unreadable file will be kept in the Data folder.	Datoteke z rastlinami ni bilo mogoče prebrati. Želite obnoviti varnostno kopijo My Garden Planner? Neberljiva datoteka bo ostala v mapi Data.
+-	Could not open My Garden Planner.\n\n	Aplikacije My Garden Planner ni bilo mogoče odpreti.\n\n
+-	My Garden Planner backup (*.zip)	Varnostna kopija My Garden Planner (*.zip)
 -	Loading map…	Nalaganje zemljevida …
 -	Some images unavailable. Retry or use another layer.	Nekateri posnetki niso na voljo. Poskusite znova.
 -	Preparing POF RGB…	Pripravljam ortofoto POF RGB …
@@ -273,9 +273,9 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Loading page…	Nalaganje strani …
 -	Page unavailable	Stran ni na voljo
 -	Exit full screen	Zapusti celozaslonski prikaz
--	My Orchard may already be open. Close the other window and try again.	My Orchard je morda že odprt. Zaprite drugo okno in poskusite znova.
+-	My Garden Planner may already be open. Close the other window and try again.	My Garden Planner je morda že odprt. Zaprite drugo okno in poskusite znova.
 -	Missing plant list.	Manjka seznam rastlin.
--	The orchard contains an invalid plant or photo reference.	Sadovnjak vsebuje neveljaven zapis rastline ali sklic na fotografijo.
+-	The garden contains an invalid plant or photo reference.	Vrt vsebuje neveljaven zapis rastline ali sklic na fotografijo.
 -	Unsupported backup version.	Nepodprta različica varnostne kopije.
 -	The plant has changed.	Podatki o rastlini so se spremenili.
 -	Restore a valid backup before saving changes.	Pred shranjevanjem sprememb obnovite veljavno varnostno kopijo.
@@ -287,7 +287,7 @@ UiOpenPDFPraktiNiSadjar1923	Open PDF Praktični sadjar 1923	Odpri PDF Praktični
 -	Use a .zip file name.	Uporabite ime datoteke s končnico .zip.
 -	A photo for\s	Fotografija rastline\s
 -	\sis missing or damaged. Remove or replace it in Edit plant before exporting.	\smanjka ali je poškodovana. Pred izvozom jo odstranite ali zamenjajte v obrazcu Uredi rastlino.
--	This is not a valid My Orchard backup.	To ni veljavna varnostna kopija aplikacije My Orchard.
+-	This is not a valid My Garden Planner backup.	To ni veljavna varnostna kopija aplikacije My Garden Planner.
 -	A photo is missing or too large.	Fotografija manjka ali je prevelika.
 -	Could not save the color palette for the next launch.	Izbire barvne palete ni bilo mogoče shraniti.
 -	Could not save language.	Izbire jezika ni bilo mogoče shraniti.

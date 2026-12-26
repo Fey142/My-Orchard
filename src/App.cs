@@ -11,7 +11,8 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("My Orchard")]
+[assembly: AssemblyTitle("My Garden Planner")]
+[assembly: AssemblyProduct("My Garden Planner")]
 [assembly: AssemblyVersion(Orchard.App.ReleaseVersion+".0")]
 [assembly: AssemblyInformationalVersion(Orchard.App.ReleaseVersion)]
 
@@ -44,7 +45,7 @@ namespace Orchard
             AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto",false);
         }
 
-        internal const string ReleaseVersion="0.8.6";
+        internal const string ReleaseVersion="0.9.0";
         readonly Window win;
         readonly Store db;
         readonly ListBox list;
@@ -65,8 +66,8 @@ namespace Orchard
         void Show(string name,bool value) { UI<UIElement>(name).Visibility=value ? Visibility.Visible : Visibility.Collapsed; }
         void Click(string name, Action action) { Btn(name).Click+=(s,e)=>action(); }
         static string Value(string s) { return String.IsNullOrWhiteSpace(s)?"—":s; }
-        bool Ask(string text) { return MessageBox.Show(win,text,"My Orchard",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes; }
-        void Message(string text,bool error=false) { MessageBox.Show(win,text,"My Orchard",MessageBoxButton.OK,error?MessageBoxImage.Warning:MessageBoxImage.Information); }
+        bool Ask(string text) { return MessageBox.Show(win,text,"My Garden Planner",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes; }
+        void Message(string text,bool error=false) { MessageBox.Show(win,text,"My Garden Planner",MessageBoxButton.OK,error?MessageBoxImage.Warning:MessageBoxImage.Information); }
 
         public App(Store store)
         {
@@ -337,14 +338,14 @@ namespace Orchard
                 }
                 if(NoPlannedPlants || NoPlantedPlants || NoActivePlants) {
                     Text("ListEmpty").Text=Text("Greeting").Text=Lang.T(NoPlannedPlants?"No planned plants.":NoPlantedPlants?"No planted plants.":"No active plants.");
-                    Text("Prompt").Text=Lang.T(NoPlannedPlants?"Add the plants you plan to grow.":"Add plants to your orchard.");
+                    Text("Prompt").Text=Lang.T(NoPlannedPlants?"Add the plants you plan to grow.":"Add plants to your garden.");
                     Btn("Start").Content="+   "+Lang.T("Add plants");
                     return;
                 }
                 bool empty=db.Trees.Count==0;
                 Text("ListEmpty").Text=empty?Lang.T("Your plants will appear here."):Lang.T("No matching plants.");
-                Text("Greeting").Text=empty?Lang.T("Welcome to My Orchard"):Lang.T("No matching plants");
-                Text("Prompt").Text=empty?Lang.T("Keep photos, planting details and notes for every plant in your orchard. Add a plant to get started."):Lang.T("Try a different search or clear the filters to see all your plants.");
+                Text("Greeting").Text=empty?Lang.T("Welcome to My Garden Planner"):Lang.T("No matching plants");
+                Text("Prompt").Text=empty?Lang.T("Keep photos, planting details and notes for every plant in your garden. Add a plant to get started."):Lang.T("Try a different search or clear the filters to see all your plants.");
                 Btn("Start").Content=empty?Lang.T("+   Add your first plant"):Lang.T("Clear filters");
                 return;
             }
@@ -555,7 +556,7 @@ namespace Orchard
             layout.Children.Add(pic); viewer.Content=layout;
             Action<int> move=delta=>{
                 index=(index+delta+photos.Count)%photos.Count;
-                viewer.Title=Lang.T("My Orchard   ·   Photo ")+(index+1)+Lang.T(" of ")+photos.Count;
+                viewer.Title=Lang.T("My Garden Planner   ·   Photo ")+(index+1)+Lang.T(" of ")+photos.Count;
                 try { pic.Source=Store.Picture(photos[index],3600); }
                 catch(Exception) { pic.Source=null; viewer.Title=Lang.T("Photo unavailable"); }
             };
@@ -773,7 +774,7 @@ namespace Orchard
             UI<Grid>("Workspace").IsEnabled=!value && !UI<Grid>("Overlay").IsVisible;
             UI<Grid>("Overlay").IsEnabled=!value;
             Mouse.OverrideCursor=value?Cursors.Wait:null;
-            win.Title=value?Lang.T("My Orchard   ·   Working..."):"My Orchard";
+            win.Title=value?Lang.T("My Garden Planner   ·   Working..."):"My Garden Planner";
         }
         async void Save()
         {
@@ -797,7 +798,7 @@ namespace Orchard
         }
         async void Export()
         {
-            var picker=new SaveFileDialog{Title=Lang.T("Export backup"),Filter=Lang.T("My Orchard backup (*.zip)")+"|*.zip",DefaultExt=".zip",FileName="My Orchard "+DateTime.Now.ToString("yyyy-MM-dd")+".zip"};
+            var picker=new SaveFileDialog{Title=Lang.T("Export backup"),Filter=Lang.T("My Garden Planner backup (*.zip)")+"|*.zip",DefaultExt=".zip",FileName="My Garden Planner "+DateTime.Now.ToString("yyyy-MM-dd")+".zip"};
             if(picker.ShowDialog(win)!=true) return;
             Busy(true);
             try {
@@ -809,14 +810,14 @@ namespace Orchard
         }
         async void Restore()
         {
-            var picker=new OpenFileDialog{Title=Lang.T("Restore backup"),Filter=Lang.T("My Orchard backup (*.zip)")+"|*.zip"};
-            if(picker.ShowDialog(win)!=true || !Ask(Lang.T("Replace all current plants, photos and map bookmarks with the contents of ")+picker.SafeFileName+Lang.T("?\n\nA copy of your current orchard will be kept in the Data folder."))) return;
+            var picker=new OpenFileDialog{Title=Lang.T("Restore backup"),Filter=Lang.T("My Garden Planner backup (*.zip)")+"|*.zip"};
+            if(picker.ShowDialog(win)!=true || !Ask(Lang.T("Replace all current plants, photos and map bookmarks with the contents of ")+picker.SafeFileName+Lang.T("?\n\nA copy of your current garden will be kept in the Data folder."))) return;
             Busy(true);
             try {
                 string file=picker.FileName;
                 string copy=await Task.Run(()=>db.Restore(file));
                 SelectMap(false); BackupPanel(false); Refresh(null,true);
-                Message(Lang.T("Backup restored. Plants in this orchard: ")+db.Trees.Count+(copy==null?"":Lang.T("\n\nPrevious orchard saved to\n")+copy));
+                Message(Lang.T("Backup restored. Plants in this garden: ")+db.Trees.Count+(copy==null?"":Lang.T("\n\nPrevious garden saved to\n")+copy));
             } catch(Exception e) { Message(Lang.T("Could not restore this backup.\n\n")+e.Message,true); }
             finally { Busy(false); }
         }
@@ -829,9 +830,9 @@ namespace Orchard
                 using(var store=new Store(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Data"))) {
                     Lang.Code=store.LoadLanguage();
                     if(store.NeedsRecovery) {
-                        if(MessageBox.Show(Lang.T("The local plant file could not be read. Restore from a My Orchard backup? The unreadable file will be kept in the Data folder."),
-                            "My Orchard",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes) return;
-                        var picker=new OpenFileDialog{Title=Lang.T("Restore backup"),Filter=Lang.T("My Orchard backup (*.zip)")+"|*.zip"};
+                        if(MessageBox.Show(Lang.T("The local plant file could not be read. Restore from a My Garden Planner backup? The unreadable file will be kept in the Data folder."),
+                            "My Garden Planner",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes) return;
+                        var picker=new OpenFileDialog{Title=Lang.T("Restore backup"),Filter=Lang.T("My Garden Planner backup (*.zip)")+"|*.zip"};
                         if(picker.ShowDialog()!=true) return;
                         store.Restore(picker.FileName);
                     }
@@ -850,7 +851,7 @@ namespace Orchard
                     application.Run(app.win);
                 }
             } catch(Exception ex) {
-                MessageBox.Show(Lang.T("Could not open My Orchard.\n\n")+ex.GetBaseException().Message,"My Orchard",MessageBoxButton.OK,MessageBoxImage.Error);
+                MessageBox.Show(Lang.T("Could not open My Garden Planner.\n\n")+ex.GetBaseException().Message,"My Garden Planner",MessageBoxButton.OK,MessageBoxImage.Error);
             }
         }
 #endif

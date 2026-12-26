@@ -1,28 +1,28 @@
-# My Orchard
+# My Garden Planner
 
 ![Platform: Windows 11](https://img.shields.io/badge/Windows-11-0078D4)
 ![Desktop: WPF](https://img.shields.io/badge/Desktop-WPF-512BD4)
 ![Storage: local](https://img.shields.io/badge/Storage-Local-356B42)
 
-**My Orchard is a free Windows desktop application for home growers and fruit enthusiasts.** Plan plantings, keep a record of each plant, and explore traditional and regional fruit cultivars. The orchard journal works offline without an account. The map displays satellite and aerial imagery online without an API key.
+**My Garden Planner (formerly My Orchard) is a free Windows desktop application for home growers and fruit enthusiasts.** Plan plantings, keep a record of each plant, and explore traditional and regional fruit cultivars. The orchard journal works offline without an account. The map displays satellite and aerial imagery online without an API key.
 
 [Wiki](https://github.com/Fey142/My-Orchard/wiki) · [Plant archive](#plant-archive) · [Calendar](#calendar) · [Screenshots](#screenshots) · [Installation](#installation) · [Getting started](#getting-started) · [User guide](Instructions.txt) · [Catalog guide](Catalog/Instructions.txt) · [Catalog](#supported-fruit-species-and-cultivar-database) · [Contributing](#contributing)
 
-> **Latest release: [My Orchard 0.8.6](https://github.com/Fey142/My-Orchard/releases/tag/0.8.6)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
+> **Latest release: [My Garden Planner 0.9.0](https://github.com/Fey142/My-Orchard/releases/tag/0.9.0)** · [Changelog](CHANGELOG.md) · [Build from source](#build-and-run-from-source)
 >
-> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.8.6/My-Orchard-0.8.6-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.8.6/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
+> [Download the Windows ZIP](https://github.com/Fey142/My-Orchard/releases/download/0.9.0/My-Garden-Planner-0.9.0-Windows.zip) · [SHA-256 checksum](https://github.com/Fey142/My-Orchard/releases/download/0.9.0/SHA256SUMS.txt) · [Upgrade instructions](#windows-11-portable-app)
 >
-> Extract the ZIP to a writable folder and open **My Orchard.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
+> Extract the ZIP to a writable folder and open **My Garden Planner.exe**. Original project code is [MIT licensed](LICENSE). [Third-party material](THIRD_PARTY_NOTICES.md) has separate terms. The [reference books](#reference-books) are included in the repository as separate PDFs.
 
 [![Beličnik apple in My Orchard 0.7.0 with a species illustration in the header and a separate cultivar photo](docs/screenshots/tree-details.png?v=0.7.0)](docs/screenshots/tree-details.png)
 
 *The Beličnik card in My Orchard 0.7.0. The archive and delete controls stay at the bottom of the card as you scroll.*
 
-**New in 0.8.6** · 2,033 additional sourced cultivar and selection entries, with English, Slovenian and German summaries; a distinct Japanese rose hip species with its own artwork; documented male pistachio and sea buckthorn pollinators; and the Slovenian name Mirabolana. The catalog offers 75 fruit species and types.
+**New in 0.9.0** · My Orchard becomes My Garden Planner, with a new garden-themed app icon and refreshed branding in all three languages. Existing journals, backups, photos, map caches and updates remain compatible.
 
-## About My Orchard
+## About My Garden Planner
 
-A tree may arrive with a nursery label, a local name passed down by a neighbor, or no known variety at all. My Orchard lets you record what you know today and refine the identification later.
+A tree may arrive with a nursery label, a local name passed down by a neighbor, or no known variety at all. My Garden Planner lets you record what you know today and refine the identification later.
 
 The project has a particular interest in Slovenian and Central European fruit growing. Its catalog preserves regional names, documented synonyms, and historical spellings alongside modern selections. Community contributions can help growers trace a name back to a source and keep local knowledge accessible.
 
@@ -117,7 +117,7 @@ Documented non-fruiting male cultivars show **Pollinator** instead of a ripening
 
 If a plant dies, moves to another garden or is no longer part of your plans, you can keep its history.
 
-1. Choose **Archive** at the bottom of the plant card. Enter a reason if you like, then click **Archive plant**. My Orchard records the local date as DD-MM-YYYY.
+1. Choose **Archive** at the bottom of the plant card. Enter a reason if you like, then click **Archive plant**. My Garden Planner records the local date as DD-MM-YYYY.
 2. Select **Plants → Archived** to find the full record, including its previous status, location, notes and photos. **All**, **Planted** and **Planned** show active plants only. Archived records stay off the map, harvest calendar and active counts.
 3. Choose the **circular arrows** to restore the previous Planted or Planned status.
 
@@ -157,9 +157,11 @@ The [Beličnik tree record](docs/screenshots/tree-details.png) uses a catalog ph
 
 1. Open the [latest release](https://github.com/Fey142/My-Orchard/releases/latest) and download the Windows ZIP under **Assets**.
 2. In File Explorer, right-click the ZIP and choose **Extract All**. Use a folder where you can save files.
-3. Open the extracted **My Orchard** folder and double-click **My Orchard.exe**.
+3. Open the extracted **My Garden Planner** folder and double-click **My Garden Planner.exe**.
 
-The version number appears beside **My Orchard** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Orchard using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
+The version number appears beside **My Garden Planner** in the top bar. The portable app uses .NET Framework 4.8 or 4.8.1 with WPF on x64 Windows 11. The executable is unsigned. The WebView2 bridge is stored under Data; the updater may initially stage both DLLs beside the executable and moves the verified copies after startup. New CLSS downloads require the Microsoft Edge WebView2 Runtime. Your trees and personal photos are stored in the **Data** folder beside the executable. Export a backup before replacing or moving an existing installation. Reference books open offline inside My Garden Planner using the built-in Windows PDF renderer. Press **Ctrl + F** to search the current book. The search indexes in `Catalog/pdf-search-*.gz` are derived from the text layers of the seven PDFs and follow the same terms as the source books. If a PDF changes, update `references/books.csv`, run `python src/prepare-pdf-search.py` with `pypdfium2` installed and rebuild. Normal builds use the prepared indexes.
+
+**Existing My Orchard installations:** Update normally to 0.9.0. The installed filename stays `My Orchard.exe` so old shortcuts and the running updater remain valid; its window and product name now say My Garden Planner. To rename the executable in place without losing preferences, export a backup, complete the update, close the app and rename the updated file to `My Garden Planner.exe` (never leave two executables in use). Recreate any desktop shortcut. You may then rename the folder while the app is closed, provided all its files and Data remain together. Alternatively extract the branded ZIP into a new writable folder and restore the backup; reselect preferences in the new installation. Keep your previous folder until records, photos and map bookmarks have been checked. Map caches retain their established location.
 
 **From 0.8.3 onward:** Open **Settings → Updates** and select **Check now** or **Update now**. The update verifies the download, exports a journal backup and replaces only distribution files. Keep separate backups of custom catalog files. Source checkouts cannot install updates.
 
@@ -167,7 +169,7 @@ The version number appears beside **My Orchard** in the top bar. The portable ap
 
 ### Reference books
 
-The repository includes seven compressed PDFs in [references](references/). Keep this folder beside **My Orchard.exe** to open the books offline. If your portable ZIP lacks the books, copy the folder from the source checkout. See [books.csv](references/books.csv) for the compressed edition of each file. The manifest gives the exact filenames, byte sizes, and SHA-256 hashes. These files are optional. The program opens individual books from the references folder without rebuilding. Catalog suggestions, descriptions, photos and other features work without the books.
+The repository includes seven compressed PDFs in [references](references/). Keep this folder beside **My Garden Planner.exe** to open the books offline. If your portable ZIP lacks the books, copy the folder from the source checkout. See [books.csv](references/books.csv) for the compressed edition of each file. The manifest gives the exact filenames, byte sizes, and SHA-256 hashes. These files are optional. The program opens individual books from the references folder without rebuilding. Catalog suggestions, descriptions, photos and other features work without the books.
 
 Consult the [edition guide](Catalog/Sadni-izbor.md), [source register](Catalog/sources.tsv), and [Praktični sadjar at dLib](https://dlib.si/details/URN%3ANBN%3ASI%3ADOC-USN4KIMJ) for bibliographic information. A different scan of the same book may have a different hash or pagination.
 
@@ -180,10 +182,10 @@ Only developers need this step. The build uses Windows PowerShell 5.1 and the .N
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\src\build.ps1
-& ".\My Orchard.exe"
+& ".\My Garden Planner.exe"
 ```
 
-The [build script](src/build.ps1) embeds the catalog, translations and images. For subsequent launches, double-click **My Orchard.exe**.
+The [build script](src/build.ps1) embeds the catalog, translations and images. For subsequent launches, double-click **My Garden Planner.exe**.
 
 To add a single book, place it in the **references** subfolder next to the executable with the exact manifest filename. To verify and copy the complete set from a local folder, use the [restore script](src/restore-books.ps1). Replace the example path with your own. The script checks SHA-256 hashes, skips existing matching books and never downloads files.
 
@@ -210,7 +212,7 @@ The map displays detailed imagery over the worldwide Sentinel-2 layer. It select
 
 Coverage, dates and accuracy vary. The country outlines are approximate. Near a border, center the view on the orchard. When a close-up has no detail, the map can return to a readable overview. Manual zoom is still available.
 
-**Open in Google Satellite** launches Google Maps in the default browser for the selected point or, if none is selected, the map center. Using this button shares the coordinates with Google. The app does not load or cache Google imagery. Changes made in the browser do not update a tree. Return to My Orchard to confirm and save its position.
+**Open in Google Satellite** launches Google Maps in the default browser for the selected point or, if none is selected, the map center. Using this button shares the coordinates with Google. The app does not load or cache Google imagery. Changes made in the browser do not update a tree. Return to My Garden Planner to confirm and save its position.
 
 ### Worldwide satellite imagery
 
@@ -224,7 +226,7 @@ The global view covers the Web Mercator range (approximately 85.05° S to 85.05�
 
 The map uses GURS when you zoom in on Slovenia. Search for a nearby town or enter latitude and longitude. Click the trunk position, check the orange dot and choose **Add plant here**. To move an existing tree, use the location pin in **Edit plant** and confirm the new point before saving.
 
-My Orchard prefers **GURS CLSS 2023–2025 POF RGB** (16 cm per pixel). Zoom in to level 17 or closer and pause over your orchard. My Orchard uses the [CLSS viewer](https://clss.si/) through the Microsoft Edge WebView2 Runtime to select the visible kilometre squares and follow their public POF links. It checks each GeoTIFF's D96/TM registration, dimensions and pixel spacing before displaying it. The original 6250 × 6250 sheets form a continuous map, with smaller previews for wider views.
+My Garden Planner prefers **GURS CLSS 2023–2025 POF RGB** (16 cm per pixel). Zoom in to level 17 or closer and pause over your orchard. My Garden Planner uses the [CLSS viewer](https://clss.si/) through the Microsoft Edge WebView2 Runtime to select the visible kilometre squares and follow their public POF links. It checks each GeoTIFF's D96/TM registration, dimensions and pixel spacing before displaying it. The original 6250 × 6250 sheets form a continuous map, with smaller previews for wider views.
 
 Only views covering up to 10 sheets trigger new downloads. The app fetches one missing sheet at a time and counts up to 20 attempts per rolling 24 hours on this Windows profile. The [provider's limits](https://assets.flycom.si/clss/navodila_pregledovalnik_clss.pdf#page=7) also apply to downloads made elsewhere. A single file can exceed 80 MB. Zooming out or leaving the area cancels work that is no longer needed.
 
@@ -242,7 +244,7 @@ A compatible orthophoto opens automatically before you load online imagery. Sear
 
 ## Getting started
 
-English is the default. Open the gear icon and choose **Settings → Language**. You can change back at any time under **Nastavitve → Jezik** or **Einstellungen → Sprache**. My Orchard saves your choice in `Data/language.txt`. Cultivar names, notes and the original reference books stay in their original language.
+English is the default. Open the gear icon and choose **Settings → Language**. You can change back at any time under **Nastavitve → Jezik** or **Einstellungen → Sprache**. My Garden Planner saves your choice in `Data/language.txt`. Cultivar names, notes and the original reference books stay in their original language.
 
 1. Click **Add plant** and choose **Apple** under **Fruit species**.
 2. Search for **Beličnik** in **Variety** and review **Variety details**.
@@ -298,7 +300,7 @@ These are proposed priorities for community discussion. They are not shipped fea
 
 ## Separate asset pack
 
-The standard development build keeps large static images and search indexes in **Data/My Orchard.assets.zip**. The Windows release initially includes the pack beside the EXE for compatibility; the app moves it to Data only after successful startup. The pack is deterministic: unchanged inputs produce the same SHA-256 hash, so compatible updates can skip it. The journal and personal photos remain in Data; the static pack and WebView2 bridge DLLs are excluded from journal backups. Publish one optimized My-Orchard-<version>-Windows.zip containing the separate asset pack. The optional "src/build.ps1 -LegacyEmbedded" build remains available for development compatibility testing, but is no longer a second public package. Include SHA-256 checksums for the full ZIP and compatible update ZIP. Version 0.8.3 and later support the separate pack in the standard Windows ZIP.
+The standard development build keeps large static images and search indexes in **Data/My Orchard.assets.zip**. The Windows release initially includes the pack beside the EXE for compatibility; the app moves it to Data only after successful startup. The pack is deterministic: unchanged inputs produce the same SHA-256 hash, so compatible updates can skip it. The journal and personal photos remain in Data; the static pack and WebView2 bridge DLLs are excluded from journal backups. For 0.9.0, use `src/build-distribution.ps1` to create the branded My-Garden-Planner-<version>-Windows.zip and the legacy-compatible My-Orchard-<version>-Windows.zip from the same built executable. The latter is required for 0.8.x auto-updates. Keep the previous patch protocol for compatible delta updates. The optional "src/build.ps1 -LegacyEmbedded" build remains available for development compatibility testing, but is no longer a second public package. Include SHA-256 checksums for the full ZIP and compatible update ZIP. Version 0.8.3 and later support the separate pack in the standard Windows ZIP.
 
 ## Preparing update packages
 
@@ -323,7 +325,7 @@ The tests use temporary orchard records and separate processes to exercise persi
 
 ## License
 
-Original My Orchard code is licensed under the [MIT License](LICENSE), copyright 2026 Miha Katnik. The grant excludes datasets, photographs, icons, reference works, and third-party material. See [Third-party notices](THIRD_PARTY_NOTICES.md) before redistribution.
+Original My Garden Planner code is licensed under the [MIT License](LICENSE), copyright 2026 Miha Katnik. The grant excludes datasets, photographs, icons, reference works, and third-party material. See [Third-party notices](THIRD_PARTY_NOTICES.md) before redistribution.
 
 The [original 73 fruit icons and their preview sheet](references/fruit-icons/LICENSE.md) are offered under [CC0 1.0 Universal](CC0-1.0.txt) to the extent permitted by law.
 

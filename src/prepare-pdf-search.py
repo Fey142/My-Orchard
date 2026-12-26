@@ -1,4 +1,4 @@
-"""Rebuild My Orchard's offline search resources with Python 3 and pypdfium2."""
+"""Rebuild My Garden Planner's offline search resources with Python 3 and pypdfium2."""
 import csv
 import gzip
 import hashlib

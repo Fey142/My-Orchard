@@ -1,4 +1,4 @@
-# Contributing to My Orchard
+# Contributing to My Garden Planner
 
 Home growers, pomologists, photographers and developers are welcome. A well-sourced correction to a regional name can make it possible for another grower to identify a tree.
 

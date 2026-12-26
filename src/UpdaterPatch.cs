@@ -37,6 +37,9 @@ namespace Orchard
         // Future split packages can coexist with the original full ZIP for older updaters.
         internal static ReleaseAsset FullAsset(OrchardRelease release)
         {
+            // Branded packages are preferred; old releases and the transition patch remain valid.
+            try { return Asset(release,release.BrandedZipName,MaxArchive); }
+            catch(InvalidDataException){}
             string split="My-Orchard-"+release.Version.ToString(3)+"-Windows-split.zip";
             try { return Asset(release,split,MaxArchive); }
             catch(InvalidDataException){return Asset(release,release.ZipName,MaxArchive);}
@@ -95,7 +98,7 @@ namespace Orchard
                     string path=Path.Combine(stage,"patch.zip");
                     string hash=await DownloadAssetAsync(patch,checksum,path,progress,false).ConfigureAwait(false);
                     // Validate change list, content and unchanged local files before closing the app.
-                    ValidatePatch(path,install,null,hash,VersionOf(current),release.Version);
+                    ValidatePatch(path,install,null,hash,VersionOf(current),release.Version,BrandedInstall);
                     return new UpdatePackage{Hash=hash,Patch=true};
                 }catch(Exception e) {
                     if(!(e is IOException || e is InvalidDataException || e is HttpRequestException || e is OperationCanceledException || e is UnauthorizedAccessException || e is CryptographicException || e is DecoderFallbackException))throw;
@@ -120,10 +123,10 @@ namespace Orchard
         }
         // payload==null preflights a verified patch without touching the installation.
         // The helper repeats validation after the original app exits, and extracts changed files only.
-        internal static List<string> ValidatePatch(string zip,string install,string payload,string expected,Version basis,Version target)
+        internal static List<string> ValidatePatch(string zip,string install,string payload,string expected,Version basis,Version target,bool branded=false)
         {
             if(basis==null||target==null||basis>=target||Hash(zip)!=expected)throw new InvalidDataException("Invalid patch version or checksum.");
-            if(VersionOf(FileVersionInfo.GetVersionInfo(CheckedPath(install,"My Orchard.exe")).ProductVersion)!=basis)
+            if(VersionOf(FileVersionInfo.GetVersionInfo(CheckedPath(install,InstalledName(LegacyExecutable,branded))).ProductVersion)!=basis)
                 throw new InvalidDataException("Patch does not match the installed executable.");
             if(payload!=null)Directory.CreateDirectory(payload);
             using(var stream=File.OpenRead(zip))
@@ -162,7 +165,7 @@ namespace Orchard
                     bool present=entries.TryGetValue("My Orchard/"+f.Name,out entry);
                     if(present!=f.Changed)throw new InvalidDataException("Patch entry mismatch.");
                     if(!f.Changed){
-                        string relative=BridgeResources.IsBridge(f.Name)?BridgeResources.DistributedRelativePath(install,f.Name):f.Name==OptionalAssetPack&&!File.Exists(CheckedPath(install,f.Name))?"Data/"+OptionalAssetPack:f.Name; string local=CheckedPath(install,relative);
+                        string relative=BridgeResources.IsBridge(f.Name)?BridgeResources.DistributedRelativePath(install,f.Name):f.Name==OptionalAssetPack&&!File.Exists(CheckedPath(install,f.Name))?"Data/"+OptionalAssetPack:InstalledName(f.Name,branded); string local=CheckedPath(install,relative);
                         if(!File.Exists(local)||new FileInfo(local).Length!=f.Length||Hash(local)!=f.Hash)throw new InvalidDataException("Local distribution differs from patch base.");
                         continue;
                     }

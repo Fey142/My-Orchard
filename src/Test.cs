@@ -1248,9 +1248,9 @@ namespace Orchard
                 click("HarvestTab");
                 ui.mapPath=TestMap(root);
                 click("MapTab");
-                Check(!ui.OnHarvest && ui.mapImage.Source!=null && ui.Btn("MapTab").Tag as string=="active","Harvest to Orchard Map");
+                Check(!ui.OnHarvest && ui.mapImage.Source!=null && ui.Btn("MapTab").Tag as string=="active","Harvest to Garden Map");
                 click("HarvestTab");
-                Check(ui.OnHarvest && ui.UI<Border>("MapPage").Visibility==Visibility.Collapsed && !ui.online,"Orchard Map to Harvest");
+                Check(ui.OnHarvest && ui.UI<Border>("MapPage").Visibility==Visibility.Collapsed && !ui.online,"Garden Map to Harvest");
                 var dated=rows("HarvestRows");
                 Check(dated.Length==6 && !rows("UndatedRows").Any(),"every saved plant present on restart");
                 var last=dated.Last();
@@ -1783,7 +1783,7 @@ namespace Orchard
                             && ui.Input("GoLocation").Visibility==Visibility.Visible,"search available without any layer buttons");
                         ui.ChooseMap(false);
                         Check(ui.mapImage.Source==null && ui.UI<DockPanel>("MapContent").Visibility==Visibility.Collapsed &&
-                              ui.Text("MapUnavailable").Visibility==Visibility.Visible && ui.Text("MapUnavailable").Text=="Orchard map unavailable",
+                              ui.Text("MapUnavailable").Visibility==Visibility.Visible && ui.Text("MapUnavailable").Text=="Garden map unavailable",
                               i==0?"missing map":"corrupt map");
                         ui.SelectMap(false);
                     }
@@ -2141,7 +2141,7 @@ namespace Orchard
                             var parts=language.Split('|');
                             ui.ChangeLanguage(parts[0]);
                             Check(ui.list.Items.Count==0 && ui.Text("Greeting").Text==parts[1] && ui.Text("ListEmpty").Text==parts[1] &&
-                                ui.Text("Prompt").Text==Lang.T("Add plants to your orchard.") && (string)ui.Btn("Start").Content=="+   "+Lang.T("Add plants"),
+                                ui.Text("Prompt").Text==Lang.T("Add plants to your garden.") && (string)ui.Btn("Start").Content=="+   "+Lang.T("Add plants"),
                                 "empty planted status shows localized message "+parts[0]);
                         }
                         ui.Btn("Start").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
